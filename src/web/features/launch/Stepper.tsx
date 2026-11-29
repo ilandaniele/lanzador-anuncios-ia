@@ -1,5 +1,6 @@
 import { cx, focusRing } from "../../components/classes";
 import { t, type TextKey } from "../../i18n/es-AR";
+import { Icon } from "../../components/Icon";
 
 export type StepperStep = {
   label: TextKey;
@@ -49,7 +50,11 @@ export function Stepper({ steps, currentIndex, onSelect }: StepperProps) {
                     circleClass(current, step.complete),
                   )}
                 >
-                  {step.complete && !current ? "✓" : index + 1}
+                  {step.complete && !current ? (
+                    <Icon name="check" />
+                  ) : (
+                    index + 1
+                  )}
                 </span>
                 {t(step.label)}
               </button>

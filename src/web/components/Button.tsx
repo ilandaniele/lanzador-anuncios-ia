@@ -18,7 +18,7 @@ const variantClass: Record<Variant, string> = {
   ghost:
     "text-primary hover:bg-primary-soft aria-disabled:text-ink-subtle aria-disabled:hover:bg-transparent",
   danger:
-    "bg-loss text-white hover:brightness-90 dark:text-paper aria-disabled:bg-surface-sunken aria-disabled:text-ink-subtle",
+    "bg-loss text-on-primary hover:brightness-90 dark:text-paper aria-disabled:bg-surface-sunken aria-disabled:text-ink-subtle",
 };
 
 const baseClass =

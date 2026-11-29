@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { t } from "../i18n/es-AR";
 import { gradeBarClass } from "./AlertGrade";
 import { cx, focusRing } from "./classes";
+import { Icon } from "./Icon";
 
 const chipBase =
   "inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 text-sm";
@@ -34,7 +35,7 @@ export function ToggleChip({
         focusRing,
       )}
     >
-      {pressed && <span aria-hidden="true">✓</span>}
+      {pressed && <Icon name="check" />}
       {children}
     </button>
   );
@@ -55,7 +56,7 @@ export function RemovableChip({ label, onRemove }: RemovableChipProps) {
         onClick={onRemove}
         className={cx("rounded-xs px-1 hover:bg-paper", focusRing)}
       >
-        <span aria-hidden="true">×</span>
+        <Icon name="close" />
       </button>
     </span>
   );

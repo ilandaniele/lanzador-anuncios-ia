@@ -5,6 +5,7 @@ import { cx, focusRing } from "./classes";
 import { DataTableRow } from "./DataTableRow";
 import { Skeleton } from "./Skeleton";
 import { VirtualRows } from "./VirtualRows";
+import { Icon } from "./Icon";
 
 const SKELETON_ROWS = 8;
 const HEADER_ROW_COUNT = 1;
@@ -111,13 +112,15 @@ export function DataTable<Row>({
                       )}
                     >
                       {column.header}
-                      <span aria-hidden="true">
-                        {direction === "ascending"
-                          ? "↑"
-                          : direction === "descending"
-                            ? "↓"
-                            : "↕"}
-                      </span>
+                      <Icon
+                        name={
+                          direction === "ascending"
+                            ? "sortUp"
+                            : direction === "descending"
+                              ? "sortDown"
+                              : "sortBoth"
+                        }
+                      />
                     </button>
                   ) : (
                     column.header

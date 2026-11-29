@@ -11,6 +11,7 @@ import {
 import { t } from "../i18n/es-AR";
 import { Button, IconButton } from "./Button";
 import { cx } from "./classes";
+import { Icon, type IconName } from "./Icon";
 
 const MAX_TOASTS = 3;
 const AUTO_CLOSE_MS = 4000;
@@ -26,10 +27,10 @@ type ToastInput = {
 
 type ToastEntry = ToastInput & { id: number };
 
-const toneStyle: Record<ToastTone, { icon: string; className: string }> = {
-  success: { icon: "✓", className: "text-gain" },
-  info: { icon: "i", className: "text-primary" },
-  error: { icon: "✕", className: "text-loss" },
+const toneStyle: Record<ToastTone, { icon: IconName; className: string }> = {
+  success: { icon: "check", className: "text-gain" },
+  info: { icon: "info", className: "text-primary" },
+  error: { icon: "alert", className: "text-loss" },
 };
 
 function autoCloseDelay({ tone, action }: ToastInput): number | null {
@@ -63,7 +64,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       className="pointer-events-auto flex items-center gap-3 rounded-lg border border-rule bg-surface-raised p-3 text-ink shadow-[0_16px_48px_rgb(21_32_43/0.2)]"
     >
       <span aria-hidden="true" className={cx("font-bold", className)}>
-        {icon}
+        <Icon name={icon} />
       </span>
       <p className="flex-1">{toast.message}</p>
       {toast.action && (
@@ -81,7 +82,7 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
         aria-label={t("common.close")}
         onClick={() => onDismiss(toast.id)}
       >
-        <span aria-hidden="true">×</span>
+        <Icon name="close" />
       </IconButton>
     </div>
   );

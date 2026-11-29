@@ -2,6 +2,7 @@ import { Button } from "../../components/Button";
 import { t } from "../../i18n/es-AR";
 import { useLaunch } from "../launch/use-draft";
 import { useSummaryRows } from "../launch/use-summary-rows";
+import { Icon } from "../../components/Icon";
 
 const SUMMARY_KEYS = ["product", "account", "creatives", "budget", "countries"];
 
@@ -25,7 +26,7 @@ export function DraftCard({ workspaceId, launchId, onOpen }: DraftCardProps) {
       <header className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{t("chat.draftTitle")}</h3>
         <span className="text-ink-muted text-sm">
-          <span aria-hidden="true">✎ </span>
+          <Icon name="pencil" className="mr-1" />
           {t("chat.draftBadge")}
         </span>
       </header>

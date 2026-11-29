@@ -14,7 +14,11 @@ type ChatMessagesProps = {
 function Thinking() {
   return (
     <p className="text-ink-muted" role="status">
-      <span aria-hidden="true">● ● ●</span>
+      <span aria-hidden="true" className="inline-flex gap-1">
+        {[0, 1, 2].map((dot) => (
+          <span key={dot} className="size-1.5 rounded-full bg-current" />
+        ))}
+      </span>
       <span className="sr-only">{t("chat.thinking")}</span>
     </p>
   );

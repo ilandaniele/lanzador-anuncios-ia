@@ -7,6 +7,7 @@ import { creativeState } from "./creative-state";
 import { CreativeStatusChip } from "./CreativeStatusChip";
 import type { DraftItem } from "./draft-items";
 import { Thumbnail } from "./Thumbnail";
+import { Icon } from "../../components/Icon";
 
 const NAME_MAX = 120;
 
@@ -73,7 +74,7 @@ export function CreativeRow({
         aria-hidden="true"
         className="cursor-grab px-1 text-ink-subtle"
       >
-        ⠿
+        <Icon name="grip" />
       </span>
       <Thumbnail url={creative?.thumbnailUrl ?? null} />
       <div className="flex min-w-48 flex-1 flex-col gap-1">

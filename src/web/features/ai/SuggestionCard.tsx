@@ -7,6 +7,7 @@ import { CopyContent } from "./CopyContent";
 import { CopyEditor } from "./CopyEditor";
 import { PolicyNotes } from "./PolicyNotes";
 import { usePatchCopy } from "./use-copies";
+import { Icon } from "../../components/Icon";
 
 type SuggestionCardProps = {
   workspaceId: string;
@@ -52,7 +53,7 @@ export function SuggestionCard({
           saved ? "text-primary" : "text-pencil",
         )}
       >
-        <span aria-hidden="true">{saved ? "✓" : "✎"}</span>
+        <Icon name={saved ? "check" : "pencil"} />
         <span>{t(saved ? "copys.saved" : "copys.proposal")}</span>
         {copy.angle !== "manual" && (
           <span>{`${t("copys.angle")}: ${t(`copys.angles.${copy.angle}`)}`}</span>
@@ -105,7 +106,7 @@ export function SuggestionCard({
             aria-pressed={copy.favorite}
             onClick={() => apply({ favorite: !copy.favorite })}
           >
-            <span aria-hidden="true">{copy.favorite ? "★" : "☆"}</span>
+            <Icon name="star" filled={copy.favorite} />
           </IconButton>
         </div>
       )}

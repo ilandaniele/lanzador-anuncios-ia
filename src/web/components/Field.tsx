@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { t } from "../i18n/es-AR";
+import { Icon } from "./Icon";
 
 export type FieldControlProps = {
   id: string;
@@ -55,7 +56,7 @@ export function Field({
       )}
       {error && (
         <p id={errorId} className="text-loss">
-          <span aria-hidden="true">⊗ </span>
+          <Icon name="alert" className="mr-1" />
           {error}
         </p>
       )}

@@ -11,6 +11,7 @@ import { chatErrorMessage, isSessionClosed } from "./chat-error";
 import { ChatComposer } from "./ChatComposer";
 import { ChatMessages } from "./ChatMessages";
 import { useChatConversation } from "./use-chat-conversation";
+import { Icon } from "../../components/Icon";
 
 export const DOCKED_QUERY = "(min-width: 1280px)";
 
@@ -97,7 +98,7 @@ export function ChatPanel({ workspaceId, open, onClose }: ChatPanelProps) {
                 {t("chat.newConversation")}
               </Button>
               <IconButton aria-label={t("chat.close")} onClick={onClose}>
-                <span aria-hidden="true">×</span>
+                <Icon name="close" />
               </IconButton>
             </div>
           </div>

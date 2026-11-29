@@ -3,6 +3,7 @@ import { t } from "../../i18n/es-AR";
 import { RuleField } from "./RuleField";
 import { RULE_FIELDS } from "./rule-fields";
 import type { FieldErrors, RuleDraft } from "./rules-draft";
+import { Icon } from "../../components/Icon";
 
 const PLACEHOLDER = /\{(\w+)\}/;
 
@@ -62,7 +63,7 @@ export function RuleRow({ draft, errors, onChange }: RuleRowProps) {
           <ul id={errorsId} className="text-loss">
             {messages.map(({ key }) => (
               <li key={key}>
-                <span aria-hidden="true">⊗ </span>
+                <Icon name="alert" className="mr-1" />
                 {t(`pilot.rules.field.${key}`)}: {errors[key]}
               </li>
             ))}

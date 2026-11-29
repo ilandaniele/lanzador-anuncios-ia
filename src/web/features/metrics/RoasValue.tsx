@@ -2,6 +2,7 @@ import { cx } from "../../components/classes";
 import { t } from "../../i18n/es-AR";
 import { formatRoas } from "../../lib/format-roas";
 import { NO_VALUE } from "./metric-format";
+import { Icon } from "../../components/Icon";
 
 const BAR_CAP_MULTIPLE = 3;
 const PERCENT = 100;
@@ -71,7 +72,7 @@ export function RoasValue({ roas, breakEvenRoas }: RoasValueProps) {
         aria-hidden="true"
         className={cx("block", above ? "text-gain" : "text-loss")}
       >
-        {above ? "✓" : "⚠"} {value}{" "}
+        <Icon name={above ? "check" : "warning"} /> {value}{" "}
         <span className="text-sm">
           {t(above ? "metrics.roasAbove" : "metrics.roasBelow")}
         </span>
