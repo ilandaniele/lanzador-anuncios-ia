@@ -1,0 +1,464 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T00:00:00Z",
+  "title": "Design System: Lanzador",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Bulletin Blue",
+        "canonical": "#2342c2",
+        "darkValue": "#9bb0ff",
+        "tonalRamp": [
+          "#0c1641",
+          "#142670",
+          "#1d36a0",
+          "#2547cf",
+          "#526ee0",
+          "#8699e9",
+          "#bac5f3",
+          "#e9edfb"
+        ]
+      },
+      "primary-hover": {
+        "role": "primary",
+        "displayName": "Deep Bulletin Blue",
+        "canonical": "#1a3299",
+        "darkValue": "#b8c8ff"
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Blue Wash",
+        "canonical": "#e8ecfb",
+        "darkValue": "#22355a"
+      },
+      "grade-ok": {
+        "role": "tertiary",
+        "displayName": "Verde Escalar",
+        "canonical": "#1a8f55",
+        "darkValue": "#3fbf80",
+        "tonalRamp": [
+          "#0c4126",
+          "#147043",
+          "#1da05f",
+          "#26cf7b",
+          "#52e09a",
+          "#86e9b8",
+          "#baf2d6",
+          "#e9fbf2"
+        ]
+      },
+      "grade-watch": {
+        "role": "tertiary",
+        "displayName": "Amarillo Vigilar",
+        "canonical": "#c79200",
+        "darkValue": "#e8c04a",
+        "tonalRamp": [
+          "#4d3800",
+          "#856100",
+          "#bd8a00",
+          "#f5b400",
+          "#ffc933",
+          "#ffd970",
+          "#ffe9ad",
+          "#fff8e5"
+        ]
+      },
+      "grade-warn": {
+        "role": "tertiary",
+        "displayName": "Naranja Pausar Pronto",
+        "canonical": "#e8730c",
+        "darkValue": "#ff8a3d",
+        "tonalRamp": [
+          "#492404",
+          "#7e3e07",
+          "#b35909",
+          "#e9730c",
+          "#f5933d",
+          "#f8b477",
+          "#fbd4b1",
+          "#fef2e7"
+        ]
+      },
+      "grade-severe": {
+        "role": "tertiary",
+        "displayName": "Rojo Pausar Ya",
+        "canonical": "#d92d20",
+        "darkValue": "#ff6b5e",
+        "tonalRamp": [
+          "#430e0a",
+          "#741811",
+          "#a42218",
+          "#d52c1f",
+          "#e5584d",
+          "#ed8a83",
+          "#f5bcb8",
+          "#fceae9"
+        ]
+      },
+      "gain": {
+        "role": "secondary",
+        "displayName": "Gain Green",
+        "canonical": "#0e7146",
+        "darkValue": "#5fd39a",
+        "tonalRamp": [
+          "#08442a",
+          "#0f7649",
+          "#15a868",
+          "#1bda87",
+          "#49e9a3",
+          "#80efbf",
+          "#b6f6da",
+          "#e8fcf4"
+        ]
+      },
+      "loss": {
+        "role": "secondary",
+        "displayName": "Loss Red",
+        "canonical": "#b42318",
+        "darkValue": "#ff9a8f",
+        "tonalRamp": [
+          "#440d09",
+          "#751710",
+          "#a72016",
+          "#d82a1d",
+          "#e7564b",
+          "#ee8981",
+          "#f5bbb7",
+          "#fceae8"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Caution Ochre",
+        "canonical": "#7a4f00",
+        "darkValue": "#f2c46b",
+        "tonalRamp": [
+          "#4d3200",
+          "#855600",
+          "#bd7a00",
+          "#f59f00",
+          "#ffb733",
+          "#ffcd70",
+          "#ffe2ad",
+          "#fff6e5"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Bulletin Paper",
+        "canonical": "#fbfbfa",
+        "darkValue": "#0f1b2d",
+        "tonalRamp": [
+          "#2a2a22",
+          "#4a4a3b",
+          "#696954",
+          "#88886d",
+          "#a4a48e",
+          "#c0c0b0",
+          "#dbdbd2",
+          "#f4f4f1"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "#ffffff",
+        "darkValue": "#16243a"
+      },
+      "surface-sunken": {
+        "role": "neutral",
+        "displayName": "Sunken Slate",
+        "canonical": "#ebefee",
+        "darkValue": "#0c1626"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#15202b",
+        "darkValue": "#e6ecf3",
+        "tonalRamp": [
+          "#192633",
+          "#2c4259",
+          "#3e5e7f",
+          "#507aa4",
+          "#7699bc",
+          "#9fb8d0",
+          "#c8d6e4",
+          "#eef2f7"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#465462",
+        "darkValue": "#b3bcc9"
+      },
+      "ink-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Ink",
+        "canonical": "#5f6b78",
+        "darkValue": "#8494aa"
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dce1",
+        "darkValue": "#26395a",
+        "tonalRamp": [
+          "#20272d",
+          "#37444d",
+          "#4f616e",
+          "#667e8f",
+          "#889caa",
+          "#acbac3",
+          "#cfd7dd",
+          "#f0f3f4"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#7c8a97",
+        "darkValue": "#6e82a8"
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Pencil",
+        "canonical": "#4b5563",
+        "darkValue": "#b3bcc9",
+        "tonalRamp": [
+          "#21252c",
+          "#39414b",
+          "#515c6b",
+          "#6a788b",
+          "#8b97a7",
+          "#aeb6c1",
+          "#d1d5dc",
+          "#f0f2f4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Rare page titles." },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Default page h1, dialog titles, KPI values."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "One-sentence bulletin summary under the Hoy title, max 65ch, balanced."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Rows, alert text, forms. Tabular numerals on globally."
+      },
+      "body-sm": {
+        "displayName": "Body small",
+        "purpose": "Metadata, deltas, captions, helper text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tracked bulletin section heads and nav items."
+      },
+      "label-xs": {
+        "displayName": "Label xs",
+        "purpose": "Uppercase grade/status labels, column heads, currency codes, date line."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-layer",
+        "value": "0 16px 48px rgb(21 32 43 / 0.2)",
+        "purpose": "Dialogs, toasts, docked chat panel only."
+      },
+      {
+        "name": "popover",
+        "value": "0 4px 12px rgb(21 32 43 / 0.12)",
+        "purpose": "Combobox listbox."
+      },
+      {
+        "name": "rule-inset",
+        "value": "inset 0 -1px 0 var(--color-rule)",
+        "purpose": "Tab strip base rule without layout shift."
+      },
+      {
+        "name": "rule-below",
+        "value": "0 1px 0 var(--color-rule)",
+        "purpose": "Sticky table head rule."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Default easing for press and entry."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.3, 0, 1, 1)",
+        "purpose": "Exits."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "On-screen movement."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Press feedback, nav."
+      },
+      {
+        "name": "duration-base",
+        "value": "200ms",
+        "purpose": "Standard state change."
+      },
+      {
+        "name": "duration-slow",
+        "value": "250ms",
+        "purpose": "Panels and larger surfaces."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(0.97)",
+        "purpose": "Active state of buttons and nav items."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0s; animation-duration: 0s",
+        "purpose": "Applied globally under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "xl", "value": "1280px" }
+    ],
+    "layout": [
+      { "name": "sidebar-width", "value": "232px" },
+      { "name": "topbar-height", "value": "56px" },
+      { "name": "bottom-nav-height", "value": "64px" },
+      { "name": "chat-panel-width", "value": "400px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Alert Grade",
+      "kind": "custom",
+      "refersTo": "alert-grade-severe",
+      "description": "Signature mark: 3px left bar in grade tone plus uppercase tracked label in grade ink tone. Ranks recommendations and labels status.",
+      "html": "<div class=\"ds-grade-row\"><span class=\"ds-grade ds-grade-severe\">Pausar ya</span><span class=\"ds-grade ds-grade-warn\">Pausar pronto</span><span class=\"ds-grade ds-grade-watch\">Vigilar</span><span class=\"ds-grade ds-grade-ok\">Escalar</span></div>",
+      "css": ".ds-grade-row { display: flex; flex-direction: column; gap: 12px; font-family: var(--font-sans); } .ds-grade { display: inline-flex; align-items: center; border-left: 3px solid; padding-left: 8px; font-size: 0.694rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; font-variant-numeric: tabular-nums; } .ds-grade-ok { border-color: var(--color-grade-ok); color: var(--color-grade-ok-ink); } .ds-grade-watch { border-color: var(--color-grade-watch); color: var(--color-grade-watch-ink); } .ds-grade-warn { border-color: var(--color-grade-warn); color: var(--color-grade-warn-ink); } .ds-grade-severe { border-color: var(--color-grade-severe); color: var(--color-grade-severe-ink); }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action. Blue fill, 6px radius, press scale 0.97.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Lanzar</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border-radius: 6px; font-family: var(--font-sans); font-size: 1rem; font-weight: 500; border: none; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn:active { transform: scale(0.97); } .ds-btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; } .ds-btn-primary { background: var(--color-primary); color: var(--color-on-primary); } .ds-btn-primary:hover { background: var(--color-primary-hover); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default for alert actions (Pausar, Escalar). Sheet white with strong-rule border.",
+      "html": "<button class=\"ds-btn2\">Pausar</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--color-rule-strong); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; font-weight: 500; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn2:hover { background: var(--color-paper); } .ds-btn2:active { background: var(--color-surface-sunken); transform: scale(0.97); } .ds-btn2:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Low-emphasis link action (Ver en Meta).",
+      "html": "<button class=\"ds-btn-ghost\">Ver en Meta</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 6px; border: none; background: transparent; color: var(--color-primary); font-family: var(--font-sans); font-size: 1rem; font-weight: 500; cursor: pointer; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-ghost:hover { background: var(--color-primary-soft); } .ds-btn-ghost:active { transform: scale(0.97); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Standard control: strong-rule border, 6px radius, blue border on focus, 2px loss border when invalid.",
+      "html": "<input class=\"ds-input\" placeholder=\"Nombre del producto\" />",
+      "css": ".ds-input { min-height: 40px; width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--color-rule-strong); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; } .ds-input:hover { border-color: var(--color-ink-muted); } .ds-input:focus-visible { border-color: var(--color-primary); outline: 2px solid var(--color-focus); outline-offset: 2px; } .ds-input[aria-invalid=true] { border: 2px solid var(--color-loss); }"
+    },
+    {
+      "name": "Sidebar Nav",
+      "kind": "nav",
+      "description": "Uppercase tracked items with 3px left bar; ink bar marks active.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item is-active\">Hoy</a><a class=\"ds-nav-item\">Lanzador</a><a class=\"ds-nav-item\">Métricas</a></nav>",
+      "css": ".ds-nav { display: flex; flex-direction: column; width: 232px; padding: 16px 0; background: var(--color-paper); border-right: 1px solid var(--color-rule); font-family: var(--font-sans); } .ds-nav-item { display: flex; align-items: center; height: 40px; padding: 0 16px; border-left: 3px solid transparent; font-size: 0.833rem; text-transform: uppercase; letter-spacing: 0.025em; color: var(--color-ink-muted); text-decoration: none; transform-origin: left; transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; } .ds-nav-item:hover { color: var(--color-ink); background: var(--color-surface-sunken); } .ds-nav-item:active { transform: scale(0.97); } .ds-nav-item.is-active { border-left-color: var(--color-ink); color: var(--color-ink); font-weight: 600; }"
+    },
+    {
+      "name": "Toggle Chip",
+      "kind": "chip",
+      "refersTo": "chip-toggle-pressed",
+      "description": "3px-radius filter chip; pressed state turns border blue on blue wash.",
+      "html": "<button class=\"ds-chip is-pressed\">Feed</button><button class=\"ds-chip\">Stories</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--color-rule-strong); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); font-size: 0.833rem; cursor: pointer; } .ds-chip.is-pressed { border-color: var(--color-primary); background: var(--color-primary-soft); } .ds-chip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }"
+    },
+    {
+      "name": "Station Row with Proportional Bar",
+      "kind": "custom",
+      "description": "Bulletin section head on hairline, then hairline-ruled station row with exact proportional spend bar.",
+      "html": "<section class=\"ds-bulletin\"><h2 class=\"ds-bulletin-head\">Estaciones</h2><div class=\"ds-station\"><div><div class=\"ds-station-name\">Cuenta 1</div><div class=\"ds-station-meta\">USD</div></div><div>US$ 225,57<div class=\"ds-bar\"><div class=\"ds-bar-fill\" style=\"width:74%\"></div></div></div><div>2,46</div></div></section>",
+      "css": ".ds-bulletin { font-family: var(--font-sans); color: var(--color-ink); font-variant-numeric: tabular-nums; } .ds-bulletin-head { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--color-rule); font-size: 0.833rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.025em; } .ds-station { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--color-rule); } .ds-station:hover { background: color-mix(in srgb, var(--color-surface-sunken) 40%, transparent); } .ds-station-name { font-weight: 500; } .ds-station-meta { font-size: 0.694rem; text-transform: uppercase; letter-spacing: 0.025em; color: var(--color-ink-muted); } .ds-bar { height: 8px; margin-top: 4px; background: var(--color-surface-sunken); overflow: hidden; } .ds-bar-fill { height: 100%; background: var(--color-ink-subtle); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Parte meteorológico",
+    "overview": "The app reads like a national weather service bulletin, but for ad money. Each ad account is a station that reports its conditions. Each recommendation is a graded alert, and the owner can see where to act in one glance. The material is paper: a near-white sheet ruled with 1px hairlines. There is one grotesque (Archivo) for everything, with small uppercase tabular labels as station metadata. Depth comes from rules and position. Cards and shadows do not carry it.\n\nDensity is high and calm. Rows, not tiles. Numbers are tabular everywhere, and bars are drawn in plain CSS with length exactly proportional to value. The four-step alert grade scale (ok, watch, warn, severe) is the only strong color in the world. The working blue (primary) belongs to actions and selection, never to status. Dark mode is a full token swap to a night-sky navy paper. The structure does not change.\n\nMotion is short and quiet: ease-out (cubic-bezier(0.23, 1, 0.32, 1)) over 150 to 250ms, on transform and opacity only. Pressables scale to 0.97 on press, and reduced motion zeroes every transition.",
+    "keyCharacteristics": [
+      "Near-white paper, 1px hairline rules, no decorative surfaces.",
+      "Archivo for every role; tabular numerals on by default.",
+      "Small uppercase tracked labels as station metadata and section heads.",
+      "Grade scale as the only strong color, carried by a 3px left bar.",
+      "Fixed 1.2 type ratio; rem-based.",
+      "Ease-out motion, 150–250ms, press scale 0.97, reduced motion respected."
+    ],
+    "rules": [
+      {
+        "name": "The One Loud Scale Rule",
+        "body": "Strong color means grade. Only the grade scale (plus gain/loss on deltas) may signal state. Primary blue signals \"you can act here\", never \"something is wrong\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink-On-Label Rule",
+        "body": "Grade bars use the base tone. Grade text always uses the matching `-ink` tone, which is darker in light mode and lighter in dark mode, so labels stay legible on paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The 1.2 Ladder Rule",
+        "body": "Sizes come only from the 1.2 ratio ramp (0.694 / 0.833 / 1 / 1.2 / 1.44 / 1.728 / 2.074rem). There are no in-between sizes.",
+        "section": "typography"
+      },
+      {
+        "name": "The Station Metadata Rule",
+        "body": "Metadata (column heads, currency, date, grade) is set small, uppercase and tracked. Content (names, sentences, numbers) is set in sentence case. Never uppercase a sentence.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Stays Flat Rule",
+        "body": "If it sits on the page, it gets a hairline, not a shadow. Only overlays that leave the page plane are lifted.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do separate bulletin content with 1px Hairline rules and 12px row padding.",
+      "Do mark urgency only with the AlertGrade bar and the four grade tones; use the `-ink` tone for grade text.",
+      "Do set metadata in uppercase, 0.694–0.833rem, tracked 0.025em; keep content in sentence case.",
+      "Do keep tabular numerals on for every number and draw bars at exact proportional width.",
+      "Do animate only transform and opacity with ease-out cubic-bezier(0.23, 1, 0.32, 1), 150–250ms, and press pressables to scale(0.97).",
+      "Do route every color through tokens so dark mode swaps cleanly."
+    ],
+    "donts": [
+      "Don't use the grade scale for decoration, branding or non-urgency categories.",
+      "Don't use primary blue to signal status or severity.",
+      "Don't put a resting shadow on cards, rows or KPI blocks; shadows are for floating layers only.",
+      "Don't introduce a second typeface or sizes off the 1.2 ramp.",
+      "Don't use gradients, glass/backdrop blur, or grey-shadow card kits.",
+      "Don't wrap KPIs, alerts or station rows in cards."
+    ]
+  }
+}

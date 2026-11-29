@@ -56,7 +56,7 @@ export function WizardShell({
   }
 
   return (
-    <main className="p-4">
+    <main>
       <h1 className="mb-4 text-2xl font-semibold">{t("launcher.title")}</h1>
       <Stepper
         currentIndex={current}

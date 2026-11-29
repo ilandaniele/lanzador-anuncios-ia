@@ -82,13 +82,17 @@ const LIST_ITEM_KEYS = [
   "archived",
   "breakEvenRoas",
   "cta",
+  "costMinor",
+  "currency",
   "headline",
   "id",
   "landingStatus",
   "landingUrl",
   "name",
+  "priceMinor",
   "primaryText",
-];
+  "profitPerSaleMinor",
+].sort();
 
 describe("GET /api/w/:wid/products", () => {
   it("returns 401 without a session", async () => {
@@ -121,6 +125,10 @@ describe("GET /api/w/:wid/products", () => {
       2,
       null,
     ]);
+    expect(page.data.find((item) => item.costMinor === 5000)).toMatchObject({
+      priceMinor: 10000,
+      profitPerSaleMinor: 5000,
+    });
   });
 
   it("lists only the workspace's own products", async () => {

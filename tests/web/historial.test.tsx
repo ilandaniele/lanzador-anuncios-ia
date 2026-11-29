@@ -112,10 +112,10 @@ function useAuditPages(pages: Record<string, AuditEntryDto[]>) {
   return queries;
 }
 
-function renderHistorial() {
+function renderHistorial(search = "") {
   render(
     <QueryClientProvider client={createQueryClient()}>
-      <MemoryRouter initialEntries={[`/w/${WORKSPACE_ID}/historial`]}>
+      <MemoryRouter initialEntries={[`/w/${WORKSPACE_ID}/historial${search}`]}>
         <Routes>
           <Route path="/w/:workspaceId/historial" element={<HistorialPage />} />
           <Route
@@ -225,6 +225,122 @@ describe("Historial > Lanzamientos", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("No pudimos cargar el historial.");
+  });
+});
+
+describe("Historial > Lanzamientos > filtros", () => {
+  function useFilteredLaunches(data: LaunchListItemDto[] = []) {
+    const queries: URLSearchParams[] = [];
+    server.use(
+      http.get(`${api}/launches`, ({ request }) => {
+        queries.push(new URL(request.url).searchParams);
+        return HttpResponse.json({ data, nextCursor: null });
+      }),
+    );
+    return queries;
+  }
+
+  const chip = (name: string) => screen.getByRole("button", { name });
+
+  it("starts unfiltered with Todos pressed and no outcome or q sent", async () => {
+    const queries = useFilteredLaunches([launchItem({})]);
+    renderHistorial();
+
+    await screen.findByText("Zapatillas");
+    expect(chip("Todos").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Exitosos").getAttribute("aria-pressed")).toBe("false");
+    expect(queries[0]!.has("outcome")).toBe(false);
+    expect(queries[0]!.has("q")).toBe(false);
+  });
+
+  it("sends outcome when a chip is pressed and goes back to Todos when pressed again", async () => {
+    const queries = useFilteredLaunches([launchItem({})]);
+    renderHistorial();
+    await screen.findByText("Zapatillas");
+
+    fireEvent.click(chip("Exitosos"));
+
+    await waitFor(() => expect(queries.at(-1)?.get("outcome")).toBe("ok"));
+    expect(chip("Exitosos").getAttribute("aria-pressed")).toBe("true");
+    expect(chip("Todos").getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(chip("Fallidos"));
+    await waitFor(() => expect(queries.at(-1)?.get("outcome")).toBe("failed"));
+
+    fireEvent.click(chip("Fallidos"));
+    await waitFor(() =>
+      expect(chip("Todos").getAttribute("aria-pressed")).toBe("true"),
+    );
+    expect(chip("Fallidos").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("reads resultado and q from the URL", async () => {
+    const queries = useFilteredLaunches([launchItem({})]);
+    renderHistorial("?resultado=failed&q=verano");
+
+    await screen.findByText("Zapatillas");
+    expect(queries[0]!.get("outcome")).toBe("failed");
+    expect(queries[0]!.get("q")).toBe("verano");
+    expect(chip("Fallidos").getAttribute("aria-pressed")).toBe("true");
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe(
+      "verano",
+    );
+  });
+
+  it("ignores an unknown resultado in the URL", async () => {
+    const queries = useFilteredLaunches([launchItem({})]);
+    renderHistorial("?resultado=bogus");
+
+    await screen.findByText("Zapatillas");
+    expect(queries[0]!.has("outcome")).toBe(false);
+    expect(chip("Todos").getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("debounces the search into a single request with the final text", async () => {
+    const queries = useFilteredLaunches([launchItem({})]);
+    renderHistorial();
+    await screen.findByText("Zapatillas");
+    const search = screen.getByRole("searchbox");
+
+    fireEvent.change(search, { target: { value: "ve" } });
+    fireEvent.change(search, { target: { value: "vera" } });
+    fireEvent.change(search, { target: { value: " verano " } });
+
+    expect(queries).toHaveLength(1);
+    await waitFor(() => expect(queries.at(-1)?.get("q")).toBe("verano"));
+    expect(queries.filter((query) => query.has("q"))).toHaveLength(1);
+  });
+
+  it("keeps the outcome while searching", async () => {
+    const queries = useFilteredLaunches([launchItem({})]);
+    renderHistorial();
+    await screen.findByText("Zapatillas");
+
+    fireEvent.click(chip("Exitosos"));
+    await waitFor(() => expect(queries.at(-1)?.get("outcome")).toBe("ok"));
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "verano" },
+    });
+
+    await waitFor(() => expect(queries.at(-1)?.get("q")).toBe("verano"));
+    expect(queries.at(-1)?.get("outcome")).toBe("ok");
+  });
+
+  it("explains each empty filter differently", async () => {
+    useFilteredLaunches([]);
+    renderHistorial();
+    await screen.findByText("Todavía no hay lanzamientos.");
+
+    fireEvent.click(chip("Exitosos"));
+    await screen.findByText("Todavía no hay lanzamientos exitosos.");
+
+    fireEvent.click(chip("Fallidos"));
+    await screen.findByText(/No hay lanzamientos fallidos/);
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "nada" },
+    });
+    await screen.findByText(/No encontramos lanzamientos con esa búsqueda/);
   });
 });
 

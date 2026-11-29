@@ -84,7 +84,7 @@ export function DataTable<Row>({
         className="w-full"
       >
         <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-0 bg-surface shadow-[0_1px_0_var(--color-rule)]">
+        <thead className="sticky top-0 bg-paper shadow-[0_1px_0_var(--color-rule)]">
           <tr>
             {columns.map((column) => {
               const direction =

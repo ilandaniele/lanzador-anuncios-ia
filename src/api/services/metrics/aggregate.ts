@@ -41,6 +41,7 @@ export interface EntityInfo {
 export interface MetricsContext {
   entities: ReadonlyMap<string, EntityInfo>;
   productByCampaign: ReadonlyMap<string, string>;
+  productNameById?: ReadonlyMap<string, string>;
   protectedCampaignIds: ReadonlySet<string>;
   lastScaledAt: ReadonlyMap<string, number>;
   now: number;

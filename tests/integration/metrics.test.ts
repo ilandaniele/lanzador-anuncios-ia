@@ -182,6 +182,7 @@ describe("GET /api/w/:wid/metrics", () => {
     expect(body.updatedAt).not.toBeNull();
     expect(body.nextCursor).toBeNull();
     expect(body).not.toHaveProperty("daily");
+    expect(body).not.toHaveProperty("products");
   });
 
   it("serves the cache on the second call", async () => {
@@ -319,6 +320,78 @@ describe("GET /api/w/:wid/metrics", () => {
         spendMinor: 16557,
       }),
     ]);
+  });
+
+  it("rolls spend up by product over the whole window, ignoring pagination", async () => {
+    const context = await setup();
+    mockMeta(context);
+    const product = await createProduct(context.wid, { name: "Zapatillas" });
+    await createLaunch(context.wid, {
+      metaCampaignId: WINNER,
+      productId: product.id,
+    });
+
+    const body = await rowsOf(
+      await call(metricsPath(context.wid, "", "byProduct=true&limit=1"), {
+        as: context.owner,
+      }),
+    );
+
+    expect(body.data).toHaveLength(1);
+    expect(body.products).toEqual([
+      {
+        productId: product.id,
+        productName: "Zapatillas",
+        currency: "USD",
+        spendMinor: 12550,
+        purchases: 5,
+        purchaseValueMinor: 50200,
+        roas: 4,
+        cpaMinor: 2510,
+      },
+      {
+        productId: null,
+        productName: null,
+        currency: "USD",
+        spendMinor: 4007,
+        purchases: 0,
+        purchaseValueMinor: 0,
+        roas: 0,
+        cpaMinor: null,
+      },
+    ]);
+  });
+
+  it("puts all spend in Sin producto when no launch maps to a product", async () => {
+    const context = await setup();
+    mockMeta(context);
+
+    const body = await rowsOf(
+      await call(metricsPath(context.wid, "", "byProduct=true"), {
+        as: context.owner,
+      }),
+    );
+
+    expect(body.products).toEqual([
+      expect.objectContaining({
+        productId: null,
+        productName: null,
+        spendMinor: 16557,
+      }),
+    ]);
+  });
+
+  it("omits products at account level", async () => {
+    const context = await setup();
+    mockMeta(context);
+
+    const body = await rowsOf(
+      await call(metricsPath(context.wid, "", "byProduct=true&level=account"), {
+        as: context.owner,
+      }),
+    );
+
+    expect(body).not.toHaveProperty("products");
   });
 
   it("flags stale data and keeps the old rows when Meta fails", async () => {
@@ -537,6 +610,7 @@ describe("GET /api/w/:wid/metrics/top-ads", () => {
       storyId: "55_7002",
       thumbnailUrl: "https://scontent.fbcdn.net/t.jpg",
       roas: 5,
+      cpaMinor: 3000,
     });
     expect(body.data[1]).toMatchObject({ storyId: null, thumbnailUrl: null });
   });

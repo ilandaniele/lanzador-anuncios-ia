@@ -15,6 +15,7 @@ type LaunchesTableProps = {
   error: boolean;
   onRetry: () => void;
   onActivate: (launch: LaunchListItemDto) => void;
+  empty: string;
 };
 
 const productName = ({ productName }: LaunchListItemDto) =>
@@ -30,6 +31,7 @@ export function LaunchesTable({
   error,
   onRetry,
   onActivate,
+  empty,
 }: LaunchesTableProps) {
   const columns: Column<LaunchListItemDto>[] = [
     {
@@ -93,7 +95,7 @@ export function LaunchesTable({
       loading={loading}
       error={error ? t("history.loadError") : undefined}
       onRetry={onRetry}
-      empty={t("history.launches.empty")}
+      empty={empty}
     />
   );
 }

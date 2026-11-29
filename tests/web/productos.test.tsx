@@ -8,7 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import {
   afterAll,
   afterEach,
@@ -21,17 +21,15 @@ import {
 import type { ErrorCode } from "../../src/shared/errors";
 import type { Me } from "../../src/shared/schemas/auth";
 import type {
+  ProductCardDto,
   ProductDto,
-  ProductListItemDto,
 } from "../../src/shared/schemas/products";
 import { createQueryClient } from "../../src/web/lib/query-client";
 import ProductoFormPage from "../../src/web/pages/productos/ProductoFormPage";
 import ProductosPage from "../../src/web/pages/productos/ProductosPage";
 import { server } from "../helpers/msw/server";
 
-const listItem = (
-  overrides: Partial<ProductListItemDto>,
-): ProductListItemDto => ({
+const listItem = (overrides: Partial<ProductCardDto>): ProductCardDto => ({
   id: "p1",
   name: "Zapatillas",
   landingUrl: "https://tienda.example.com/zapatillas",
@@ -41,18 +39,32 @@ const listItem = (
   landingStatus: "ok",
   breakEvenRoas: 1.67,
   archived: false,
+  priceMinor: 10000,
+  costMinor: 4000,
+  currency: "USD",
+  profitPerSaleMinor: 6000,
   ...overrides,
 });
 
-const products: ProductListItemDto[] = [
+const products: ProductCardDto[] = [
   listItem({}),
   listItem({
     id: "p2",
     name: "Remera",
     landingStatus: "error",
     breakEvenRoas: null,
+    priceMinor: null,
+    costMinor: null,
+    profitPerSaleMinor: null,
   }),
-  listItem({ id: "p3", name: "Gorra", landingStatus: "unchecked" }),
+  listItem({
+    id: "p3",
+    name: "Gorra",
+    landingStatus: "unchecked",
+    priceMinor: 5000,
+    costMinor: 7000,
+    profitPerSaleMinor: -2000,
+  }),
 ];
 
 const productDto = (overrides: Partial<ProductDto> = {}): ProductDto => ({
@@ -107,6 +119,7 @@ function useBackend(role: Me["workspaces"][number]["role"] = "editor") {
     archive: vi.fn(),
     duplicate: vi.fn(),
     checkLanding: vi.fn(),
+    createDraft: vi.fn(),
   };
   server.use(
     http.get("/api/me", () => HttpResponse.json(meAs(role))),
@@ -124,6 +137,10 @@ function useBackend(role: Me["workspaces"][number]["role"] = "editor") {
     http.get("/api/w/w1/products/:id", () =>
       HttpResponse.json({ product: productDto() }),
     ),
+    http.post("/api/w/w1/launches", async ({ request }) => {
+      calls.createDraft(await request.json());
+      return HttpResponse.json({ launch: { id: "l-new" } }, { status: 201 });
+    }),
     http.post("/api/w/w1/products", async ({ request }) => {
       calls.create(await request.json());
       return HttpResponse.json(
@@ -159,12 +176,21 @@ function useBackend(role: Me["workspaces"][number]["role"] = "editor") {
   return calls;
 }
 
+function LauncherStub() {
+  const { pathname, search } = useLocation();
+  return <p>{`Lanzador ${pathname}${search}`}</p>;
+}
+
 function renderAt(path: string) {
   render(
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/w/:workspaceId/productos" element={<ProductosPage />} />
+          <Route
+            path="/w/:workspaceId/lanzador/:launchId"
+            element={<LauncherStub />}
+          />
           <Route
             path="/w/:workspaceId/productos/nuevo"
             element={<ProductoFormPage />}
@@ -179,8 +205,8 @@ function renderAt(path: string) {
   );
 }
 
-const rowOf = (name: string) =>
-  screen.getByRole("row", { name: new RegExp(name) });
+const cardOf = (name: string) =>
+  screen.getByRole("heading", { name, level: 2 }).closest("li") as HTMLElement;
 
 const fill = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -200,27 +226,127 @@ afterEach(() => {
 afterAll(() => server.disable());
 
 describe("Productos > lista", () => {
-  it("shows landing status and break-even ROAS per product", async () => {
+  it("shows landing status, price, cost, margin and break-even ROAS per card", async () => {
     useBackend();
     renderAt("/w/w1/productos");
     await screen.findByText("Zapatillas");
 
-    expect(within(rowOf("Zapatillas")).getByText("Verificada")).toBeTruthy();
-    expect(within(rowOf("Zapatillas")).getByText("1,67")).toBeTruthy();
-    expect(within(rowOf("Remera")).getByText("Con problemas")).toBeTruthy();
-    expect(within(rowOf("Remera")).getByText("—")).toBeTruthy();
-    expect(within(rowOf("Gorra")).getByText("Sin probar")).toBeTruthy();
+    const shoes = within(cardOf("Zapatillas"));
+    expect(shoes.getByText("Verificada")).toBeTruthy();
+    expect(shoes.getByText("1,67")).toBeTruthy();
+    expect(shoes.getByText(/100,00/)).toBeTruthy();
+    expect(shoes.getByText(/40,00/)).toBeTruthy();
+    expect(shoes.getByText(/60,00/)).toBeTruthy();
+    expect(within(cardOf("Remera")).getByText("Con problemas")).toBeTruthy();
+    expect(within(cardOf("Remera")).getAllByText("—")).toHaveLength(4);
+    expect(within(cardOf("Gorra")).getByText("Sin probar")).toBeTruthy();
+    expect(within(cardOf("Gorra")).getByText(/20,00/).textContent).toMatch(
+      /^-/,
+    );
   });
 
-  it("keeps Lanzar este producto disabled with a reason", async () => {
+  it("offers Usar, Editar, Duplicar and Archivar on every card for editors", async () => {
     useBackend();
     renderAt("/w/w1/productos");
     await screen.findByText("Zapatillas");
 
-    const [launch] = screen.getAllByRole("button", {
-      name: /Lanzar este producto/,
+    const shoes = within(cardOf("Zapatillas"));
+    expect(shoes.getByRole("button", { name: "Usar Zapatillas" })).toBeTruthy();
+    expect(
+      shoes
+        .getByRole("link", { name: "Editar Zapatillas" })
+        .getAttribute("href"),
+    ).toBe("/w/w1/productos/p1");
+    expect(shoes.getByRole("button", { name: "Duplicar" })).toBeTruthy();
+    expect(shoes.getByRole("button", { name: "Archivar" })).toBeTruthy();
+  });
+
+  it("creates a draft with the product and its copy, then opens paso 3", async () => {
+    const calls = useBackend();
+    renderAt("/w/w1/productos");
+    await screen.findByText("Zapatillas");
+
+    fireEvent.click(
+      within(cardOf("Zapatillas")).getByRole("button", {
+        name: "Usar Zapatillas",
+      }),
+    );
+
+    await screen.findByText("Lanzador /w/w1/lanzador/l-new?paso=3");
+    expect(calls.createDraft).toHaveBeenCalledTimes(1);
+    expect(calls.createDraft).toHaveBeenCalledWith({
+      draft: {
+        productId: "p1",
+        copy: {
+          primaryText: "Las mejores zapatillas",
+          headline: "Zapatillas livianas",
+          cta: "SHOP_NOW",
+        },
+      },
     });
-    expect(launch?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("stays on the list and explains when the draft cannot be created", async () => {
+    useBackend();
+    server.use(
+      http.post("/api/w/w1/launches", () => failWith("INTERNAL", 500)),
+    );
+    renderAt("/w/w1/productos");
+    await screen.findByText("Zapatillas");
+
+    fireEvent.click(
+      within(cardOf("Zapatillas")).getByRole("button", {
+        name: "Usar Zapatillas",
+      }),
+    );
+
+    await screen.findByText(/No pudimos crear el lanzamiento/);
+    expect(screen.queryByText(/^Lanzador /)).toBeNull();
+  });
+
+  it("archives from the card only after the receipt is confirmed", async () => {
+    const calls = useBackend();
+    renderAt("/w/w1/productos");
+    await screen.findByText("Zapatillas");
+
+    fireEvent.click(
+      within(cardOf("Zapatillas")).getByRole("button", { name: "Archivar" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Archivar producto",
+    });
+    expect(calls.archive).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Archivar" }));
+
+    await waitFor(() =>
+      expect(calls.archive).toHaveBeenCalledWith({ archived: true }),
+    );
+  });
+
+  it("hides Usar for archived products", async () => {
+    useBackend();
+    renderAt("/w/w1/productos");
+    await screen.findByText("Zapatillas");
+
+    fireEvent.click(screen.getByLabelText("Mostrar archivados"));
+
+    await screen.findByText("Campera");
+    expect(screen.queryByRole("button", { name: /^Usar/ })).toBeNull();
+    expect(
+      within(cardOf("Campera")).getByRole("button", { name: "Desarchivar" }),
+    ).toBeTruthy();
+  });
+
+  it("hides every action but the name link from viewers", async () => {
+    useBackend("viewer");
+    renderAt("/w/w1/productos");
+    await screen.findByText("Zapatillas");
+
+    expect(screen.queryByRole("button", { name: /^Usar/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Archivar" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /^Editar/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Zapatillas" })).toBeTruthy();
   });
 
   it("switches to archived products with the toggle", async () => {

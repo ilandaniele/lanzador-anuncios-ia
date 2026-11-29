@@ -65,6 +65,7 @@ export async function topAds(
       spendMinor: row.spendMinor,
       roas: row.roas,
       purchases: row.purchases,
+      cpaMinor: row.cpaMinor,
     })),
   };
 }

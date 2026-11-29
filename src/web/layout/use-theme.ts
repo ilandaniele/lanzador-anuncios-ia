@@ -8,9 +8,9 @@ const STORAGE_KEY = "theme";
 function readStoredTheme(): ThemeChoice {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return THEME_CHOICES.find((choice) => choice === stored) ?? "system";
+    return THEME_CHOICES.find((choice) => choice === stored) ?? "light";
   } catch {
-    return "system";
+    return "light";
   }
 }
 

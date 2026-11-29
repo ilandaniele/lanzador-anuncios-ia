@@ -379,6 +379,177 @@ describe("GET /api/w/:wid/launches", () => {
     expect(page.data.map((item) => item.id)).toEqual([done.id]);
   });
 
+  describe("outcome and search filters", () => {
+    const idsOf = async (
+      workspaceId: string,
+      viewer: Caller["as"],
+      query: string,
+    ) => {
+      const response = await call(launchesPath(workspaceId, query), {
+        as: viewer,
+      });
+      expect(response.status).toBe(200);
+      return launchesPageSchema
+        .parse(await response.json())
+        .data.map((item) => item.id);
+    };
+
+    it("splits launches into ok and failed outcomes", async () => {
+      const { workspace, users } = await seedWorkspaceWithRoles();
+      const verified = await createLaunch(workspace.id, {
+        status: "paused_verified",
+        createdAt: 1,
+      });
+      const active = await createLaunch(workspace.id, {
+        status: "active",
+        createdAt: 2,
+      });
+      const failed = await createLaunch(workspace.id, {
+        status: "failed",
+        createdAt: 3,
+      });
+      const withErrors = await createLaunch(workspace.id, {
+        status: "verified_with_errors",
+        createdAt: 4,
+      });
+      await createLaunch(workspace.id, { status: "draft", createdAt: 5 });
+
+      expect(await idsOf(workspace.id, users.viewer, "?outcome=ok")).toEqual([
+        active.id,
+        verified.id,
+      ]);
+      expect(
+        await idsOf(workspace.id, users.viewer, "?outcome=failed"),
+      ).toEqual([withErrors.id, failed.id]);
+    });
+
+    it("applies status and outcome together", async () => {
+      const { workspace, users } = await seedWorkspaceWithRoles();
+      await createLaunch(workspace.id, { status: "paused_verified" });
+      const active = await createLaunch(workspace.id, { status: "active" });
+
+      expect(
+        await idsOf(workspace.id, users.viewer, "?outcome=ok&status=active"),
+      ).toEqual([active.id]);
+      expect(
+        await idsOf(
+          workspace.id,
+          users.viewer,
+          "?outcome=failed&status=active",
+        ),
+      ).toEqual([]);
+    });
+
+    it("searches the campaign name and the product name, ignoring case", async () => {
+      const { workspace, users } = await seedWorkspaceWithRoles();
+      const product = await createProduct(workspace.id, { name: "Gorra Roja" });
+      const byCampaign = await createLaunch(workspace.id, {
+        draft: JSON.stringify({ campaignName: "Verano 2026" }),
+        createdAt: 1,
+      });
+      const byProduct = await createLaunch(workspace.id, {
+        productId: product.id,
+        createdAt: 2,
+      });
+      await createLaunch(workspace.id, {
+        draft: JSON.stringify({ campaignName: "Invierno" }),
+        createdAt: 3,
+      });
+
+      expect(await idsOf(workspace.id, users.viewer, "?q=verano")).toEqual([
+        byCampaign.id,
+      ]);
+      expect(await idsOf(workspace.id, users.viewer, "?q=GORRA")).toEqual([
+        byProduct.id,
+      ]);
+      expect(await idsOf(workspace.id, users.viewer, "?q=nada")).toEqual([]);
+    });
+
+    it("treats % and _ in the search literally", async () => {
+      const { workspace, users } = await seedWorkspaceWithRoles();
+      const percent = await createLaunch(workspace.id, {
+        draft: JSON.stringify({ campaignName: "Oferta 50% off" }),
+        createdAt: 1,
+      });
+      const underscore = await createLaunch(workspace.id, {
+        draft: JSON.stringify({ campaignName: "cbo_05" }),
+        createdAt: 2,
+      });
+      await createLaunch(workspace.id, {
+        draft: JSON.stringify({ campaignName: "cboX05 y 500 off" }),
+        createdAt: 3,
+      });
+
+      expect(await idsOf(workspace.id, users.viewer, "?q=%25")).toEqual([
+        percent.id,
+      ]);
+      expect(await idsOf(workspace.id, users.viewer, "?q=o_0")).toEqual([
+        underscore.id,
+      ]);
+    });
+
+    it("paginates a filtered list without repeats or gaps", async () => {
+      const { workspace, users } = await seedWorkspaceWithRoles();
+      const matching = await Promise.all(
+        [1, 3, 5, 7, 9].map((n) =>
+          createLaunch(workspace.id, {
+            status: "active",
+            draft: JSON.stringify({ campaignName: "Verano" }),
+            createdAt: n,
+          }),
+        ),
+      );
+      await createLaunch(workspace.id, { status: "failed", createdAt: 4 });
+      await createLaunch(workspace.id, { status: "active", createdAt: 6 });
+
+      const seen: string[] = [];
+      let cursor: string | null = null;
+      do {
+        const after: string = cursor ? `&cursor=${cursor}` : "";
+        const response = await call(
+          launchesPath(workspace.id, `?limit=2&outcome=ok&q=verano${after}`),
+          { as: users.viewer },
+        );
+        const page = launchesPageSchema.parse(await response.json());
+        seen.push(...page.data.map((item) => item.id));
+        cursor = page.nextCursor;
+      } while (cursor);
+
+      expect(seen).toEqual(matching.map((launch) => launch.id).reverse());
+    });
+
+    it("never returns another workspace's launches", async () => {
+      const { A, B } = await seedTenantPair();
+      await createLaunch(B.workspace.id, {
+        draft: JSON.stringify({ campaignName: "Verano" }),
+        status: "active",
+      });
+
+      expect(
+        await idsOf(A.workspace.id, A.users.viewer, "?q=verano&outcome=ok"),
+      ).toEqual([]);
+    });
+
+    it("rejects a search above 120 characters and an unknown outcome", async () => {
+      const { workspace, users } = await seedWorkspaceWithRoles();
+
+      await expectError(
+        await call(launchesPath(workspace.id, `?q=${"a".repeat(121)}`), {
+          as: users.viewer,
+        }),
+        400,
+        "VALIDATION",
+      );
+      await expectError(
+        await call(launchesPath(workspace.id, "?outcome=bogus"), {
+          as: users.viewer,
+        }),
+        400,
+        "VALIDATION",
+      );
+    });
+  });
+
   it("rejects an unknown status", async () => {
     const { workspace, users } = await seedWorkspaceWithRoles();
 

@@ -63,15 +63,19 @@ export const productListItemSchema = z.object({
 });
 export type ProductListItemDto = z.infer<typeof productListItemSchema>;
 
-export const productsPageSchema = paginatedSchema(productListItemSchema);
-
-export const productSchema = productListItemSchema.extend({
-  description: z.string().nullable(),
-  utm: z.string().nullable(),
+export const productCardSchema = productListItemSchema.extend({
   priceMinor: z.number().nullable(),
   costMinor: z.number().nullable(),
   currency: z.string(),
   profitPerSaleMinor: z.number().nullable(),
+});
+export type ProductCardDto = z.infer<typeof productCardSchema>;
+
+export const productsPageSchema = paginatedSchema(productCardSchema);
+
+export const productSchema = productCardSchema.extend({
+  description: z.string().nullable(),
+  utm: z.string().nullable(),
   landingHttpStatus: z.number().nullable(),
   landingError: z.string().nullable(),
   landingCheckedAt: z.iso.datetime().nullable(),

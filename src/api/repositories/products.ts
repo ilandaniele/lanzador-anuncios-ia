@@ -15,6 +15,7 @@ const listColumns = {
   landingStatus: sql<LandingStatus>`${products.landingStatus}`,
   priceMinor: products.priceMinor,
   costMinor: products.costMinor,
+  currency: products.currency,
   archived: products.archived,
   updatedAt: products.updatedAt,
 };
@@ -23,7 +24,6 @@ const productColumns = {
   ...listColumns,
   description: products.description,
   utm: products.utm,
-  currency: products.currency,
   landingHttpStatus: products.landingHttpStatus,
   landingError: products.landingError,
   landingCheckedAt: products.landingCheckedAt,

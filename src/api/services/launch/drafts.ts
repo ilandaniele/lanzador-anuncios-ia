@@ -51,11 +51,13 @@ export async function throwWhyNotEditable(
 export async function listLaunches(
   db: D1Database,
   scope: Scope,
-  { status, cursor, limit }: ListLaunchesQuery,
+  { status, outcome, q, cursor, limit }: ListLaunchesQuery,
 ) {
   const page = paginate(
     await selectLaunches(db, scope, {
       status,
+      outcome,
+      q,
       after: cursor ? decodeNumericCursor(cursor) : undefined,
       size: limit,
     }),

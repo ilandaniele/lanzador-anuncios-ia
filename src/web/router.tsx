@@ -24,6 +24,10 @@ const workspaceRoutes: RouteObject[] = [
     ...page(() => import("./pages/lanzador/LanzadorPage")),
   },
   { path: "metricas", ...page(() => import("./pages/metricas/MetricasPage")) },
+  {
+    path: "contabilidad",
+    ...page(() => import("./pages/contabilidad/ContabilidadPage")),
+  },
   { path: "piloto", ...page(() => import("./pages/piloto/PilotoPage")) },
   {
     path: "creativos",
@@ -64,6 +68,10 @@ const workspaceRoutes: RouteObject[] = [
       {
         path: "facturacion",
         ...page(() => import("./pages/ajustes/FacturacionPage")),
+      },
+      {
+        path: "glosario",
+        ...page(() => import("./pages/ajustes/GlosarioPage")),
       },
       { path: "peligro", ...page(() => import("./pages/ajustes/PeligroPage")) },
     ],

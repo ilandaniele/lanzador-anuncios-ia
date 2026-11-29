@@ -35,7 +35,7 @@ export function Tabs<Id extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-4 border-b border-rule"
+        className="flex gap-4 overflow-x-auto shadow-[inset_0_-1px_0_var(--color-rule)]"
       >
         {tabs.map((tab, index) => (
           <button
@@ -52,7 +52,7 @@ export function Tabs<Id extends string>({
             onClick={() => onSelect(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cx(
-              "-mb-px min-h-10 border-b-2 px-1 font-medium pointer-coarse:min-h-11",
+              "min-h-10 shrink-0 border-b-2 px-1 font-medium whitespace-nowrap pointer-coarse:min-h-11",
               tab.id === selected
                 ? "border-primary text-ink"
                 : "border-transparent text-ink-muted hover:text-ink",

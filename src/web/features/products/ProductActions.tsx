@@ -9,7 +9,10 @@ import { t } from "../../i18n/es-AR";
 import { duplicateErrorMessage } from "./product-errors";
 import { useArchiveProduct, useDuplicateProduct } from "./use-products";
 
-type ProductActionsProps = { workspaceId: string; product: ProductDto };
+type ProductActionsProps = {
+  workspaceId: string;
+  product: Pick<ProductDto, "id" | "name" | "archived">;
+};
 
 export function ProductActions({ workspaceId, product }: ProductActionsProps) {
   const [confirmingArchive, setConfirmingArchive] = useState(false);
@@ -45,7 +48,11 @@ export function ProductActions({ workspaceId, product }: ProductActionsProps) {
   }
 
   return (
-    <div className="flex gap-2">
+    <div
+      role="group"
+      aria-label={product.name}
+      className="flex flex-wrap gap-2"
+    >
       <Button
         variant="secondary"
         loading={duplicate.isPending}

@@ -21,6 +21,7 @@ import {
   it,
   vi,
 } from "vitest";
+import type { AuditEntryDto } from "../../src/shared/schemas/audit";
 import type { LaunchListItemDto } from "../../src/shared/schemas/launch";
 import type { TodayResponse } from "../../src/shared/schemas/today";
 import { createQueryClient } from "../../src/web/lib/query-client";
@@ -34,7 +35,7 @@ import {
   useLaunchPost,
   WORKSPACE_ID,
 } from "./helpers/launch-progress";
-import { usePilotContext } from "./helpers/pilot";
+import { ACCOUNT_META_ID, proposalDto, usePilotContext } from "./helpers/pilot";
 
 const TODAY_URL = `/api/w/${WORKSPACE_ID}/today`;
 const POLL_MS = 20;
@@ -66,25 +67,50 @@ const pausedLaunch: LaunchListItemDto = {
   createdAt: "2026-01-01T12:00:00.000Z",
 };
 
+const activityEntry: AuditEntryDto = {
+  id: "au1",
+  actorEmail: "ana@example.com",
+  origin: "manual",
+  action: "meta.status.update",
+  objectType: "campaign",
+  objectId: "camp9",
+  objectName: "Campaña pausada",
+  result: "ok",
+  detail: null,
+  createdAt: "2026-01-01T13:00:00.000Z",
+};
+
 const todayDto = (overrides: Partial<TodayResponse> = {}): TodayResponse => ({
   accounts: [
     {
       id: "a1",
       name: "Cuenta Uno",
+      metaId: ACCOUNT_META_ID,
+      connectionId: "conn1",
+      businessName: "Negocio Uno",
       currency: "USD",
       spendTodayMinor: 82000,
       spendYesterdayMinor: 75000,
       purchases: 4,
+      purchasesYesterday: 3,
+      purchaseValueTodayMinor: 205000,
+      purchaseValueYesterdayMinor: 150000,
       roas: 2.5,
-      cpaMinor: 2000,
+      cpaMinor: 20500,
     },
     {
       id: "a2",
       name: "Cuenta Dos",
+      metaId: "act_2",
+      connectionId: "conn2",
+      businessName: null,
       currency: "USD",
       spendTodayMinor: 31000,
       spendYesterdayMinor: 32000,
       purchases: 1,
+      purchasesYesterday: 1,
+      purchaseValueTodayMinor: 0,
+      purchaseValueYesterdayMinor: 30000,
       roas: null,
       cpaMinor: null,
     },
@@ -104,32 +130,22 @@ const todayDto = (overrides: Partial<TodayResponse> = {}): TodayResponse => ({
     },
   ],
   proposals: {
-    pendingCount: 1,
+    pendingCount: 2,
     top: [
-      {
-        id: "pr1",
-        runId: "run1",
-        ruleType: "pause_no_sales",
-        action: "pause",
-        adAccountId: "a1",
-        level: "campaign",
-        objectId: "camp1",
-        objectName: "Campaña floja",
-        evidence: {},
-        currentBudgetMinor: null,
-        proposedBudgetMinor: null,
-        percent: null,
-        explanation: "Gastó el doble del CPA objetivo sin vender",
-        status: "pending",
-        resultMessage: null,
-        launchId: null,
-        decidedAt: null,
-        expiresAt: "2026-01-02T00:00:00.000Z",
-        createdAt: "2026-01-01T00:00:00.000Z",
-      },
+      proposalDto({
+        id: "pr0",
+        ruleType: "scale_winner",
+        action: "scale",
+        objectName: "Campaña ganadora",
+        currentBudgetMinor: 5000,
+        proposedBudgetMinor: 6000,
+        percent: 20,
+      }),
+      proposalDto(),
     ],
   },
   launches: [pausedLaunch],
+  activity: [activityEntry],
   updatedAt: "2026-01-01T14:32:00.000Z",
   stale: false,
   ...overrides,
@@ -182,36 +198,99 @@ describe("HoyPage", () => {
     expect(screen.queryByText("Cargando")).toBeNull();
   });
 
-  it("sums the spend and shows a delta against yesterday", async () => {
+  it("opens with a date line and a one-sentence summary", async () => {
     useTodayBackend();
     renderHoy();
 
-    const total = await screen.findByRole("region", { name: "Gasto de hoy" });
-
-    expect(within(total).getByText(/1\.130,00/)).toBeTruthy();
-    expect(within(total).getByText("vs ayer")).toBeTruthy();
-    expect(within(total).getByText(/sube 5,6 %/)).toBeTruthy();
+    expect(
+      await screen.findByText(
+        /2 alertas y 2 recomendaciones para revisar\. Gasto en USD sube 5,6 % vs ayer\./,
+      ),
+    ).toBeTruthy();
+    expect(document.querySelector("header time")).not.toBeNull();
   });
 
-  it("lists one card per account", async () => {
+  it("shows the KPI strip per currency with deltas against yesterday", async () => {
     useTodayBackend();
     renderHoy();
 
-    const accounts = await screen.findByRole("region", { name: "Cuentas" });
+    const kpis = await screen.findByRole("region", { name: "Estado general" });
 
-    expect(within(accounts).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(accounts).getByText("Cuenta Dos")).toBeTruthy();
+    expect(within(kpis).getByText("USD")).toBeTruthy();
+    expect(within(kpis).getByText(/1\.130,00/)).toBeTruthy();
+    expect(within(kpis).getByText(/sube 5,6 %/)).toBeTruthy();
+    expect(within(kpis).getByText(/sube 25 %/)).toBeTruthy();
+    expect(within(kpis).getByText(/226,00/)).toBeTruthy();
+    expect(within(kpis).getByText(/baja 15,5 %/)).toBeTruthy();
   });
 
-  it("orders alerts by severity and sends reconnect to Conexiones", async () => {
+  it("teaches what to expect when there is no spend yet", async () => {
+    useTodayBackend(() =>
+      todayDto({
+        accounts: [
+          {
+            ...todayDto().accounts[0]!,
+            spendTodayMinor: 0,
+            spendYesterdayMinor: 0,
+          },
+        ],
+      }),
+    );
+    renderHoy();
+
+    expect(
+      await screen.findByText(
+        "Todavía no hay gasto hoy. Cuando Meta reporte, lo ves acá.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("groups the stations by business and puts the ungrouped last", async () => {
     useTodayBackend();
     renderHoy();
 
-    const alerts = await screen.findByRole("region", { name: "Alertas" });
-    const [first] = within(alerts).getAllByRole("listitem");
-    expect(first?.textContent).toContain("Meta pide reconectar");
+    const stations = await screen.findByRole("region", { name: "Estaciones" });
+    const headings = within(stations).getAllByRole("heading", { level: 3 });
 
-    const reconnect = within(first as HTMLElement).getByRole("link", {
+    expect(headings.map(({ textContent }) => textContent)).toEqual([
+      "Negocio Uno",
+      "Sin Business Manager",
+    ]);
+    const rows = within(stations).getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]?.textContent).toContain("Cuenta Uno");
+    expect(rows[0]?.textContent).toContain("205,00");
+    expect(rows[1]?.textContent).toContain("Cuenta Dos");
+  });
+
+  it("orders the to-do list by grade, most urgent first", async () => {
+    useTodayBackend();
+    renderHoy();
+
+    const actions = await screen.findByRole("region", {
+      name: "Qué hacer ahora",
+    });
+    await within(actions).findByText(/Campaña ganadora/);
+    const items = within(actions).getAllByRole("listitem");
+
+    expect(
+      items.map((item) =>
+        item.querySelector("[data-grade]")?.getAttribute("data-grade"),
+      ),
+    ).toEqual(["severe", "severe", "watch", "ok"]);
+    expect(items[0]?.textContent).toContain("Meta pide reconectar");
+    expect(items[1]?.textContent).toContain("Campaña floja");
+    expect(items[3]?.textContent).toContain("Campaña ganadora");
+  });
+
+  it("sends reconnect to Conexiones", async () => {
+    useTodayBackend();
+    renderHoy();
+
+    const row = (await screen.findByText("Meta pide reconectar")).closest(
+      "li",
+    ) as HTMLElement;
+    const reconnect = within(row).getByRole("link", {
       name: "Reconectar Meta",
     });
     expect(reconnect.getAttribute("href")).toBe(
@@ -222,34 +301,88 @@ describe("HoyPage", () => {
     expect(await screen.findByText("Pantalla de conexiones")).toBeTruthy();
   });
 
-  it("hides the alerts block when there are none", async () => {
-    useTodayBackend(() => todayDto({ alerts: [] }));
+  it("explains that nothing is pending when there are no alerts or proposals", async () => {
+    useTodayBackend(() =>
+      todayDto({ alerts: [], proposals: { pendingCount: 0, top: [] } }),
+    );
     renderHoy();
 
-    await screen.findByRole("region", { name: "Cuentas" });
-
-    expect(screen.queryByRole("region", { name: "Alertas" })).toBeNull();
+    expect(
+      await screen.findByText(
+        "Sin alertas ni recomendaciones: el Piloto corre cada mañana.",
+      ),
+    ).toBeTruthy();
   });
 
-  it("lists pending proposals with a link to Piloto", async () => {
+  it("links to Piloto with the pending count", async () => {
     useTodayBackend();
     renderHoy();
 
-    const proposals = await screen.findByRole("region", {
-      name: /Propuestas del piloto/,
+    const link = await screen.findByRole("link", {
+      name: /Ver todas en Piloto/,
     });
 
-    expect(
-      await within(proposals).findByRole("heading", {
-        name: "Pausar campaña",
+    expect(link.textContent).toContain("(2)");
+    expect(link.getAttribute("href")).toBe(`/w/${WORKSPACE_ID}/piloto`);
+  });
+
+  it("opens Ver en Meta in a new tab at the object in Ads Manager", async () => {
+    useTodayBackend();
+    renderHoy();
+
+    const link = await screen.findByRole("link", {
+      name: "Ver en Meta Campaña floja",
+    });
+
+    expect(link.getAttribute("href")).toBe(
+      "https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=1&selected_campaign_ids=camp1",
+    );
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("hides Ver en Meta when the account is not in the list", async () => {
+    useTodayBackend(() =>
+      todayDto({
+        proposals: {
+          pendingCount: 1,
+          top: [proposalDto({ adAccountId: "act_unknown" })],
+        },
       }),
-    ).toBeTruthy();
-    expect(within(proposals).getByText(/Campaña floja/)).toBeTruthy();
+    );
+    renderHoy();
+
+    await screen.findByRole("button", { name: "Pausar Campaña floja" });
+
+    expect(screen.queryByRole("link", { name: /^Ver en Meta/ })).toBeNull();
+  });
+
+  it("lists the recent activity with a link to Historial", async () => {
+    useTodayBackend();
+    renderHoy();
+
+    const activity = await screen.findByRole("region", {
+      name: "Actividad reciente",
+    });
+
+    expect(within(activity).getByText(/Campaña pausada/)).toBeTruthy();
+    expect(within(activity).getByText("ana@example.com")).toBeTruthy();
     expect(
-      within(proposals)
-        .getByRole("link", { name: "Ver todas en Piloto" })
+      within(activity)
+        .getByRole("link", { name: "Ver todo" })
         .getAttribute("href"),
-    ).toBe(`/w/${WORKSPACE_ID}/piloto`);
+    ).toBe(`/w/${WORKSPACE_ID}/historial`);
+  });
+
+  it("teaches that every action is logged when there is no activity", async () => {
+    useTodayBackend(() => todayDto({ activity: [] }));
+    renderHoy();
+
+    expect(
+      await screen.findByText(
+        "Todavía no hay actividad. Cada acción sobre Meta queda registrada acá.",
+      ),
+    ).toBeTruthy();
   });
 
   it("shows the empty state with a link to the launcher", async () => {
@@ -258,6 +391,7 @@ describe("HoyPage", () => {
         accounts: [],
         alerts: [],
         launches: [],
+        activity: [],
         proposals: { pendingCount: 0, top: [] },
       }),
     );
@@ -281,6 +415,83 @@ describe("HoyPage", () => {
 
     expect(await screen.findByText("No pudimos cargar Hoy.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeTruthy();
+  });
+});
+
+describe("HoyPage > Pausar", () => {
+  const approveUrl = `/api/w/${WORKSPACE_ID}/pilot/proposals/pr1/approve`;
+
+  it("opens the confirm dialog first and sends nothing until confirmed", async () => {
+    useTodayBackend();
+    const approved = vi.fn();
+    server.use(
+      http.post(approveUrl, async ({ request }) => {
+        approved(await request.json());
+        return HttpResponse.json({
+          proposal: proposalDto({
+            status: "executed",
+            decidedAt: "2026-01-01T14:35:00.000Z",
+          }),
+        });
+      }),
+    );
+    renderHoy();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Pausar Campaña floja" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+
+    expect(within(dialog).getByText("Activa → Pausada")).toBeTruthy();
+    expect(approved).not.toHaveBeenCalled();
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Aprobar" }));
+
+    await waitFor(() =>
+      expect(approved).toHaveBeenCalledWith({ confirm: true }),
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("sends nothing when the dialog is cancelled", async () => {
+    useTodayBackend();
+    const approved = vi.fn();
+    server.use(
+      http.post(approveUrl, () => {
+        approved();
+        return HttpResponse.json({});
+      }),
+    );
+    renderHoy();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Pausar Campaña floja" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(approved).not.toHaveBeenCalled();
+  });
+
+  it("offers Escalar for a winner", async () => {
+    useTodayBackend();
+    renderHoy();
+
+    expect(
+      await screen.findByRole("button", { name: "Escalar Campaña ganadora" }),
+    ).toBeTruthy();
+  });
+
+  it("hides the action buttons from a viewer", async () => {
+    useTodayBackend();
+    usePilotContext("viewer");
+    renderHoy();
+
+    await screen.findByRole("link", { name: "Ver en Meta Campaña floja" });
+
+    expect(screen.queryByRole("button", { name: /^Pausar/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Escalar/ })).toBeNull();
   });
 });
 

@@ -5,6 +5,7 @@ import {
   type MetricsQuery,
   type MetricsResponse,
   metricsRowSchema,
+  type ProductSpendDto,
 } from "../../../shared/schemas/metrics";
 import type { Env } from "../../env";
 import { AppError } from "../../lib/errors";
@@ -23,9 +24,11 @@ import { cachedEntry, loadCached, toAccountInsights } from "./cached-insights";
 import { buildMetricsContext } from "./context";
 import { dailySeries } from "./daily";
 import { previousRange } from "./previous-range";
+import { productSpend } from "./product-spend";
 
 export interface MetricsComputation extends MetricsAggregation {
   daily?: DailyPointDto[];
+  products?: ProductSpendDto[];
   updatedAt: string | null;
   stale: boolean;
 }
@@ -42,8 +45,17 @@ export async function computeMetrics(
   query: MetricsExportQuery,
   at: number = now(),
 ): Promise<MetricsComputation> {
-  const { level, range, adAccountIds, productId, status, q, sort, daily } =
-    query;
+  const {
+    level,
+    range,
+    adAccountIds,
+    productId,
+    status,
+    q,
+    sort,
+    daily,
+    byProduct,
+  } = query;
   const accounts = await listMetricsAccounts(env.DB, scope, adAccountIds);
   assertRange(range, accounts, at);
 
@@ -91,14 +103,18 @@ export async function computeMetrics(
     const entry = cachedEntry(cached, key);
     return entry ? [entry] : [];
   });
+  const aggregation = aggregateMetrics({
+    accounts: current,
+    previousAccounts: insightsFor(({ previous: key }) => key),
+    context,
+    filters: { productId, status, q },
+    sort,
+  });
   return {
-    ...aggregateMetrics({
-      accounts: current,
-      previousAccounts: insightsFor(({ previous: key }) => key),
-      context,
-      filters: { productId, status, q },
-      sort,
-    }),
+    ...aggregation,
+    ...(byProduct && level !== "account"
+      ? { products: productSpend(aggregation.rows, context.productNameById) }
+      : {}),
     ...(daily ? { daily: dailySeries(dailyInsights) } : {}),
     updatedAt: toIsoOrNull(
       entries.length
@@ -123,7 +139,7 @@ export async function listMetrics(
   scope: Scope,
   { cursor, limit, ...query }: MetricsQuery,
 ): Promise<MetricsResponse> {
-  const { rows, totals, previousTotals, daily, updatedAt, stale } =
+  const { rows, totals, previousTotals, daily, products, updatedAt, stale } =
     await computeMetrics(env, scope, query);
   const page = paginate(pageAfter(rows, cursor).slice(0, limit + 1), limit);
   return {
@@ -131,6 +147,7 @@ export async function listMetrics(
     totals,
     previousTotals,
     ...(daily ? { daily } : {}),
+    ...(products ? { products } : {}),
     updatedAt,
     stale,
     nextCursor: page.nextCursor,

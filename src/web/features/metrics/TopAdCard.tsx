@@ -1,9 +1,10 @@
 import type { TopAdDto } from "../../../shared/schemas/metrics";
-import { cx } from "../../components/classes";
+import { cx, focusRing } from "../../components/classes";
 import { t } from "../../i18n/es-AR";
 import { formatRoas } from "../../lib/format-roas";
 import { formatMoney } from "../../lib/money";
 import { Thumbnail } from "../launch/Thumbnail";
+import { formatMetric } from "./metric-format";
 
 type TopAdCardProps = {
   ad: TopAdDto;
@@ -11,7 +12,13 @@ type TopAdCardProps = {
   chosen: boolean;
   blocked: boolean;
   onToggle: () => void;
+  onPreview?: () => void;
 };
+
+export const TOP_ADS_GRID_CLASS =
+  "grid grid-cols-2 gap-4 lg:grid-cols-4 2xl:grid-cols-6";
+
+const THUMBNAIL_CLASS = "aspect-square w-full";
 
 export function TopAdCard({
   ad,
@@ -19,6 +26,7 @@ export function TopAdCard({
   chosen,
   blocked,
   onToggle,
+  onPreview,
 }: TopAdCardProps) {
   return (
     <li>
@@ -29,7 +37,21 @@ export function TopAdCard({
           blocked ? "opacity-60" : selectable && "cursor-pointer",
         )}
       >
-        <Thumbnail url={ad.thumbnailUrl} className="aspect-square w-full" />
+        {onPreview ? (
+          <button
+            type="button"
+            aria-label={`${t("metricsCharts.previewOpen")} ${ad.name}`}
+            onClick={onPreview}
+            className={cx(
+              "block rounded-xs transition-opacity duration-fast ease-out hover-fine:opacity-90 active:scale-[0.97]",
+              focusRing,
+            )}
+          >
+            <Thumbnail url={ad.thumbnailUrl} className={THUMBNAIL_CLASS} />
+          </button>
+        ) : (
+          <Thumbnail url={ad.thumbnailUrl} className={THUMBNAIL_CLASS} />
+        )}
         <span className="flex items-start gap-2">
           {selectable && (
             <input
@@ -49,6 +71,13 @@ export function TopAdCard({
         </span>
         <span className="text-sm tabular-nums text-ink-muted">
           {t("metrics.topAds.spend")} {formatMoney(ad.spendMinor, ad.currency)}
+        </span>
+        <span className="text-sm tabular-nums text-ink-muted">
+          {t("metricsCharts.cpa")}{" "}
+          {formatMetric("cpaMinor", ad.cpaMinor, ad.currency)}
+        </span>
+        <span className="text-sm tabular-nums text-ink-muted">
+          {t("metricsCharts.purchases")} {ad.purchases}
         </span>
         {blocked && (
           <span className="text-sm text-ink-muted">

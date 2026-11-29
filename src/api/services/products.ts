@@ -17,7 +17,7 @@ import {
 } from "../repositories/products";
 import type { Scope } from "../repositories/scope";
 import { checkLanding } from "./landing-check";
-import { toProductDto, toProductListItem } from "./product-dto";
+import { toProductCard, toProductDto } from "./product-dto";
 import {
   assertHttpsLanding,
   normalizeProductName,
@@ -48,7 +48,7 @@ export async function listProducts(
     (row) => row.updatedAt,
   );
   return {
-    data: page.rows.map(toProductListItem),
+    data: page.rows.map(toProductCard),
     nextCursor: page.nextCursor,
   };
 }

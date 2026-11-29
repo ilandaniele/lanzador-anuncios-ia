@@ -6,6 +6,7 @@ import { launches, launchItems } from "../../db/schema/launches";
 import { metaAssets } from "../../db/schema/meta";
 import { auditLog } from "../../db/schema/ops";
 import { protectedCampaigns } from "../../db/schema/pilot";
+import { products } from "../../db/schema/products";
 import type { TagDimension } from "../../shared/schemas/metrics";
 import { newId } from "../lib/ids";
 import { inWorkspace, type Scope } from "./scope";
@@ -61,8 +62,13 @@ export async function selectMetricsContextRows(
       .select({
         campaignId: launches.metaCampaignId,
         productId: launches.productId,
+        productName: products.name,
       })
       .from(launches)
+      .leftJoin(
+        products,
+        and(eq(products.id, launches.productId), inWorkspace(products, scope)),
+      )
       .where(
         and(
           inWorkspace(launches, scope),

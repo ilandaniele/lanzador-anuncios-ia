@@ -7,6 +7,7 @@ import { errorHandler } from "./middleware/error-handler";
 import { apiHeaders } from "./middleware/headers";
 import { clientIp, rateLimit } from "./middleware/rate-limit";
 import { requestId } from "./middleware/request-id";
+import { accountingRoutes } from "./routes/accounting";
 import { adminRoutes } from "./routes/admin";
 import { auditRoutes } from "./routes/audit";
 import { authRoutes } from "./routes/auth";
@@ -81,6 +82,7 @@ export function createApp() {
   app.route("/", metaActionRoutes);
   app.route("/", protectedCampaignRoutes);
   app.route("/", metricsRoutes);
+  app.route("/", accountingRoutes);
   app.route("/", todayRoutes);
   app.route("/", auditRoutes);
   app.route("/", chatRoutes);

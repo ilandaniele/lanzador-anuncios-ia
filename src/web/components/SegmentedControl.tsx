@@ -23,9 +23,12 @@ export function SegmentedControl<Value extends string>({
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
       <legend className="mb-1 font-medium text-ink">{legend}</legend>
-      <div className="inline-flex max-w-full flex-wrap overflow-hidden rounded-sm border border-rule-strong">
+      <div className="inline-flex max-w-full overflow-x-auto rounded-sm border border-rule-strong">
         {options.map((option) => (
-          <label key={option.value} className="relative flex">
+          <label
+            key={option.value}
+            className="relative flex shrink-0 whitespace-nowrap"
+          >
             <input
               type="radio"
               name={name}

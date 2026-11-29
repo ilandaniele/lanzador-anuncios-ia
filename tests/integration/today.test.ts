@@ -8,12 +8,17 @@ import {
   pilotProposals,
   pilotRuns,
 } from "../../src/db/schema/pilot";
-import { todayResponseSchema } from "../../src/shared/schemas/today";
+import { auditLog } from "../../src/db/schema/ops";
+import {
+  TODAY_ACTIVITY_LIMIT,
+  todayResponseSchema,
+} from "../../src/shared/schemas/today";
 import {
   api,
   createLaunch,
   createMetaAsset,
   createMetaConnection,
+  createUser,
   createWorkspace,
   expectError,
 } from "../helpers/factory";
@@ -101,13 +106,18 @@ const seedCache = (
 const seedSpend = async (
   wid: string,
   asset: Asset,
-  amounts: { today: number; yesterday: number; purchases?: number },
+  amounts: {
+    today: number;
+    yesterday: number;
+    purchases?: number;
+    purchasesYesterday?: number;
+  },
 ) => {
   await seedCache(wid, asset, "account", "today", [
     accountRow(asset, amounts.today, amounts.purchases),
   ]);
   await seedCache(wid, asset, "account", "yesterday", [
-    accountRow(asset, amounts.yesterday),
+    accountRow(asset, amounts.yesterday, amounts.purchasesYesterday),
   ]);
 };
 
@@ -135,6 +145,28 @@ const seedIssues = (wid: string, asset: Asset, effectiveStatuses: string[]) =>
 const seedCleanHealth = async (wid: string, asset: Asset) => {
   await seedHealth(wid, asset, 1);
   await seedIssues(wid, asset, []);
+};
+
+let auditSequence = 0;
+
+const insertAudit = async (
+  workspaceId: string,
+  overrides: Partial<typeof auditLog.$inferInsert> = {},
+) => {
+  auditSequence += 1;
+  const row = {
+    id: crypto.randomUUID(),
+    workspaceId,
+    actorUserId: null,
+    actorType: "user",
+    origin: "manual",
+    action: "settings.update",
+    result: "ok",
+    createdAt: Date.now() + auditSequence,
+    ...overrides,
+  };
+  await db.insert(auditLog).values(row);
+  return row;
 };
 
 const seedProposals = async (wid: string, count: number) => {
@@ -180,7 +212,7 @@ async function setup() {
   });
   await seedSpend(workspace.id, asset, { today: 0, yesterday: 0 });
   await seedCleanHealth(workspace.id, asset);
-  return { wid: workspace.id, owner, asset };
+  return { wid: workspace.id, owner, asset, connection };
 }
 
 const todayOf = async (response: Response) => {
@@ -196,11 +228,12 @@ describe("GET /api/w/:wid/today", () => {
   });
 
   it("returns spend of today and yesterday per account", async () => {
-    const { wid, owner, asset } = await setup();
+    const { wid, owner, asset, connection } = await setup();
     await seedSpend(wid, asset, {
       today: 16557,
       yesterday: 12000,
       purchases: 5,
+      purchasesYesterday: 2,
     });
 
     const today = await todayOf(await call(wid, owner));
@@ -209,10 +242,16 @@ describe("GET /api/w/:wid/today", () => {
       {
         id: asset.id,
         name: "Cuenta A",
+        metaId: asset.metaId,
+        connectionId: connection.id,
+        businessName: connection.businessName,
         currency: "USD",
         spendTodayMinor: 16557,
         spendYesterdayMinor: 12000,
         purchases: 5,
+        purchasesYesterday: 2,
+        purchaseValueTodayMinor: 25000,
+        purchaseValueYesterdayMinor: 10000,
         roas: 1.51,
         cpaMinor: 3311,
       },
@@ -220,6 +259,7 @@ describe("GET /api/w/:wid/today", () => {
     expect(today.alerts).toEqual([]);
     expect(today.proposals).toEqual({ pendingCount: 0, top: [] });
     expect(today.launches).toEqual([]);
+    expect(today.activity).toEqual([]);
     expect(today.stale).toBe(false);
     expect(today.updatedAt).not.toBeNull();
   });
@@ -347,12 +387,83 @@ describe("GET /api/w/:wid/today", () => {
     ]);
   });
 
+  it("keeps the business name per account, null when the connection has none", async () => {
+    const { wid, owner, asset, connection } = await setup();
+    const unnamed = await createMetaConnection(keyEnv, wid, TOKEN, {
+      metaBusinessId: "business-unnamed",
+      businessName: null,
+    });
+    const other = await createMetaAsset(wid, unnamed.id, { name: "Cuenta B" });
+    await seedSpend(wid, other, { today: 0, yesterday: 0 });
+    await seedCleanHealth(wid, other);
+
+    const { accounts } = await todayOf(await call(wid, owner));
+
+    expect(
+      accounts.map(({ id, connectionId, businessName }) => ({
+        id,
+        connectionId,
+        businessName,
+      })),
+    ).toEqual([
+      {
+        id: asset.id,
+        connectionId: connection.id,
+        businessName: connection.businessName,
+      },
+      { id: other.id, connectionId: unnamed.id, businessName: null },
+    ]);
+  });
+
+  it("returns the latest activity of the workspace, capped at 8, newest first", async () => {
+    const { wid, owner } = await setup();
+    const base = Date.now();
+    await Promise.all(
+      Array.from({ length: TODAY_ACTIVITY_LIMIT + 3 }, (_, index) =>
+        insertAudit(wid, {
+          objectName: `Objeto ${index}`,
+          createdAt: base + index * 1000,
+        }),
+      ),
+    );
+
+    const { activity } = await todayOf(await call(wid, owner));
+
+    expect(activity).toHaveLength(TODAY_ACTIVITY_LIMIT);
+    expect(activity.map(({ objectName }) => objectName)).toEqual(
+      Array.from(
+        { length: TODAY_ACTIVITY_LIMIT },
+        (_, index) => `Objeto ${TODAY_ACTIVITY_LIMIT + 2 - index}`,
+      ),
+    );
+    expect(Object.keys(activity[0] ?? {}).sort()).toEqual([
+      "action",
+      "actorEmail",
+      "createdAt",
+      "detail",
+      "id",
+      "objectId",
+      "objectName",
+      "objectType",
+      "origin",
+      "result",
+    ]);
+  });
+
+  it("returns 404 to a user who is not a member", async () => {
+    const { wid } = await setup();
+    const stranger = await createUser();
+
+    await expectError(await call(wid, stranger), 404, "NOT_FOUND");
+  });
+
   it("does not leak data from another workspace", async () => {
     const mine = await setup();
     const other = await setup();
     await seedSpend(other.wid, other.asset, { today: 999, yesterday: 999 });
     await seedProposals(other.wid, 3);
     await createLaunch(other.wid, { status: "failed" });
+    await insertAudit(other.wid, { objectName: "Ajeno" });
     await seedSpend(mine.wid, mine.asset, { today: 1, yesterday: 1 });
 
     const today = await todayOf(await call(mine.wid, mine.owner));
@@ -361,5 +472,6 @@ describe("GET /api/w/:wid/today", () => {
     expect(today.proposals.pendingCount).toBe(0);
     expect(today.launches).toEqual([]);
     expect(today.alerts).toEqual([]);
+    expect(today.activity).toEqual([]);
   });
 });

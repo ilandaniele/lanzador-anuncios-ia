@@ -72,6 +72,11 @@ export async function buildMetricsContext(
         campaignId && productId ? [[campaignId, productId] as const] : [],
       ),
     ),
+    productNameById: new Map(
+      launchRows.flatMap(({ productId, productName }) =>
+        productId && productName ? [[productId, productName] as const] : [],
+      ),
+    ),
     protectedCampaignIds: new Set(
       protectedRows.map(({ campaignId }) => campaignId),
     ),

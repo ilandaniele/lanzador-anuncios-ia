@@ -15,6 +15,7 @@ export function AskAiButton({
   return (
     <Button
       variant="secondary"
+      className="whitespace-nowrap"
       aria-keyshortcuts="Control+K"
       disabledReason={aiUsageReason(usage) ?? undefined}
       onClick={onClick}

@@ -12,7 +12,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClass: Record<Variant, string> = {
   primary:
-    "bg-primary text-on-primary hover:bg-primary-hover active:translate-y-px aria-disabled:bg-surface-sunken aria-disabled:text-ink-subtle",
+    "bg-primary text-on-primary hover:bg-primary-hover aria-disabled:bg-surface-sunken aria-disabled:text-ink-subtle",
   secondary:
     "border border-rule-strong bg-surface text-ink hover:bg-paper active:bg-surface-sunken aria-disabled:border-rule aria-disabled:text-ink-subtle",
   ghost:
@@ -23,6 +23,7 @@ const variantClass: Record<Variant, string> = {
 
 const baseClass =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-sm px-4 font-medium " +
+  "transition-transform duration-fast ease-out active:scale-[0.97] " +
   "pointer-coarse:min-h-11 aria-disabled:cursor-not-allowed " +
   focusRing;
 

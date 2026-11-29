@@ -35,7 +35,7 @@ const MIN_SPEND_DEFAULT_MINOR = 1000;
 const TOP_ADS_MAX = 50;
 const TOP_ADS_DEFAULT = 16;
 
-const rangeShape = {
+export const rangeShape = {
   range: z.enum([...RANGE_PRESETS, "custom"]).default(DEFAULT_RANGE.preset),
   from: z.string().optional(),
   to: z.string().optional(),
@@ -43,7 +43,7 @@ const rangeShape = {
 
 type RangeFields = z.infer<z.ZodObject<typeof rangeShape>>;
 
-function resolveRange<Fields extends RangeFields>(
+export function resolveRange<Fields extends RangeFields>(
   { range, from, to, ...rest }: Fields,
   ctx: z.core.$RefinementCtx,
 ) {
@@ -86,6 +86,7 @@ const metricsFilterShape = {
   q: z.string().trim().min(1).max(FILTER_MAX).optional(),
   sort: sortSchema.optional(),
   daily: dailyFlagSchema.optional(),
+  byProduct: dailyFlagSchema.optional(),
 };
 
 export const metricsQuerySchema = z
@@ -171,11 +172,24 @@ export const dailyPointSchema = z.object({
 });
 export type DailyPointDto = z.infer<typeof dailyPointSchema>;
 
+export const productSpendSchema = z.object({
+  productId: z.string().nullable(),
+  productName: z.string().nullable(),
+  currency: currencySchema,
+  spendMinor: z.number().int(),
+  purchases: z.number().int(),
+  purchaseValueMinor: z.number().int(),
+  roas: ratio,
+  cpaMinor: z.number().int().nullable(),
+});
+export type ProductSpendDto = z.infer<typeof productSpendSchema>;
+
 export const metricsResponseSchema = z.object({
   data: z.array(metricsRowSchema),
   totals: z.array(metricsTotalsSchema),
   previousTotals: z.array(metricsTotalsSchema),
   daily: z.array(dailyPointSchema).optional(),
+  products: z.array(productSpendSchema).optional(),
   updatedAt: z.iso.datetime().nullable(),
   stale: z.boolean(),
   nextCursor: z.string().nullable(),
@@ -192,6 +206,7 @@ export const topAdSchema = z.object({
   spendMinor: z.number().int(),
   roas: ratio,
   purchases: z.number().int(),
+  cpaMinor: z.number().int().nullable(),
 });
 export type TopAdDto = z.infer<typeof topAdSchema>;
 

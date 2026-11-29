@@ -1,8 +1,16 @@
+import { accountingText } from "./sections/accounting";
+import { bulletinText } from "./sections/bulletin";
+import { catalogText } from "./sections/catalog";
+import { metricsChartsText } from "./sections/metrics-charts";
+import { shellText } from "./sections/shell";
+import { uiText } from "./sections/ui";
+
 const esAR = {
   nav: {
     hoy: "Hoy",
     lanzador: "Lanzador",
     metricas: "Métricas",
+    contabilidad: "Contabilidad",
     piloto: "Piloto",
     creativos: "Creativos",
     productos: "Productos",
@@ -57,21 +65,10 @@ const esAR = {
     refreshFailed: "No pudimos actualizar. Probá de nuevo en un minuto.",
     loadFailed: "No pudimos cargar Hoy.",
     stale: "Los datos pueden estar desactualizados.",
-    alertsTitle: "Alertas",
-    severityError: "Error:",
-    severityWarn: "Aviso:",
     reconnectMeta: "Reconectar Meta",
     viewAccounts: "Ver cuentas",
     viewRejectedAds: "Ver anuncios rechazados",
     viewLaunch: "Ver lanzamiento",
-    totalTitle: "Gasto de hoy",
-    vsYesterday: "vs ayer",
-    accountsTitle: "Cuentas",
-    spendToday: "Gasto hoy",
-    roasToday: "ROAS de hoy",
-    proposalsTitle: "Propuestas del piloto",
-    proposalsEmpty: "No hay propuestas pendientes.",
-    proposalsMore: "Ver todas en Piloto",
     proposalAction: {
       pause: "Pausar",
       scale: "Escalar",
@@ -278,6 +275,7 @@ const esAR = {
     danger: "Peligro",
     billing: "Facturación",
     ai: "IA",
+    glossary: "Glosario",
     navLabel: "Secciones de ajustes",
     forbidden: "No tenés permiso para ver esta sección.",
   },
@@ -556,13 +554,6 @@ const esAR = {
     caption: "Productos del workspace",
     newProduct: "Nuevo producto",
     showArchived: "Mostrar archivados",
-    colName: "Nombre",
-    colLanding: "Landing",
-    colRoas: "ROAS de equilibrio",
-    colActions: "Acciones",
-    noRoas: "—",
-    launch: "Lanzar este producto",
-    launchDisabled: "Todavía no podés lanzar desde acá",
     loadError: "No pudimos cargar los productos",
     empty: "Todavía no cargaste productos. Creá el primero para lanzarlo.",
     emptyArchived: "No tenés productos archivados.",
@@ -1180,6 +1171,9 @@ const esAR = {
           disable: "Deshabilitó el workspace",
         },
         settings: { update: "Actualizó la configuración" },
+        accounting: {
+          settings: { update: "Actualizó la configuración contable" },
+        },
         billing: {
           subscription: {
             create: "Suscripción iniciada",
@@ -1478,6 +1472,12 @@ const esAR = {
       otro: "Otro",
     },
   },
+  ui: uiText,
+  shell: shellText,
+  bulletin: bulletinText,
+  metricsCharts: metricsChartsText,
+  accounting: accountingText,
+  catalog: catalogText,
 };
 
 type Leaves<T> = {

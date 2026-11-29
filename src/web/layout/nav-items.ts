@@ -9,6 +9,7 @@ export const sidebarItems: NavItem[] = [
   { section: "hoy", label: "nav.hoy" },
   { section: "lanzador", label: "nav.lanzador" },
   { section: "metricas", label: "nav.metricas" },
+  { section: "contabilidad", label: "nav.contabilidad" },
   { section: "piloto", label: "nav.piloto" },
   { section: "creativos", label: "nav.creativos" },
   { section: "productos", label: "nav.productos" },

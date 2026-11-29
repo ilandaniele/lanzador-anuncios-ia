@@ -20,8 +20,3 @@ const ALERT_ACTIONS: Record<TodayAlertDto["kind"], AlertAction> = {
 };
 
 export const alertAction = ({ kind }: TodayAlertDto) => ALERT_ACTIONS[kind];
-
-export const sortBySeverity = (alerts: TodayAlertDto[]) =>
-  [...alerts].sort(
-    (a, b) => Number(b.severity === "error") - Number(a.severity === "error"),
-  );

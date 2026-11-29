@@ -65,6 +65,7 @@ const topAd = (overrides: Partial<TopAdDto>): TopAdDto => ({
   spendMinor: 50000,
   roas: 3.2,
   purchases: 14,
+  cpaMinor: 3571,
   ...overrides,
 });
 

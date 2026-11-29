@@ -16,7 +16,7 @@ export default function AjustesLayout() {
   );
 
   return (
-    <main className="p-4">
+    <main>
       <h1 className="mb-4 text-2xl font-semibold">{t("nav.ajustes")}</h1>
       <div className="flex flex-col gap-6 lg:flex-row">
         <SettingsNav workspaceId={workspaceId} role={role} />

@@ -29,10 +29,7 @@ export function ProgressSummary({ progress }: { progress: LaunchProgress }) {
         {barSegments(progress).map(({ tone, percent }) => (
           <div
             key={tone}
-            className={cx(
-              "h-full transition-[width] duration-200",
-              SEGMENT_CLASS[tone],
-            )}
+            className={cx("h-full", SEGMENT_CLASS[tone])}
             style={{ width: `${percent}%` }}
           />
         ))}

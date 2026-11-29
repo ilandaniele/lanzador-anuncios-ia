@@ -20,6 +20,7 @@ const KNOWN_ACTIONS = [
   "workspace.delete",
   "workspace.disable",
   "settings.update",
+  "accounting.settings.update",
   "campaign.protect",
   "campaign.unprotect",
   "billing.subscription.create",

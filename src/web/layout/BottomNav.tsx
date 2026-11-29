@@ -1,8 +1,16 @@
 import { useEffect, useState } from "react";
 import { NavLink, useParams } from "react-router";
+import { focusRing } from "../components/classes";
 import { t } from "../i18n/es-AR";
 import { bottomItems, moreItems, workspacePath } from "./nav-items";
 import type { NavItem } from "./nav-items";
+
+const pressClass =
+  "text-sm uppercase transition-transform duration-fast ease-out active:scale-[0.97]";
+
+const moreLinkClass = `flex h-12 items-center border-l-[3px] px-4 tracking-wide ${pressClass} ${focusRing}`;
+
+const tabClass = `flex h-full flex-1 items-center justify-center px-1 ${pressClass} ${focusRing}`;
 
 function NavItems({
   items,
@@ -16,7 +24,7 @@ function NavItems({
   className: (isActive: boolean) => string;
 }) {
   return items.map(({ section, label }) => (
-    <li key={section}>
+    <li key={section} className="flex-1">
       <NavLink
         to={workspacePath(workspaceId, section)}
         onClick={onNavigate}
@@ -48,7 +56,7 @@ export function BottomNav() {
         <nav
           id="more-sections"
           aria-label={t("nav.moreLabel")}
-          className="border-rule bg-surface border-t"
+          className="border-hairline bg-surface border-t"
         >
           <ul>
             <NavItems
@@ -56,7 +64,7 @@ export function BottomNav() {
               workspaceId={workspaceId}
               onNavigate={close}
               className={(isActive) =>
-                `flex h-12 items-center px-4 ${isActive ? "font-semibold" : ""}`
+                `${moreLinkClass} ${isActive ? "border-ink font-semibold" : "text-ink-muted hover-fine:text-ink hover-fine:bg-surface-sunken border-transparent"}`
               }
             />
           </ul>
@@ -64,7 +72,7 @@ export function BottomNav() {
       )}
       <nav
         aria-label={t("nav.mobileLabel")}
-        className="border-rule bg-paper border-t pb-[env(safe-area-inset-bottom)]"
+        className="border-hairline bg-paper border-t pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="flex h-16">
           <NavItems
@@ -72,8 +80,8 @@ export function BottomNav() {
             workspaceId={workspaceId}
             onNavigate={close}
             className={(isActive) =>
-              `flex h-full flex-1 items-center justify-center px-2 ${
-                isActive ? "text-primary font-semibold" : ""
+              `${tabClass} ${
+                isActive ? "text-ink font-semibold" : "text-ink-muted"
               }`
             }
           />
@@ -82,7 +90,7 @@ export function BottomNav() {
               type="button"
               aria-expanded={moreOpen}
               aria-controls="more-sections"
-              className="flex h-full w-full items-center justify-center px-2"
+              className={`${tabClass} text-ink-muted w-full`}
               onClick={() => setMoreOpen((open) => !open)}
             >
               {t("nav.more")}

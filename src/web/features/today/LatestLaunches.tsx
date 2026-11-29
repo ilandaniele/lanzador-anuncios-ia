@@ -7,6 +7,7 @@ import { t } from "../../i18n/es-AR";
 import { qk } from "../../lib/query-keys";
 import { statusLabel } from "../launch/progress-model";
 import { ActivateLaunch } from "./ActivateLaunch";
+import { BulletinSection } from "./BulletinSection";
 import { canActivate, launchTone } from "./launch-tone";
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "short" });
@@ -34,14 +35,11 @@ export function LatestLaunches({
   };
 
   return (
-    <section aria-labelledby="hoy-launches-title" className={className}>
-      <h2 id="hoy-launches-title" className="mb-2 font-semibold">
-        {t("hoy.launchesTitle")}
-      </h2>
+    <BulletinSection title={t("hoy.launchesTitle")} className={className}>
       {launches.length === 0 ? (
-        <p className="text-ink-muted">{t("hoy.launchesEmpty")}</p>
+        <p className="py-3 text-ink-muted">{t("hoy.launchesEmpty")}</p>
       ) : (
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-hairline">
           {launches.map((launch) => (
             <li
               key={launch.id}
@@ -76,6 +74,6 @@ export function LatestLaunches({
           onClose={closeActivation}
         />
       )}
-    </section>
+    </BulletinSection>
   );
 }

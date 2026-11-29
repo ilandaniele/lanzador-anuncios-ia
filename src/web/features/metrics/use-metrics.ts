@@ -27,6 +27,10 @@ export function useMetrics(workspaceId: string, filters: MetricsFilters) {
       const query = new URLSearchParams(search);
       query.set("limit", String(PAGE_SIZE));
       if (pageParam) query.set("cursor", pageParam);
+      else {
+        query.set("daily", "true");
+        query.set("byProduct", "true");
+      }
       return apiFetch<MetricsResponse>(`${metricsApi(workspaceId)}?${query}`);
     },
   });

@@ -1,4 +1,5 @@
 import type {
+  ProductCardDto,
   ProductDto,
   ProductListItemDto,
 } from "../../shared/schemas/products";
@@ -18,14 +19,18 @@ export const toProductListItem = (row: ProductListRow): ProductListItemDto => ({
   archived: row.archived === 1,
 });
 
-export const toProductDto = (row: ProductRow): ProductDto => ({
+export const toProductCard = (row: ProductListRow): ProductCardDto => ({
   ...toProductListItem(row),
-  description: row.description,
-  utm: row.utm,
   priceMinor: row.priceMinor,
   costMinor: row.costMinor,
   currency: row.currency,
   profitPerSaleMinor: profitPerSaleMinor(row.priceMinor, row.costMinor),
+});
+
+export const toProductDto = (row: ProductRow): ProductDto => ({
+  ...toProductCard(row),
+  description: row.description,
+  utm: row.utm,
   landingHttpStatus: row.landingHttpStatus,
   landingError: row.landingError,
   landingCheckedAt: toIsoOrNull(row.landingCheckedAt),

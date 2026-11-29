@@ -1,13 +1,21 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { PAGINATION } from "../../../shared/constants";
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
-import type { LaunchListItemDto } from "../../../shared/schemas/launch";
+import type {
+  LaunchListItemDto,
+  ListLaunchesQuery,
+} from "../../../shared/schemas/launch";
 import { apiFetch } from "../../lib/api";
 import { qk } from "../../lib/query-keys";
 
 type Page<Item> = { data: Item[]; nextCursor: string | null };
 
 export type AuditFilters = { origin: string; actorUserId: string };
+
+export type LaunchFilters = {
+  outcome: "" | NonNullable<ListLaunchesQuery["outcome"]>;
+  q: string;
+};
 
 function pageUrl(
   path: string,
@@ -35,10 +43,14 @@ export function useCursorPages<Item>(
   });
 }
 
-export const useLaunchHistory = (workspaceId: string) =>
+export const useLaunchHistory = (
+  workspaceId: string,
+  { outcome, q }: LaunchFilters,
+) =>
   useCursorPages<LaunchListItemDto>(
-    qk.launchHistory(workspaceId),
+    qk.launchHistoryFiltered(workspaceId, outcome, q),
     `/api/w/${workspaceId}/launches`,
+    { outcome, q },
   );
 
 export const useAuditHistory = (workspaceId: string, filters: AuditFilters) =>

@@ -3,7 +3,7 @@ import { decodeNumericCursor, paginate } from "../lib/cursor";
 import { selectAuditEntries, type AuditRow } from "../repositories/audit";
 import type { Scope } from "../repositories/scope";
 
-const toAuditEntryDto = (row: AuditRow): AuditEntryDto => ({
+export const toAuditEntryDto = (row: AuditRow): AuditEntryDto => ({
   id: row.id,
   actorEmail: row.actorEmail,
   origin: row.origin,

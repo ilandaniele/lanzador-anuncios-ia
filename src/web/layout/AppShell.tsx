@@ -7,6 +7,7 @@ import { useChatPanel } from "../features/chat/use-chat-panel";
 import { t } from "../i18n/es-AR";
 import { BottomNav } from "./BottomNav";
 import { LaunchIndicator } from "./LaunchIndicator";
+import { MetaStatusPill } from "./MetaStatusPill";
 import { Sidebar } from "./Sidebar";
 import { THEME_CHOICES, useTheme } from "./use-theme";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
@@ -34,13 +35,13 @@ function ThemeSelect() {
   const [choice, setChoice] = useTheme();
 
   return (
-    <div>
+    <div className="hidden sm:block">
       <label className="sr-only" htmlFor="theme-select">
         {t("layout.theme")}
       </label>
       <select
         id="theme-select"
-        className="border-rule bg-surface rounded-sm border px-2 py-1"
+        className="border-hairline bg-surface text-sm rounded-sm border px-2 py-1"
         value={choice}
         onChange={(event) => {
           const next = THEME_CHOICES.find(
@@ -72,9 +73,10 @@ export default function AppShell() {
     >
       <SkipLink />
       <Sidebar />
-      <header className="border-rule flex h-14 items-center justify-between gap-2 border-b px-4">
+      <header className="border-hairline flex h-14 items-center justify-between gap-2 border-b px-4 md:px-6">
         <WorkspaceSwitcher />
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <MetaStatusPill workspaceId={workspaceId} />
           <LaunchIndicator workspaceId={workspaceId} />
           {chat.canChat && (
             <AskAiButton workspaceId={workspaceId} onClick={chat.openChat} />
@@ -85,7 +87,7 @@ export default function AppShell() {
       <div
         id={CONTENT_ID}
         tabIndex={-1}
-        className="pb-[calc(64px+env(safe-area-inset-bottom))] outline-none md:pb-0"
+        className="px-4 pt-4 pb-[calc(80px+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-8"
       >
         <Outlet />
       </div>

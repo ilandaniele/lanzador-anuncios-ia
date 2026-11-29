@@ -3,14 +3,17 @@ import { drizzle } from "drizzle-orm/d1";
 import { launchItems, launches } from "../../db/schema/launches";
 import { metaAssets } from "../../db/schema/meta";
 import { products } from "../../db/schema/products";
-import type {
-  LaunchItemSource,
-  LaunchItemStatus,
-  LaunchMode,
-  LaunchPhase,
-  LaunchSource,
-  LaunchStatus,
+import {
+  LAUNCH_OUTCOME_STATUSES,
+  type LaunchItemSource,
+  type LaunchItemStatus,
+  type LaunchMode,
+  type LaunchPhase,
+  type LaunchSource,
+  type LaunchStatus,
+  type ListLaunchesQuery,
 } from "../../shared/schemas/launch";
+import { escapeLike } from "./products";
 import { inWorkspace, type Scope } from "./scope";
 
 const EDITABLE_STATUSES = ["draft", "simulated"];
@@ -103,6 +106,8 @@ export type DraftReferenceIds = {
 
 export type LaunchListQuery = {
   status?: LaunchStatus;
+  outcome?: ListLaunchesQuery["outcome"];
+  q?: string;
   after?: { id: string; sortValue: number };
   size: number;
 };
@@ -113,10 +118,15 @@ const olderThan = ({ id, sortValue }: { id: string; sortValue: number }) =>
     and(eq(launches.createdAt, sortValue), lt(launches.id, id)),
   );
 
+const matchesSearch = (q: string) => {
+  const pattern = `%${escapeLike(q)}%`;
+  return sql`(json_extract(${launches.draft}, '$.campaignName') LIKE ${pattern} ESCAPE '\\' OR ${products.name} LIKE ${pattern} ESCAPE '\\')`;
+};
+
 export const selectLaunches = (
   db: D1Database,
   scope: Scope,
-  { status, after, size }: LaunchListQuery,
+  { status, outcome, q, after, size }: LaunchListQuery,
 ) =>
   drizzle(db)
     .select(listColumns)
@@ -139,6 +149,10 @@ export const selectLaunches = (
       and(
         inWorkspace(launches, scope),
         status ? eq(launches.status, status) : undefined,
+        outcome
+          ? inArray(launches.status, [...LAUNCH_OUTCOME_STATUSES[outcome]])
+          : undefined,
+        q ? matchesSearch(q) : undefined,
         after ? olderThan(after) : undefined,
       ),
     )

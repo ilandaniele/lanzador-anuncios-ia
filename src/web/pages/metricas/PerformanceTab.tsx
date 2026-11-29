@@ -12,6 +12,7 @@ import { ApiError } from "../../lib/api";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { KpiRow } from "./KpiRow";
 import { MetricsList, MetricsTable } from "./MetricsTable";
+import { SpendCharts } from "./SpendCharts";
 import type { MetricsTabProps } from "./tabs";
 
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -70,6 +71,13 @@ export default function PerformanceTab({
             }
           />
         ))}
+      {!view.error && (
+        <SpendCharts
+          loading={view.loading}
+          daily={first?.daily}
+          products={first?.products}
+        />
+      )}
       {isMobile ? (
         <MetricsList {...view} />
       ) : (

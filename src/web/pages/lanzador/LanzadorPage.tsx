@@ -15,7 +15,7 @@ const EDITABLE_STATUSES: readonly LaunchStatus[] = ["draft", "simulated"];
 
 function Loading({ label }: { label: string }) {
   return (
-    <SkeletonRegion label={label} className="p-4">
+    <SkeletonRegion label={label}>
       <Skeleton className="h-10 w-full" />
     </SkeletonRegion>
   );
@@ -29,7 +29,7 @@ function Failure({
   onRetry: () => void;
 }) {
   return (
-    <div role="alert" className="flex items-center gap-3 p-4">
+    <div role="alert" className="flex items-center gap-3">
       <p className="text-loss">{message}</p>
       <Button variant="secondary" onClick={onRetry}>
         {t("errors.retry")}
@@ -99,7 +99,7 @@ export default function LanzadorPage() {
   if (meLoading) return <Loading label={t("common.loading")} />;
   if (!canEdit)
     return (
-      <main className="p-4">
+      <main>
         <p role="alert">{t("launcher.readOnly")}</p>
       </main>
     );

@@ -36,6 +36,8 @@ export const qk = {
     ["launch-progress", workspaceId, launchId] as const,
   launchHistory: (workspaceId: string) =>
     ["launches", workspaceId, "history"] as const,
+  launchHistoryFiltered: (workspaceId: string, outcome: string, q: string) =>
+    ["launches", workspaceId, "history", outcome, q] as const,
   auditHistory: (workspaceId: string, search: string) =>
     ["audit", workspaceId, search] as const,
   metaAssets: (workspaceId: string) => ["meta-assets", workspaceId] as const,
@@ -54,6 +56,12 @@ export const qk = {
     ["metrics", workspaceId, "top-ads", search] as const,
   winningTags: (workspaceId: string, search: string) =>
     ["metrics", workspaceId, "winning-tags", search] as const,
+  accounting: (workspaceId: string, search: string) =>
+    ["accounting", workspaceId, search] as const,
+  accountingSettings: (workspaceId: string) =>
+    ["accounting", workspaceId, "settings"] as const,
+  adPreview: (workspaceId: string, adId: string) =>
+    ["ad-preview", workspaceId, adId] as const,
   metaCampaignReference: (
     workspaceId: string,
     adAccountAssetId: string,

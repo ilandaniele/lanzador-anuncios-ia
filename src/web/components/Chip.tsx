@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { t } from "../i18n/es-AR";
+import { gradeBarClass } from "./AlertGrade";
 import { cx, focusRing } from "./classes";
 
 const chipBase =
@@ -63,16 +64,13 @@ export function RemovableChip({ label, onRemove }: RemovableChipProps) {
 export type StatusTone =
   "ready" | "error" | "warn" | "progress" | "paused" | "draft";
 
-const statusStyle: Record<StatusTone, { icon: string; className: string }> = {
-  ready: { icon: "✓", className: "border-gain bg-gain-soft text-gain" },
-  error: { icon: "✕", className: "border-loss bg-loss-soft text-loss" },
-  warn: { icon: "!", className: "border-warn bg-warn-soft text-warn" },
-  progress: {
-    icon: "●",
-    className: "border-primary bg-primary-soft text-primary",
-  },
-  paused: { icon: "❚❚", className: "border-rule-strong text-ink-muted" },
-  draft: { icon: "✎", className: "border-dashed border-pencil text-pencil" },
+const statusStyle: Record<StatusTone, string> = {
+  ready: "border-grade-ok text-grade-ok-ink",
+  error: "border-grade-severe text-grade-severe-ink",
+  warn: "border-grade-warn text-grade-warn-ink",
+  progress: "border-primary text-primary",
+  paused: "border-rule-strong text-ink-muted",
+  draft: "border-pencil text-pencil",
 };
 
 type StatusChipProps = {
@@ -81,12 +79,8 @@ type StatusChipProps = {
 };
 
 export function StatusChip({ tone, children }: StatusChipProps) {
-  const { icon, className } = statusStyle[tone];
   return (
-    <span className={cx(chipBase, className)}>
-      <span aria-hidden="true">{icon}</span>
-      {children}
-    </span>
+    <span className={cx(gradeBarClass, statusStyle[tone])}>{children}</span>
   );
 }
 

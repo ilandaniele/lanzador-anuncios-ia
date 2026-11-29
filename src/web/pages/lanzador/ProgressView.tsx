@@ -36,7 +36,7 @@ export function ProgressView({ workspaceId, launchId }: ProgressViewProps) {
 
   if (progress.isError)
     return (
-      <main role="alert" className="flex items-center gap-3 p-4">
+      <main role="alert" className="flex items-center gap-3">
         <p className="text-loss">{t("launchProgress.loadFailed")}</p>
         <Button variant="secondary" onClick={() => void progress.refetch()}>
           {t("errors.retry")}
@@ -58,7 +58,7 @@ export function ProgressView({ workspaceId, launchId }: ProgressViewProps) {
   const filterErrors = onlyErrors ?? (finished && data.counts.failed > 0);
 
   return (
-    <main className="flex max-w-[720px] flex-col gap-6 p-4">
+    <main className="flex max-w-[720px] flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">
           {t(

@@ -120,8 +120,19 @@ export const launchStartRequestSchema = z.object({
 });
 export type LaunchStartRequest = z.infer<typeof launchStartRequestSchema>;
 
+export const LAUNCH_OUTCOMES = ["ok", "failed"] as const;
+export const LAUNCH_OUTCOME_STATUSES = {
+  ok: ["paused_verified", "active", "scheduled"],
+  failed: ["failed", "verified_with_errors"],
+} as const satisfies Record<
+  (typeof LAUNCH_OUTCOMES)[number],
+  readonly LaunchStatus[]
+>;
+
 export const listLaunchesQuerySchema = paginationQuerySchema.extend({
   status: z.enum(LAUNCH_STATUSES).optional(),
+  outcome: z.enum(LAUNCH_OUTCOMES).optional(),
+  q: z.string().trim().min(1).max(NAME_MAX).optional(),
 });
 export type ListLaunchesQuery = z.infer<typeof listLaunchesQuerySchema>;
 

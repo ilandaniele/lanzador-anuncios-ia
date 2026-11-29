@@ -176,6 +176,7 @@ describe("Ajustes navigation by role", () => {
       "IA",
       "Miembros",
       "Cuenta",
+      "Glosario",
       "Facturación",
       "Peligro",
     ]);
@@ -191,6 +192,7 @@ describe("Ajustes navigation by role", () => {
       "IA",
       "Miembros",
       "Cuenta",
+      "Glosario",
     ]);
   });
 
@@ -198,14 +200,19 @@ describe("Ajustes navigation by role", () => {
     useBackend("editor");
     await renderAt("/w/w1/ajustes/cuenta");
 
-    expect(visibleSections()).toEqual(["Conexiones", "IA", "Cuenta"]);
+    expect(visibleSections()).toEqual([
+      "Conexiones",
+      "IA",
+      "Cuenta",
+      "Glosario",
+    ]);
   });
 
   it("hides Conexiones from the viewer", async () => {
     useBackend("viewer");
     await renderAt("/w/w1/ajustes/cuenta");
 
-    expect(visibleSections()).toEqual(["Cuenta"]);
+    expect(visibleSections()).toEqual(["Cuenta", "Glosario"]);
   });
 
   it("blocks a section typed in the URL that the role cannot see", async () => {
@@ -216,6 +223,51 @@ describe("Ajustes navigation by role", () => {
       "No tenés permiso para ver esta sección.",
     );
     expect(screen.queryByLabelText("Nombre del workspace")).toBeNull();
+  });
+});
+
+describe("Ajustes > Glosario", () => {
+  it("defines the metrics and the Sin producto bucket for a viewer", async () => {
+    useBackend("viewer");
+    await renderAt("/w/w1/ajustes/glosario");
+
+    await screen.findByRole("heading", { name: "Glosario", level: 2 });
+    const terms = screen.getAllByRole("term");
+    expect(terms.map((term) => term.textContent)).toEqual([
+      "ROAS",
+      "CPA",
+      "CTR",
+      "CPM",
+      "Gasto",
+      "Compras",
+      "Valor de compra",
+      "Ticket promedio",
+      "Margen",
+      "Comisión",
+      "Costos fijos",
+      "Sin producto",
+      "Escalar",
+      "Vigilar",
+      "Pausar pronto",
+      "Pausar ya",
+    ]);
+  });
+
+  it("explains the four grades and links to the Piloto rules", async () => {
+    useBackend("viewer");
+    await renderAt("/w/w1/ajustes/glosario");
+
+    await screen.findByRole("heading", { name: "Umbrales", level: 3 });
+    expect(
+      Array.from(document.querySelectorAll("[data-grade]")).map((grade) =>
+        grade.getAttribute("data-grade"),
+      ),
+    ).toEqual(["ok", "watch", "warn", "severe"]);
+    expect(
+      screen
+        .getByRole("link", { name: "Ver las reglas del Piloto" })
+        .getAttribute("href"),
+    ).toBe("/w/w1/piloto?tab=reglas");
   });
 });
 

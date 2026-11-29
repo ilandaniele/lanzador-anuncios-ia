@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { auditEntrySchema } from "./audit";
 import { currencySchema } from "./common";
 import { launchListItemSchema } from "./launch";
 import { pilotProposalDtoSchema } from "./pilot";
@@ -14,16 +15,23 @@ export const TODAY_ALERT_KINDS = [
 export const PENDING_COUNT_CAP = 51;
 export const TODAY_TOP_PROPOSALS = 5;
 export const TODAY_LAST_LAUNCHES = 5;
+export const TODAY_ACTIVITY_LIMIT = 8;
 
 const ratio = z.number().nullable();
 
 export const todayAccountSchema = z.object({
   id: z.string(),
   name: z.string(),
+  metaId: z.string(),
+  connectionId: z.string(),
+  businessName: z.string().nullable(),
   currency: currencySchema,
   spendTodayMinor: z.int(),
   spendYesterdayMinor: z.int(),
   purchases: z.int(),
+  purchasesYesterday: z.int(),
+  purchaseValueTodayMinor: z.int(),
+  purchaseValueYesterdayMinor: z.int(),
   roas: ratio,
   cpaMinor: z.int().nullable(),
 });
@@ -45,6 +53,7 @@ export const todayResponseSchema = z.object({
     top: z.array(pilotProposalDtoSchema).max(TODAY_TOP_PROPOSALS),
   }),
   launches: z.array(launchListItemSchema).max(TODAY_LAST_LAUNCHES),
+  activity: z.array(auditEntrySchema).max(TODAY_ACTIVITY_LIMIT),
   updatedAt: z.iso.datetime().nullable(),
   stale: z.boolean(),
 });

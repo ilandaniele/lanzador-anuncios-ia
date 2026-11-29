@@ -8,8 +8,14 @@ import {
   type MetricsFilters,
 } from "./metrics-filters";
 
-export function useTopAds(workspaceId: string, filters: MetricsFilters) {
-  const search = rangeToParams(filters).toString();
+export function useTopAds(
+  workspaceId: string,
+  filters: MetricsFilters,
+  limit?: number,
+) {
+  const params = rangeToParams(filters);
+  if (limit) params.set("limit", String(limit));
+  const search = params.toString();
   return useQuery({
     queryKey: qk.topAds(workspaceId, search),
     enabled: isRangeComplete(filters),

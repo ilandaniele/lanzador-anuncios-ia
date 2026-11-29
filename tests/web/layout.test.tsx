@@ -73,6 +73,7 @@ describe("app shell navigation", () => {
       "Hoy",
       "Lanzador",
       "Métricas",
+      "Contabilidad",
       "Piloto",
       "Creativos",
       "Productos",
@@ -123,7 +124,13 @@ describe("app shell navigation", () => {
       within(sheet)
         .getAllByRole("link")
         .map((link) => link.textContent),
-    ).toEqual(["Lanzador", "Creativos", "Productos", "Ajustes"]);
+    ).toEqual([
+      "Lanzador",
+      "Contabilidad",
+      "Creativos",
+      "Productos",
+      "Ajustes",
+    ]);
 
     fireEvent.keyDown(more, { key: "Escape" });
     expect(more.getAttribute("aria-expanded")).toBe("false");
@@ -173,6 +180,12 @@ describe("workspace switcher", () => {
 });
 
 describe("theme", () => {
+  it("defaults to light when nothing is stored", async () => {
+    await renderAt("/w/w1/hoy");
+
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+  });
+
   it("stores the choice and sets data-theme on the html element", async () => {
     await renderAt("/w/w1/hoy");
     const select = screen.getByRole("combobox", { name: "Tema" });

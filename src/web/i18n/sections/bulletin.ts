@@ -1,0 +1,47 @@
+export const bulletinText = {
+  title: "Parte de hoy",
+  summary: {
+    calm: "Sin alertas ni recomendaciones pendientes.",
+    alertOne: "1 alerta",
+    alertMany: "alertas",
+    proposalOne: "1 recomendación",
+    proposalMany: "recomendaciones",
+    toReview: "para revisar.",
+    and: "y",
+    spendIn: "Gasto en",
+    spendEqual: "igual que ayer",
+    spendNoBaseline: "sin gasto ayer para comparar",
+    spendVsYesterday: "vs ayer",
+    spendNone: "Todavía no hay gasto hoy.",
+  },
+  kpi: {
+    title: "Estado general",
+    empty: "Todavía no hay gasto hoy. Cuando Meta reporte, lo ves acá.",
+    vsYesterday: "vs ayer",
+  },
+  actions: {
+    title: "Qué hacer ahora",
+    empty: "Sin alertas ni recomendaciones: el Piloto corre cada mañana.",
+    viewInMeta: "Ver en Meta",
+    morePending: "Ver todas en Piloto",
+    alertError: "Error",
+    alertWarn: "Aviso",
+  },
+  stations: {
+    title: "Estaciones",
+    empty: "Conectá una cuenta publicitaria para ver sus estaciones.",
+    noBusiness: "Sin Business Manager",
+    name: "Cuenta",
+    spend: "Gasto",
+    purchases: "Compras",
+    cpa: "CPA",
+    roas: "ROAS",
+  },
+  activity: {
+    title: "Actividad reciente",
+    empty:
+      "Todavía no hay actividad. Cada acción sobre Meta queda registrada acá.",
+    viewAll: "Ver todo",
+    failed: "falló",
+  },
+};

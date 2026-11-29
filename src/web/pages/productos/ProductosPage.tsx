@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Button } from "../../components/Button";
-import { ProductsTable } from "../../features/products/ProductsTable";
+import { ToastProvider } from "../../components/Toast";
+import { ProductGrid } from "../../features/products/ProductGrid";
 import { useCanEdit } from "../../features/products/use-can-edit";
+import { useProductLaunch } from "../../features/products/use-product-launch";
 import { useProducts } from "../../features/products/use-products";
 import { t } from "../../i18n/es-AR";
 import { workspacePath } from "../../layout/nav-items";
 
-export default function ProductosPage() {
-  const { workspaceId = "" } = useParams();
+function ProductosContent({ workspaceId }: { workspaceId: string }) {
   const [archived, setArchived] = useState(false);
   const products = useProducts(workspaceId, archived);
   const canEdit = useCanEdit(workspaceId);
+  const { launch, launchingId } = useProductLaunch(workspaceId);
   const navigate = useNavigate();
 
   return (
@@ -38,13 +40,16 @@ export default function ProductosPage() {
         />
         {t("products.showArchived")}
       </label>
-      <ProductsTable
+      <ProductGrid
         workspaceId={workspaceId}
         products={products.data?.pages.flatMap((page) => page.data) ?? []}
         loading={products.isPending}
         error={products.isError}
         onRetry={() => void products.refetch()}
         empty={t(archived ? "products.emptyArchived" : "products.empty")}
+        canEdit={canEdit}
+        launchingId={launchingId}
+        onUse={launch}
       />
       {products.hasNextPage && (
         <div className="mt-4 flex justify-center">
@@ -59,5 +64,15 @@ export default function ProductosPage() {
         </div>
       )}
     </section>
+  );
+}
+
+export default function ProductosPage() {
+  const { workspaceId = "" } = useParams();
+
+  return (
+    <ToastProvider>
+      <ProductosContent workspaceId={workspaceId} />
+    </ToastProvider>
   );
 }
