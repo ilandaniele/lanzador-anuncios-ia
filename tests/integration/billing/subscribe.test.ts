@@ -90,6 +90,19 @@ describe("POST /api/w/:wid/billing/subscribe", () => {
     },
   );
 
+  it("sends MP_TEST_PAYER_EMAIL as payer when set", async () => {
+    const { workspace, owner } = await seedWorkspace({ planId: "starter" });
+    const bodies = captureCreate();
+
+    await subscribe(workspace.id, owner, undefined, {
+      MP_TEST_PAYER_EMAIL: "test_user_123@testuser.com",
+    });
+
+    expect(bodies).toMatchObject([
+      { payer_email: "test_user_123@testuser.com" },
+    ]);
+  });
+
   it("stores a pending row and audits the creation", async () => {
     const { workspace, owner } = await seedWorkspace({ planId: "starter" });
     captureCreate();

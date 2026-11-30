@@ -493,6 +493,7 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 | `GOOGLE_CLIENT_SECRET` | secreto | `wrangler secret` |
 | `RESEND_API_KEY` | secreto | `wrangler secret` |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` (Mercado Pago; sin ellos el cobro responde 503 `BILLING_UNAVAILABLE`) | secreto | `wrangler secret` / `.dev.vars` |
+| `MP_TEST_PAYER_EMAIL` (opcional; solo durante pruebas con usuarios de prueba de MP, reemplaza `payer_email`; borrar al terminar) | secreto | `wrangler secret` |
 | `EMAIL_FROM` | var | `wrangler.jsonc` |
 | `WORKERS_AI_TEXT_MODEL` (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`), `WORKERS_AI_CHAT_MODEL` y `WORKERS_AI_VISION_MODEL` (ambos `@cf/meta/llama-4-scout-17b-16e-instruct`) | var | `wrangler.jsonc` |
 | `WORKERS_AI_DAILY_NEURON_CAP` (9000) | var | `wrangler.jsonc` |

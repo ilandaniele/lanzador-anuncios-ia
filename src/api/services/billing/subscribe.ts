@@ -57,7 +57,7 @@ export async function subscribeToPlan(
     amountMinor: plan.priceMonthlyMinor,
     currency: plan.currency,
     backUrl: `${env.APP_ORIGIN}/w/${scope.workspaceId}/ajustes/facturacion`,
-    payerEmail: user.email,
+    payerEmail: env.MP_TEST_PAYER_EMAIL || user.email,
     externalReference: subscriptionId,
   }).catch(async (error: unknown) => {
     await deleteSubscription(env.DB, scope, subscriptionId);

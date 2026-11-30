@@ -37,6 +37,7 @@ export interface Env {
   RESEND_API_KEY: string;
   MP_ACCESS_TOKEN?: string;
   MP_WEBHOOK_SECRET?: string;
+  MP_TEST_PAYER_EMAIL?: string;
   E2E_SECRET?: string;
   REVIEWER_EMAIL?: string;
   REVIEWER_CODE?: string;
