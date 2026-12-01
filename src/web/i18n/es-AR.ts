@@ -678,6 +678,8 @@ const esAR = {
     receiptNewOwner: "Nuevo propietario",
     receiptYourRole: "Tu rol después",
     invited: "Invitación enviada",
+    inviteEmailFailed:
+      "Invitación creada. No se pudo enviar el email: avisale que entre con Google en",
     roleChanged: "Rol actualizado",
     removed: "Miembro quitado",
     revoked: "Invitación revocada",

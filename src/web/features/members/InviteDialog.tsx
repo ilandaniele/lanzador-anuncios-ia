@@ -23,8 +23,15 @@ export function InviteDialog({ workspaceId, onClose }: InviteDialogProps) {
     invite.mutate(
       { email, role },
       {
-        onSuccess: () => {
-          notify({ tone: "success", message: t("members.invited") });
+        onSuccess: ({ emailSent }) => {
+          notify(
+            emailSent
+              ? { tone: "success", message: t("members.invited") }
+              : {
+                  tone: "info",
+                  message: `${t("members.inviteEmailFailed")} ${window.location.origin}/login.`,
+                },
+          );
           onClose();
         },
       },

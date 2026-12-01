@@ -112,7 +112,10 @@ function useBackend(role: Me["workspaces"][number]["role"]) {
     }),
     http.post("/api/w/w1/invitations", async ({ request }) => {
       calls.invite(await request.json());
-      return HttpResponse.json({ invitation: invitations[0] }, { status: 201 });
+      return HttpResponse.json(
+        { invitation: invitations[0], emailSent: true },
+        { status: 201 },
+      );
     }),
     http.patch("/api/w/w1/members/:userId", async ({ request, params }) => {
       calls.patch(params.userId, await request.json());
@@ -246,6 +249,33 @@ describe("Ajustes > Miembros", () => {
     });
     await waitFor(() => expect(calls.invitationsList).toHaveBeenCalledTimes(2));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("tells the inviter to share the login link when the email fails", async () => {
+    useBackend("owner");
+    server.use(
+      http.post("/api/w/w1/invitations", () =>
+        HttpResponse.json(
+          { invitation: invitations[0], emailSent: false },
+          { status: 201 },
+        ),
+      ),
+    );
+    await renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Invitar" }));
+    const dialog = await screen.findByRole("dialog", {
+      name: "Invitar miembro",
+    });
+    fireEvent.change(within(dialog).getByLabelText(/Email/), {
+      target: { value: "nuevo@example.com" },
+    });
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Enviar invitación" }),
+    );
+
+    await screen.findByText(/No se pudo enviar el email/);
+    expect(screen.queryByText("Invitación enviada")).toBeNull();
   });
 
   it("keeps the dialog open and explains INVITATION_PENDING", async () => {

@@ -444,40 +444,36 @@ describe("POST /api/w/:wid/invitations", () => {
     await expectError(full, 422, "PLAN_MEMBER_LIMIT");
   });
 
-  it("revokes the invitation on email failure so it can be retried", async () => {
+  it("keeps the invitation pending when the email fails", async () => {
     server.use(resendServerError());
     const { workspace, users } = await seedWorkspaceWithRoles();
     const email = uniqueEmail();
-    const body = { email, role: "viewer" };
 
-    await expectError(
-      await invite(workspace.id, users.admin, body),
-      503,
-      "EMAIL_SEND_FAILED",
-    );
+    const response = await invite(workspace.id, users.admin, {
+      email,
+      role: "viewer",
+    });
+    expect(response.status).toBe(201);
+    const body = invitationResponseSchema.parse(await response.json());
+    expect(body.emailSent).toBe(false);
+    expect(body.invitation.status).toBe("pending");
 
     const [row] = await invitationRows(workspace.id);
-    expect(row!.revokedAt).not.toBeNull();
-    expect(await auditRows(workspace.id, "member.invite")).toHaveLength(0);
-
-    server.resetHandlers(resendSuccess());
-    const retry = await invite(workspace.id, users.admin, body);
-    expect(retry.status).toBe(201);
-    expect(await invitationRows(workspace.id)).toHaveLength(2);
+    expect(row!.revokedAt).toBeNull();
+    expect(await auditRows(workspace.id, "member.invite")).toHaveLength(1);
   });
 
-  it("does not retry a non-retryable provider rejection", async () => {
+  it("reports emailSent false on a non-retryable provider rejection", async () => {
     server.use(resendBadRequest());
     const { workspace, users } = await seedWorkspaceWithRoles();
 
-    await expectError(
-      await invite(workspace.id, users.admin, {
-        email: uniqueEmail(),
-        role: "viewer",
-      }),
-      503,
-      "EMAIL_SEND_FAILED",
-    );
+    const response = await invite(workspace.id, users.admin, {
+      email: uniqueEmail(),
+      role: "viewer",
+    });
+    expect(response.status).toBe(201);
+    const body = invitationResponseSchema.parse(await response.json());
+    expect(body.emailSent).toBe(false);
   });
 });
 

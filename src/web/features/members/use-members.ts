@@ -8,6 +8,7 @@ import { PAGINATION, type InvitableRole } from "../../../shared/constants";
 import type {
   CreateInvitationRequest,
   InvitationDto,
+  InvitationResponse,
 } from "../../../shared/schemas/invitations";
 import type { MemberDto } from "../../../shared/schemas/members";
 import { apiFetch } from "../../lib/api";
@@ -41,9 +42,9 @@ export const useInvitations = (workspaceId: string, enabled: boolean) =>
       ).data,
   });
 
-function useWorkspaceMutation<Input>(
+function useWorkspaceMutation<Input, Output = unknown>(
   workspaceId: string,
-  send: (input: Input) => Promise<unknown>,
+  send: (input: Input) => Promise<Output>,
 ) {
   const queryClient = useQueryClient();
   const affected: QueryKey[] = [
@@ -52,9 +53,7 @@ function useWorkspaceMutation<Input>(
     qk.me(),
   ];
   return useMutation({
-    mutationFn: async (input: Input) => {
-      await send(input);
-    },
+    mutationFn: send,
     onSuccess: () =>
       Promise.all(
         affected.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
@@ -64,7 +63,7 @@ function useWorkspaceMutation<Input>(
 
 export const useInviteMember = (workspaceId: string) =>
   useWorkspaceMutation(workspaceId, (body: CreateInvitationRequest) =>
-    apiFetch(`${workspaceApi(workspaceId)}/invitations`, {
+    apiFetch<InvitationResponse>(`${workspaceApi(workspaceId)}/invitations`, {
       method: "POST",
       body,
     }),

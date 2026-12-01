@@ -11,6 +11,7 @@ import { sendEmail } from "../integrations/resend/client";
 import { AppError, conflict, notFound, unprocessable } from "../lib/errors";
 import { randomToken, sha256Hex } from "../lib/hash";
 import { decodeCursor, paginate } from "../lib/cursor";
+import { logEvent } from "../lib/logger";
 import { newId } from "../lib/ids";
 import { now } from "../lib/time";
 import { writeAudit } from "../repositories/audit";
@@ -99,8 +100,9 @@ export async function createInvitation(
   if (inserted.status !== "created") throw conflict("INVITATION_PENDING");
   const { invitation } = inserted;
 
-  try {
-    await sendEmail(env, {
+  const emailSent = await trySendInvitationEmail(
+    env,
+    {
       to: email,
       ...buildInvitationEmail({
         appOrigin: env.APP_ORIGIN,
@@ -109,11 +111,9 @@ export async function createInvitation(
         inviterEmail: inviter.email,
         role,
       }),
-    });
-  } catch (error) {
-    await revokeInvitation(env.DB, scope, invitation.id, now());
-    throw error;
-  }
+    },
+    requestId,
+  );
 
   await writeAudit(
     env.DB,
@@ -124,7 +124,21 @@ export async function createInvitation(
       detail: { invitationId: invitation.id, role },
     }),
   );
-  return { invitation: toInvitationDto(invitation, at) };
+  return { invitation: toInvitationDto(invitation, at), emailSent };
+}
+
+async function trySendInvitationEmail(
+  env: InvitationEnv,
+  message: Parameters<typeof sendEmail>[1],
+  requestId: string,
+): Promise<boolean> {
+  try {
+    await sendEmail(env, message);
+    return true;
+  } catch {
+    logEvent("warn", "invitation.email_failed", { requestId });
+    return false;
+  }
 }
 
 export async function revokeWorkspaceInvitation(

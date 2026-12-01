@@ -16,7 +16,9 @@ export const invitationsPageSchema = paginatedSchema(invitationSchema);
 
 export const invitationResponseSchema = z.object({
   invitation: invitationSchema,
+  emailSent: z.boolean(),
 });
+export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
 
 export const createInvitationRequestSchema = z.object({
   email: emailSchema,
