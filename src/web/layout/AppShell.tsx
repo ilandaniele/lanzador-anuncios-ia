@@ -9,7 +9,7 @@ import { BottomNav } from "./BottomNav";
 import { LaunchIndicator } from "./LaunchIndicator";
 import { MetaStatusPill } from "./MetaStatusPill";
 import { TopNav } from "./TopNav";
-import { THEME_CHOICES, useTheme } from "./use-theme";
+import { ThemeToggle } from "./ThemeToggle";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 const CONTENT_ID = "contenido";
@@ -31,35 +31,6 @@ function SkipLink() {
   );
 }
 
-function ThemeSelect() {
-  const [choice, setChoice] = useTheme();
-
-  return (
-    <div className="hidden sm:block">
-      <label className="sr-only" htmlFor="theme-select">
-        {t("layout.theme")}
-      </label>
-      <select
-        id="theme-select"
-        className="border-hairline bg-surface text-sm rounded-sm border px-2 py-1"
-        value={choice}
-        onChange={(event) => {
-          const next = THEME_CHOICES.find(
-            (value) => value === event.target.value,
-          );
-          if (next) setChoice(next);
-        }}
-      >
-        {THEME_CHOICES.map((value) => (
-          <option key={value} value={value}>
-            {t(`theme.${value}`)}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 export default function AppShell() {
   const { workspaceId = "" } = useParams();
   const chat = useChatPanel(workspaceId);
@@ -74,7 +45,7 @@ export default function AppShell() {
       <SkipLink />
       <header className="border-hairline bg-surface sticky top-0 z-30 border-b">
         <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-4">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <span className="text-primary hidden shrink-0 text-lg font-bold tracking-tight sm:inline">
               {t("layout.brand")}
             </span>
@@ -86,7 +57,7 @@ export default function AppShell() {
             {chat.canChat && (
               <AskAiButton workspaceId={workspaceId} onClick={chat.openChat} />
             )}
-            <ThemeSelect />
+            <ThemeToggle />
           </div>
         </div>
         <TopNav />

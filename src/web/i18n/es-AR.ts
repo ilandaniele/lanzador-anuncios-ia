@@ -26,7 +26,8 @@ const esAR = {
     skipToContent: "Saltar al contenido",
     brand: "Lanzador",
     workspace: "Workspace",
-    theme: "Tema",
+    themeToDark: "Activar modo oscuro",
+    themeToLight: "Activar modo claro",
   },
   chat: {
     open: "Pedile a la IA",

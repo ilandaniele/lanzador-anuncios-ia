@@ -28,6 +28,13 @@ function applyTheme(choice: ThemeChoice) {
   else root.setAttribute("data-theme", choice);
 }
 
+export function resolveTheme(choice: ThemeChoice): "light" | "dark" {
+  if (choice !== "system") return choice;
+  return window.matchMedia?.("(prefers-color-scheme: dark)").matches
+    ? "dark"
+    : "light";
+}
+
 export function useTheme() {
   const [choice, setChoice] = useState<ThemeChoice>(readStoredTheme);
 

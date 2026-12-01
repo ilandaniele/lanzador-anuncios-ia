@@ -186,16 +186,18 @@ describe("theme", () => {
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
   });
 
-  it("stores the choice and sets data-theme on the html element", async () => {
+  it("toggles the theme and stores the choice", async () => {
     await renderAt("/w/w1/hoy");
-    const select = screen.getByRole("combobox", { name: "Tema" });
 
-    fireEvent.change(select, { target: { value: "dark" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Activar modo oscuro" }),
+    );
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(localStorage.getItem("theme")).toBe("dark");
 
-    fireEvent.change(select, { target: { value: "system" } });
-    expect(document.documentElement.getAttribute("data-theme")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Activar modo claro" }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+    expect(localStorage.getItem("theme")).toBe("light");
   });
 
   it("restores the stored choice on load", async () => {
