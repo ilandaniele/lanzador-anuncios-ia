@@ -64,7 +64,7 @@ export function ProductForm({
     <form
       noValidate
       onSubmit={handleSubmit}
-      className="grid gap-6 lg:grid-cols-[minmax(0,640px)_320px]"
+      className="grid gap-6 md:grid-cols-[minmax(0,640px)_320px]"
     >
       <div className="flex flex-col gap-6">
         <ErrorSummary errors={errors} />

@@ -67,7 +67,7 @@ export function WizardShell({
           reachable: index <= lastAllowed,
         }))}
       />
-      <div className="mt-6 flex flex-col gap-6 xl:flex-row-reverse">
+      <div className="mt-6 flex flex-col gap-6 lg:flex-row-reverse">
         <LiveSummary
           workspaceId={workspaceId}
           draft={draft}

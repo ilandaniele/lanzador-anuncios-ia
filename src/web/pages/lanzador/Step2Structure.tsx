@@ -5,6 +5,7 @@ import type { LaunchMode } from "../../../shared/schemas/launch";
 import type { Settings } from "../../../shared/schemas/workspaces";
 import { Button } from "../../components/Button";
 import { Combobox } from "../../components/Combobox";
+import { OptionCard, OptionCardGroup } from "../../components/OptionCard";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import {
   CampaignReference,
@@ -85,29 +86,18 @@ function StructureForm({
 
   return (
     <div className="flex max-w-[720px] flex-col gap-4">
-      <fieldset className="flex flex-col gap-2">
-        <legend className="mb-1 font-medium">
-          {t("launcher.step2.modeLabel")}
-        </legend>
+      <OptionCardGroup legend={t("launcher.step2.modeLabel")}>
         {LAUNCH_MODES.map((mode) => (
-          <label
+          <OptionCard
             key={mode}
-            className="grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-sm border border-rule-strong bg-surface p-3 has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
-          >
-            <input
-              type="radio"
-              name="launch-mode"
-              className="mt-1"
-              checked={draft.mode === mode}
-              onChange={() => chooseMode(mode)}
-            />
-            <span className="font-medium">{t(MODE_TEXT[mode].label)}</span>
-            <span className="col-start-2 text-ink-muted">
-              {t(MODE_TEXT[mode].hint)}
-            </span>
-          </label>
+            name="launch-mode"
+            title={t(MODE_TEXT[mode].label)}
+            description={t(MODE_TEXT[mode].hint)}
+            checked={draft.mode === mode}
+            onSelect={() => chooseMode(mode)}
+          />
         ))}
-      </fieldset>
+      </OptionCardGroup>
       {isExisting && (
         <>
           <Combobox

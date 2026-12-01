@@ -21,11 +21,3 @@ export function groupStations(accounts: TodayAccountDto[]): StationGroup[] {
       return a.businessName.localeCompare(b.businessName, "es");
     });
 }
-
-export const maxSpendByCurrency = (accounts: TodayAccountDto[]) => {
-  const maxima = new Map<string, number>();
-  for (const { currency, spendTodayMinor } of accounts) {
-    maxima.set(currency, Math.max(maxima.get(currency) ?? 0, spendTodayMinor));
-  }
-  return maxima;
-};

@@ -3,6 +3,7 @@ import type { Settings } from "../../../shared/schemas/workspaces";
 import { MoneyInput } from "../../components/MoneyInput";
 import { SegmentedControl } from "../../components/SegmentedControl";
 import { Input } from "../../components/TextField";
+import { BudgetPresets } from "../../features/launch/BudgetPresets";
 import {
   budgetBlock,
   budgetDefaults,
@@ -53,19 +54,29 @@ function BudgetForm({
   return (
     <div className="flex max-w-[720px] flex-col gap-4">
       {isNewCbo ? (
-        <MoneyInput
-          label={t("launcher.step5.budgetLabel")}
-          required
-          currency={budgetCurrency}
-          value={draft.dailyBudgetMinor ?? null}
-          hint={`${t("launcher.step5.capHint")} ${formatMoney(maxCampaignBudgetMinor, budgetCurrency)}`}
-          error={
-            isOverBudgetCap(draft, settings)
-              ? t("launcher.step5.overCap")
-              : undefined
-          }
-          onChange={(minor) => update({ dailyBudgetMinor: minor || undefined })}
-        />
+        <div className="flex flex-col gap-3">
+          <MoneyInput
+            label={t("launcher.step5.budgetLabel")}
+            required
+            currency={budgetCurrency}
+            value={draft.dailyBudgetMinor ?? null}
+            hint={`${t("launcher.step5.capHint")} ${formatMoney(maxCampaignBudgetMinor, budgetCurrency)}`}
+            error={
+              isOverBudgetCap(draft, settings)
+                ? t("launcher.step5.overCap")
+                : undefined
+            }
+            onChange={(minor) =>
+              update({ dailyBudgetMinor: minor || undefined })
+            }
+          />
+          <BudgetPresets
+            valueMinor={draft.dailyBudgetMinor ?? null}
+            capMinor={maxCampaignBudgetMinor}
+            currency={budgetCurrency}
+            onSelect={(dailyBudgetMinor) => update({ dailyBudgetMinor })}
+          />
+        </div>
       ) : (
         <p className="text-ink-muted">{t("launcher.step5.existingBudget")}</p>
       )}

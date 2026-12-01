@@ -5,7 +5,7 @@ export interface NavItem {
   label: TextKey;
 }
 
-export const sidebarItems: NavItem[] = [
+export const navItems: NavItem[] = [
   { section: "hoy", label: "nav.hoy" },
   { section: "lanzador", label: "nav.lanzador" },
   { section: "metricas", label: "nav.metricas" },
@@ -19,11 +19,11 @@ export const sidebarItems: NavItem[] = [
 
 const BOTTOM_SECTIONS = ["hoy", "metricas", "piloto", "historial"];
 
-export const bottomItems: NavItem[] = sidebarItems.filter(({ section }) =>
+export const bottomItems: NavItem[] = navItems.filter(({ section }) =>
   BOTTOM_SECTIONS.includes(section),
 );
 
-export const moreItems: NavItem[] = sidebarItems.filter(
+export const moreItems: NavItem[] = navItems.filter(
   ({ section }) => !BOTTOM_SECTIONS.includes(section),
 );
 

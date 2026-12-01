@@ -356,9 +356,7 @@ describe("Métricas > Rendimiento", () => {
     renderAt("/w/w1/metricas");
     await screen.findByRole("table", { name: CAPTION_DEFAULT });
 
-    fireEvent.change(screen.getByLabelText("Rango"), {
-      target: { value: "today" },
-    });
+    fireEvent.click(screen.getByRole("radio", { name: "Hoy" }));
 
     await screen.findByRole("table", { name: /Rango: Hoy\./ });
     expect(currentSearch().get("range")).toBe("today");
@@ -393,9 +391,7 @@ describe("Métricas > Rendimiento", () => {
     await screen.findByRole("table", { name: CAPTION_DEFAULT });
     const before = calls.metrics.mock.calls.length;
 
-    fireEvent.change(screen.getByLabelText("Rango"), {
-      target: { value: "custom" },
-    });
+    fireEvent.click(screen.getByRole("radio", { name: "Personalizado" }));
     fireEvent.change(screen.getByLabelText("Desde"), {
       target: { value: "2025-03-08" },
     });

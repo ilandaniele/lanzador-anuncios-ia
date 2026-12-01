@@ -1,20 +1,12 @@
 import { METRICS_LEVELS } from "../../../shared/schemas/metrics";
 import { Combobox } from "../../components/Combobox";
 import { SegmentedControl } from "../../components/SegmentedControl";
-import { Select } from "../../components/Select";
 import { Input } from "../../components/TextField";
 import { comparisonLabel } from "../../features/metrics/comparison";
-import {
-  RANGE_OPTIONS,
-  type MetricsFilters,
-} from "../../features/metrics/metrics-filters";
+import type { MetricsFilters } from "../../features/metrics/metrics-filters";
 import type { MetricsOptions } from "../../features/metrics/use-metrics-options";
 import { t } from "../../i18n/es-AR";
-
-const rangeOptions = RANGE_OPTIONS.map((value) => ({
-  value,
-  label: t(`metrics.ranges.${value}`),
-}));
+import { RangeChips } from "./RangeChips";
 
 const levelOptions = METRICS_LEVELS.map((value) => ({
   value,
@@ -35,14 +27,12 @@ export function FiltersBar({ filters, options, onChange }: FiltersBarProps) {
       aria-label={t("metrics.filtersLabel")}
       className="sticky top-0 z-10 mb-4 flex flex-wrap items-end gap-4 bg-paper py-3"
     >
-      <Select
-        label={t("metrics.range")}
-        value={filters.range}
-        options={rangeOptions}
-        onChange={(event) =>
-          onChange({ range: event.target.value as MetricsFilters["range"] })
-        }
-      />
+      <div className="basis-full">
+        <RangeChips
+          value={filters.range}
+          onChange={(range) => onChange({ range })}
+        />
+      </div>
       {filters.range === "custom" && (
         <>
           <Input

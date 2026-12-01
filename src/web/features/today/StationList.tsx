@@ -6,110 +6,94 @@ import { formatMoney } from "../../lib/money";
 import { Delta } from "../metrics/Delta";
 import { RoasValue } from "../metrics/RoasValue";
 import { BulletinSection } from "./BulletinSection";
-import { groupStations, maxSpendByCurrency } from "./group-stations";
+import { groupStations } from "./group-stations";
 import { kpiText } from "./kpi-text";
 
-const WIDE_COLUMNS =
-  "md:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))] md:gap-x-4";
-
-function Cell({ label, children }: { label: string; children: ReactNode }) {
+function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div>
-      <dt className="text-xs uppercase tracking-wide text-ink-muted md:sr-only">
+    <div className="min-w-0">
+      <dt className="text-xs uppercase tracking-wide text-ink-muted">
         {label}
       </dt>
-      <dd>{children}</dd>
+      <dd className="mt-0.5 font-semibold tabular-nums">{children}</dd>
     </div>
   );
 }
 
-type StationRowProps = { account: TodayAccountDto; maxSpendMinor: number };
-
-function StationRow({ account, maxSpendMinor }: StationRowProps) {
+function StationCard({ account }: { account: TodayAccountDto }) {
   const spend = formatMoney(account.spendTodayMinor, account.currency);
   return (
-    <li className="py-3 hover-fine:bg-surface-sunken/40">
-      <dl
-        className={`grid grid-cols-2 gap-x-4 gap-y-2 md:items-start ${WIDE_COLUMNS}`}
-      >
-        <div className="col-span-2 min-w-0 md:col-span-1">
+    <li className="rounded-lg border border-hairline bg-surface p-4 shadow-sm">
+      <dl className="grid gap-4">
+        <div className="min-w-0">
           <dt className="sr-only">{t("bulletin.stations.name")}</dt>
-          <dd className="truncate font-medium">{account.name}</dd>
-          <dd className="text-xs uppercase tracking-wide text-ink-muted">
+          <dd className="truncate font-semibold">{account.name}</dd>
+          <dd className="truncate text-xs text-ink-muted">
+            {account.businessName ?? t("bulletin.stations.noBusiness")} ·{" "}
             {account.currency}
           </dd>
         </div>
-        <Cell label={t("bulletin.stations.spend")}>
-          {spend}
-          <Delta
-            sense="neutral"
-            current={account.spendTodayMinor}
-            previous={account.spendYesterdayMinor}
-          />
-          <HBar
-            value={account.spendTodayMinor}
-            max={maxSpendMinor}
-            label={`${account.name}: ${spend}`}
-            className="mt-1"
-          />
-        </Cell>
-        <Cell label={t("bulletin.stations.purchases")}>
-          {account.purchases}
-        </Cell>
-        <Cell label={t("bulletin.stations.cpa")}>
-          {kpiText("cpaMinor", account.cpaMinor, account.currency)}
-        </Cell>
-        <Cell label={t("bulletin.stations.roas")}>
-          <RoasValue roas={account.roas} breakEvenRoas={null} />
-        </Cell>
+        <div>
+          <dt className="text-xs uppercase tracking-wide text-ink-muted">
+            {t("bulletin.stations.spend")}
+          </dt>
+          <dd className="mt-0.5 text-2xl font-bold tabular-nums">{spend}</dd>
+          <dd>
+            <Delta
+              sense="neutral"
+              current={account.spendTodayMinor}
+              previous={account.spendYesterdayMinor}
+            />
+          </dd>
+          <dd>
+            <HBar
+              value={Math.min(
+                account.spendTodayMinor,
+                account.spendYesterdayMinor,
+              )}
+              max={account.spendYesterdayMinor}
+              label={`${account.name}: ${spend}`}
+              tone="primary"
+              className="mt-2 rounded-full"
+            />
+          </dd>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Stat label={t("bulletin.stations.purchases")}>
+            {account.purchases}
+          </Stat>
+          <Stat label={t("bulletin.stations.cpa")}>
+            {kpiText("cpaMinor", account.cpaMinor, account.currency)}
+          </Stat>
+          <Stat label={t("bulletin.stations.roas")}>
+            <span className="inline-block rounded-full bg-primary-soft px-2 py-0.5 text-sm text-ink">
+              <RoasValue roas={account.roas} breakEvenRoas={null} />
+            </span>
+          </Stat>
+        </div>
       </dl>
     </li>
   );
 }
 
-function StationHeader() {
-  return (
-    <div
-      aria-hidden="true"
-      className={`hidden border-b border-hairline pb-1 text-xs uppercase tracking-wide text-ink-muted md:grid ${WIDE_COLUMNS}`}
-    >
-      <span>{t("bulletin.stations.name")}</span>
-      <span>{t("bulletin.stations.spend")}</span>
-      <span>{t("bulletin.stations.purchases")}</span>
-      <span>{t("bulletin.stations.cpa")}</span>
-      <span>{t("bulletin.stations.roas")}</span>
-    </div>
-  );
-}
-
 export function StationList({ accounts }: { accounts: TodayAccountDto[] }) {
-  const maxima = maxSpendByCurrency(accounts);
   return (
     <BulletinSection title={t("bulletin.stations.title")}>
       {accounts.length === 0 ? (
         <p className="py-3 text-ink-muted">{t("bulletin.stations.empty")}</p>
       ) : (
-        <>
-          <StationHeader />
-          {groupStations(accounts).map(
-            ({ businessName, accounts: members }) => (
-              <div key={businessName ?? ""} className="mt-4 first:mt-2">
-                <h3 className="text-sm font-semibold text-ink">
-                  {businessName ?? t("bulletin.stations.noBusiness")}
-                </h3>
-                <ul className="mt-1 divide-y divide-hairline border-y border-hairline">
-                  {members.map((account) => (
-                    <StationRow
-                      key={account.id}
-                      account={account}
-                      maxSpendMinor={maxima.get(account.currency) ?? 0}
-                    />
-                  ))}
-                </ul>
-              </div>
-            ),
-          )}
-        </>
+        groupStations(accounts).map(({ businessName, accounts: members }) => (
+          <div key={businessName ?? ""} className="mt-4 first:mt-2">
+            <h3 className="text-sm font-semibold text-ink">
+              {businessName ?? t("bulletin.stations.noBusiness")}
+            </h3>
+            <ul className="mt-2 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {members.map((account) => (
+                <StationCard key={account.id} account={account} />
+              ))}
+            </ul>
+          </div>
+        ))
       )}
     </BulletinSection>
   );

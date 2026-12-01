@@ -50,7 +50,7 @@ export function ProductCard({
   const editPath = workspacePath(workspaceId, `productos/${id}`);
 
   return (
-    <li className="flex flex-col gap-3 rounded-sm border border-hairline bg-surface p-4 transition-colors duration-fast ease-out hover-fine:border-rule-strong">
+    <li className="flex flex-col gap-3 rounded-lg border border-hairline bg-surface p-4 shadow-sm transition-colors duration-fast ease-out hover-fine:border-primary">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="min-w-0 break-words text-lg font-semibold">
           <Link to={editPath} className="text-ink hover-fine:underline">
@@ -62,6 +62,18 @@ export function ProductCard({
         ) : (
           <LandingStatusChip status={product.landingStatus} />
         )}
+      </div>
+      <p title={product.landingUrl} className="truncate text-sm text-ink-muted">
+        {product.landingUrl}
+      </p>
+      <div className="flex flex-col gap-1 rounded-md bg-paper p-3">
+        <p className="line-clamp-1 font-medium text-ink">{product.headline}</p>
+        <p className="line-clamp-2 text-sm text-ink-muted">
+          {product.primaryText}
+        </p>
+        <div className="pt-1">
+          <NeutralChip>{t(`products.cta.${product.cta}`)}</NeutralChip>
+        </div>
       </div>
       <dl>
         <Figure

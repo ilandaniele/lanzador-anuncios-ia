@@ -1,4 +1,5 @@
 import type { MetricsTotalsDto } from "../../../shared/schemas/metrics";
+import { KpiHero } from "../../components/KpiHero";
 import { Skeleton } from "../../components/Skeleton";
 import { Delta } from "../../features/metrics/Delta";
 import {
@@ -43,40 +44,27 @@ export function KpiRow({
     : t("metrics.summary");
 
   return (
-    <section
-      aria-label={label}
-      className="mb-4 grid grid-cols-2 gap-4 md:grid-cols-6"
-    >
-      <dl className="contents">
-        {KPI_KEYS.map((key) => (
-          <div key={key}>
-            <dt className="text-sm text-ink-muted">{t(METRICS[key].label)}</dt>
-            <dd className="text-lg font-semibold tabular-nums">
-              {loading ? (
-                <Skeleton className="h-6 w-20" />
-              ) : (
-                <>
-                  {formatMetric(
-                    key,
-                    totals?.[key] ?? null,
-                    totals?.currency ?? "",
-                  )}
-                  <Delta
-                    sense={METRICS[key].sense}
-                    current={totals?.[key] ?? null}
-                    previous={previous?.[key] ?? null}
-                  />
-                </>
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {update && !loading && (
-        <p className="self-center text-sm text-ink-muted">
-          {updatedText(update)}
-        </p>
-      )}
+    <section aria-label={label} className="mb-4">
+      <KpiHero
+        title={currencyLabel}
+        subtitle={update && !loading ? updatedText(update) : undefined}
+        items={KPI_KEYS.map((key) => ({
+          label: t(METRICS[key].label),
+          value: loading ? (
+            <Skeleton className="h-8 w-24 opacity-50" />
+          ) : (
+            formatMetric(key, totals?.[key] ?? null, totals?.currency ?? "")
+          ),
+          delta: !loading && (
+            <Delta
+              sense={METRICS[key].sense}
+              current={totals?.[key] ?? null}
+              previous={previous?.[key] ?? null}
+              onPrimary
+            />
+          ),
+        }))}
+      />
     </section>
   );
 }
