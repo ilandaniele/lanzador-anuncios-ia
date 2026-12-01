@@ -61,7 +61,7 @@ export function MetaStatusPill({ workspaceId }: { workspaceId: string }) {
       aria-label={`${t("shell.metaStatus.label")}: ${status.label}`}
       className={`${pillClass} text-ink-muted hover-fine:text-ink`}
     >
-      <span>{t("shell.metaStatus.name")}</span>
+      <span className="hidden sm:inline">{t("shell.metaStatus.name")}</span>
       <AlertGrade grade={TONE_GRADE[status.tone]} label={status.label} />
     </Link>
   );

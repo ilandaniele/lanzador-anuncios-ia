@@ -47,7 +47,7 @@ export function Delta({ sense, current, previous, onPrimary }: DeltaProps) {
     <span
       className={cx(
         "block text-sm tabular-nums",
-        onPrimary ? "font-medium text-on-primary" : toneClass[tone],
+        onPrimary ? "font-medium text-on-hero" : toneClass[tone],
       )}
     >
       <span aria-hidden="true">{visible}</span>

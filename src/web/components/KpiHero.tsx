@@ -20,7 +20,7 @@ const COLUMNS_BY_COUNT: Record<number, string> = {
 
 export function KpiHero({ title, subtitle, items }: KpiHeroProps) {
   return (
-    <div className="rounded-lg bg-linear-to-br from-primary to-primary-hover p-5 text-on-primary shadow-sm md:p-6">
+    <div className="rounded-lg bg-linear-to-br from-hero-from to-hero-to p-5 text-on-hero shadow-sm md:p-6">
       {(title || subtitle) && (
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           {title && (

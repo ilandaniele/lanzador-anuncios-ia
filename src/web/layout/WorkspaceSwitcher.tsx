@@ -33,7 +33,7 @@ export function WorkspaceSwitcher() {
         ))}
       </select>
       {current && (
-        <span className="text-ink-muted text-sm">
+        <span className="text-ink-muted hidden text-sm sm:inline">
           {t(`roles.${current.role}`)}
         </span>
       )}
