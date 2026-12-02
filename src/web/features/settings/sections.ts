@@ -5,6 +5,7 @@ export type SettingsSection = {
   section: string;
   label: TextKey;
   minRole: Role;
+  danger?: boolean;
 };
 
 export const settingsSections: SettingsSection[] = [
@@ -15,7 +16,12 @@ export const settingsSections: SettingsSection[] = [
   { section: "cuenta", label: "settings.account", minRole: "viewer" },
   { section: "glosario", label: "settings.glossary", minRole: "viewer" },
   { section: "facturacion", label: "settings.billing", minRole: "owner" },
-  { section: "peligro", label: "settings.danger", minRole: "owner" },
+  {
+    section: "peligro",
+    label: "settings.danger",
+    minRole: "owner",
+    danger: true,
+  },
 ];
 
 export const canSeeSection = (
