@@ -403,23 +403,18 @@ describe("GET /api/w/:wid/meta/ads/:adId/preview", () => {
     });
   });
 
-  it("accepts the bare facebook.com host", async () => {
+  it.each([
+    ["the bare facebook.com host", "https://facebook.com/ads/p"],
+    ["the business.facebook.com host", "https://business.facebook.com/ads/p"],
+  ])("accepts %s", async (_label, src) => {
     const { wid, owner, asset } = await setup();
     server.use(
-      metaReplies(
-        AD_ID,
-        metaPreview(
-          accountNumber(asset.metaId),
-          iframe("https://facebook.com/ads/p"),
-        ),
-      ),
+      metaReplies(AD_ID, metaPreview(accountNumber(asset.metaId), iframe(src))),
     );
 
     const response = await call(previewPath(wid, asset.id), { as: owner });
 
-    expect(adPreviewSchema.parse(await response.json()).iframeSrc).toBe(
-      "https://facebook.com/ads/p",
-    );
+    expect(adPreviewSchema.parse(await response.json()).iframeSrc).toBe(src);
   });
 
   it.each([

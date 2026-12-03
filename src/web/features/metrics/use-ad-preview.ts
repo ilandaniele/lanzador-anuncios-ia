@@ -3,10 +3,7 @@ import type { AdPreviewDto } from "../../../shared/schemas/meta-campaigns";
 import { apiFetch } from "../../lib/api";
 import { qk } from "../../lib/query-keys";
 
-const TRUSTED_PREVIEW_PREFIX = "https://www.facebook.com/";
-
-export const isTrustedPreviewSrc = (src: string) =>
-  src.startsWith(TRUSTED_PREVIEW_PREFIX);
+export { isTrustedPreviewSrc } from "../../../shared/ad-preview";
 
 export function useAdPreview(
   workspaceId: string,

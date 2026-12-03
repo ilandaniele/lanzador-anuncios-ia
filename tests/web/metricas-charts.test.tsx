@@ -368,6 +368,22 @@ describe("Métricas > Galería", () => {
     expect(calls.preview).not.toHaveBeenCalled();
   });
 
+  it("shows a preview served from business.facebook.com", async () => {
+    const iframeSrc =
+      "https://business.facebook.com/ads/api/preview_iframe.php?d=abc";
+    useBackend({ iframeSrc });
+    renderAt(GALLERY_PATH);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Ver vista previa de Anuncio Uno",
+      }),
+    );
+
+    const frame = await screen.findByTitle("Vista previa del anuncio en Meta");
+    expect(frame.getAttribute("src")).toBe(iframeSrc);
+  });
+
   it("rejects a preview that does not come from facebook.com", async () => {
     useBackend({ iframeSrc: "https://evil.example.com/preview" });
     renderAt(GALLERY_PATH);

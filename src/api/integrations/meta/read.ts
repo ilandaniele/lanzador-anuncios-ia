@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isTrustedPreviewSrc } from "../../../shared/ad-preview";
 import type { AssetKind } from "../../../shared/constants";
 import {
   type DateWindow,
@@ -677,7 +678,6 @@ const CREATIVE_COPY_FIELDS =
   "body,title,object_story_spec{link_data{message,name},video_data{message,title}}";
 const AD_PREVIEW_FIELDS = `account_id,previews.ad_format(${AD_PREVIEW_FORMAT}){body}`;
 const AD_COPY_FIELDS = `creative{${CREATIVE_COPY_FIELDS}}`;
-const PREVIEW_HOSTS = ["facebook.com", "www.facebook.com"];
 const IFRAME_SRC = /<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/is;
 
 const campaignAdSchema = z.object({
@@ -752,13 +752,7 @@ function previewIframeSrc(body: string): string {
     throw invalidPayloadError();
   }
   const url = URL.parse(rawSrc.replaceAll("&amp;", "&"));
-  const trusted =
-    url?.protocol === "https:" &&
-    PREVIEW_HOSTS.includes(url.hostname) &&
-    !url.username &&
-    !url.password &&
-    !url.port;
-  if (!url || !trusted) {
+  if (!url || !isTrustedPreviewSrc(url.href)) {
     logEvent("warn", "meta.preview_untrusted", { host: url?.hostname });
     throw invalidPayloadError();
   }
