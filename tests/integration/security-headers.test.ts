@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import spaHeaders from "../../public/_headers?raw";
 import { createApp } from "../../src/api/app";
+import { PREVIEW_HOSTS } from "../../src/shared/ad-preview";
 import type { Env } from "../../src/api/env";
 import { fillPath, routeKeys, splitRouteKey } from "../helpers/route-walk";
 import {
@@ -142,5 +143,10 @@ describe("security headers", { timeout: 60_000 }, () => {
     expect(spaHeaders).not.toMatch(/'unsafe-eval'/);
     expect(spaHeaders).not.toMatch(/script-src[^;]*'unsafe-inline'/);
     expect(spaHeaders.match(/'unsafe-inline'/g)).toHaveLength(1);
+  });
+
+  it.each(PREVIEW_HOSTS)("lets the SPA frame ad previews from %s", (host) => {
+    const frameSrc = /frame-src ([^;]*);/.exec(spaHeaders)?.[1]?.split(" ");
+    expect(frameSrc).toContain(`https://${host}`);
   });
 });

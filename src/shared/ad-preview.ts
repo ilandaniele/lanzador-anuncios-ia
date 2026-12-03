@@ -1,4 +1,4 @@
-const PREVIEW_HOSTS = [
+export const PREVIEW_HOSTS = [
   "facebook.com",
   "www.facebook.com",
   "business.facebook.com",
