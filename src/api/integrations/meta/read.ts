@@ -12,8 +12,9 @@ import {
   roas,
   toMinorUnits,
 } from "../../../shared/metrics";
+import { logEvent } from "../../lib/logger";
 import type { Graph } from "./client";
-import { invalidPayloadError } from "./errors";
+import { MetaError, invalidPayloadError } from "./errors";
 import type { QueryValues } from "./payload";
 
 const PAGE_SIZE = 100;
@@ -81,7 +82,15 @@ export interface DiscoveredAssets {
 
 function parse<S extends z.ZodType>(schema: S, payload: unknown): z.infer<S> {
   const result = schema.safeParse(payload);
-  if (!result.success) throw invalidPayloadError();
+  if (!result.success) {
+    logEvent("warn", "meta.invalid_payload", {
+      issues: result.error.issues.map(({ path, code }) => ({
+        path: path.join("."),
+        code,
+      })),
+    });
+    throw invalidPayloadError();
+  }
   return result.data;
 }
 
@@ -666,7 +675,8 @@ const CAMPAIGN_ADS_FIELDS = `account_id,ads.limit(${MAX_CAMPAIGN_ADS + 1}){id,na
 const AD_PREVIEW_FORMAT = "DESKTOP_FEED_STANDARD";
 const CREATIVE_COPY_FIELDS =
   "body,title,object_story_spec{link_data{message,name},video_data{message,title}}";
-const AD_PREVIEW_FIELDS = `account_id,previews.ad_format(${AD_PREVIEW_FORMAT}){body},creative{${CREATIVE_COPY_FIELDS}}`;
+const AD_PREVIEW_FIELDS = `account_id,previews.ad_format(${AD_PREVIEW_FORMAT}){body}`;
+const AD_COPY_FIELDS = `creative{${CREATIVE_COPY_FIELDS}}`;
 const PREVIEW_HOSTS = ["facebook.com", "www.facebook.com"];
 const IFRAME_SRC = /<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/is;
 
@@ -737,7 +747,10 @@ export async function getCampaignAds(
 
 function previewIframeSrc(body: string): string {
   const rawSrc = IFRAME_SRC.exec(body)?.[2];
-  if (!rawSrc) throw invalidPayloadError();
+  if (!rawSrc) {
+    logEvent("warn", "meta.preview_without_iframe");
+    throw invalidPayloadError();
+  }
   const url = URL.parse(rawSrc.replaceAll("&amp;", "&"));
   const trusted =
     url?.protocol === "https:" &&
@@ -745,7 +758,10 @@ function previewIframeSrc(body: string): string {
     !url.username &&
     !url.password &&
     !url.port;
-  if (!url || !trusted) throw invalidPayloadError();
+  if (!url || !trusted) {
+    logEvent("warn", "meta.preview_untrusted", { host: url?.hostname });
+    throw invalidPayloadError();
+  }
   return url.href;
 }
 
@@ -753,18 +769,40 @@ export async function getAdPreview(
   graph: Graph,
   adId: string,
 ): Promise<AdPreview> {
-  const ad = parse(
-    adPreviewSchema,
-    await graph.get<unknown>(adId, { fields: AD_PREVIEW_FIELDS }),
-  );
+  const [payload, copy] = await Promise.all([
+    graph.get<unknown>(adId, { fields: AD_PREVIEW_FIELDS }),
+    getAdCopy(graph, adId),
+  ]);
+  const ad = parse(adPreviewSchema, payload);
   const [preview] = ad.previews.data;
-  if (!preview) throw invalidPayloadError();
+  if (!preview) {
+    logEvent("warn", "meta.preview_empty");
+    throw invalidPayloadError();
+  }
   return {
     accountId: ad.account_id,
     iframeSrc: previewIframeSrc(preview.body),
-    body: creativeBody(ad.creative),
-    title: creativeTitle(ad.creative),
+    ...copy,
   };
+}
+
+async function getAdCopy(
+  graph: Graph,
+  adId: string,
+): Promise<Pick<AdPreview, "body" | "title">> {
+  try {
+    const ad = parse(
+      adCopySchema,
+      await graph.get<unknown>(adId, { fields: AD_COPY_FIELDS }),
+    );
+    return {
+      body: creativeBody(ad.creative),
+      title: creativeTitle(ad.creative),
+    };
+  } catch (error) {
+    if (error instanceof MetaError && error.kind === "session") throw error;
+    return { body: null, title: null };
+  }
 }
 
 const AD_CREATIVE_FIELDS = `id,creative{thumbnail_url,effective_object_story_id,${CREATIVE_COPY_FIELDS}}`;
@@ -793,8 +831,9 @@ const creativeCopySchema = z.object({
 const adPreviewSchema = z.object({
   account_id: z.string(),
   previews: z.object({ data: z.array(z.object({ body: z.string() })) }),
-  creative: creativeCopySchema.optional(),
 });
+
+const adCopySchema = z.object({ creative: creativeCopySchema.optional() });
 
 const adCreativeSchema = z.object({
   id: z.string(),

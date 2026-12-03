@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../../src/api/app";
 import { metaAssets } from "../../../src/db/schema/meta";
@@ -16,7 +17,12 @@ import {
   expectError,
 } from "../../helpers/factory";
 import { captureRequests } from "../../helpers/meta-graph";
-import { GRAPH_VERSION, metaFails, metaReplies } from "../../helpers/msw/meta";
+import {
+  GRAPH_VERSION,
+  graphUrl,
+  metaFails,
+  metaReplies,
+} from "../../helpers/msw/meta";
 import { server } from "../../helpers/msw/server";
 import { openLimiter } from "../pipeline/helpers";
 
@@ -369,6 +375,32 @@ describe("GET /api/w/:wid/meta/ads/:adId/preview", () => {
     const preview = adPreviewSchema.parse(await response.json());
     expect(preview.body).toBe("Texto ganador");
     expect(preview.title).toBe("Titular");
+  });
+
+  it("still returns the preview when the copy read fails", async () => {
+    const { wid, owner, asset } = await setup();
+    server.use(
+      http.get(graphUrl(AD_ID), ({ request }) => {
+        const fields = new URL(request.url).searchParams.get("fields") ?? "";
+        return fields.includes("creative")
+          ? HttpResponse.json(
+              { error: { code: 100, message: "Invalid field" } },
+              { status: 400 },
+            )
+          : HttpResponse.json(
+              metaPreview(accountNumber(asset.metaId), iframe(PREVIEW_URL)),
+            );
+      }),
+    );
+
+    const response = await call(previewPath(wid, asset.id), { as: owner });
+
+    expect(response.status).toBe(200);
+    expect(adPreviewSchema.parse(await response.json())).toEqual({
+      iframeSrc: PREVIEW_URL,
+      body: null,
+      title: null,
+    });
   });
 
   it("accepts the bare facebook.com host", async () => {
