@@ -105,5 +105,9 @@ export const adPreviewQuerySchema = z.object({
   adAccountAssetId: adAccountAssetIdField,
 });
 
-export const adPreviewSchema = z.object({ iframeSrc: z.string() });
+export const adPreviewSchema = z.object({
+  iframeSrc: z.string(),
+  body: z.string().nullable(),
+  title: z.string().nullable(),
+});
 export type AdPreviewDto = z.infer<typeof adPreviewSchema>;

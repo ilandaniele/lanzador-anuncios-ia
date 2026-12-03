@@ -664,7 +664,9 @@ export async function getCampaignReference(
 const MAX_CAMPAIGN_ADS = 200;
 const CAMPAIGN_ADS_FIELDS = `account_id,ads.limit(${MAX_CAMPAIGN_ADS + 1}){id,name,effective_status,creative{thumbnail_url,effective_object_story_id}}`;
 const AD_PREVIEW_FORMAT = "DESKTOP_FEED_STANDARD";
-const AD_PREVIEW_FIELDS = `account_id,previews.ad_format(${AD_PREVIEW_FORMAT}){body}`;
+const CREATIVE_COPY_FIELDS =
+  "body,title,object_story_spec{link_data{message,name},video_data{message,title}}";
+const AD_PREVIEW_FIELDS = `account_id,previews.ad_format(${AD_PREVIEW_FORMAT}){body},creative{${CREATIVE_COPY_FIELDS}}`;
 const PREVIEW_HOSTS = ["facebook.com", "www.facebook.com"];
 const IFRAME_SRC = /<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/is;
 
@@ -690,11 +692,6 @@ const campaignAdsSchema = z.object({
     .optional(),
 });
 
-const adPreviewSchema = z.object({
-  account_id: z.string(),
-  previews: z.object({ data: z.array(z.object({ body: z.string() })) }),
-});
-
 export interface CampaignAd {
   adId: string;
   name: string;
@@ -712,6 +709,8 @@ export interface CampaignAds {
 export interface AdPreview {
   accountId: string;
   iframeSrc: string;
+  body: string | null;
+  title: string | null;
 }
 
 export async function getCampaignAds(
@@ -763,43 +762,51 @@ export async function getAdPreview(
   return {
     accountId: ad.account_id,
     iframeSrc: previewIframeSrc(preview.body),
+    body: creativeBody(ad.creative),
+    title: creativeTitle(ad.creative),
   };
 }
 
-const AD_CREATIVE_FIELDS =
-  "id,creative{thumbnail_url,effective_object_story_id,body,title,object_story_spec{link_data{message,name},video_data{message,title}}}";
+const AD_CREATIVE_FIELDS = `id,creative{thumbnail_url,effective_object_story_id,${CREATIVE_COPY_FIELDS}}`;
 
-const adCreativeSchema = z.object({
-  id: z.string(),
-  creative: z
+const creativeCopySchema = z.object({
+  body: z.string().optional(),
+  title: z.string().optional(),
+  object_story_spec: z
     .object({
-      thumbnail_url: z.string().optional(),
-      effective_object_story_id: z.string().optional(),
-      body: z.string().optional(),
-      title: z.string().optional(),
-      object_story_spec: z
+      link_data: z
         .object({
-          link_data: z
-            .object({
-              message: z.string().optional(),
-              name: z.string().optional(),
-            })
-            .optional(),
-          video_data: z
-            .object({
-              message: z.string().optional(),
-              title: z.string().optional(),
-            })
-            .optional(),
+          message: z.string().optional(),
+          name: z.string().optional(),
+        })
+        .optional(),
+      video_data: z
+        .object({
+          message: z.string().optional(),
+          title: z.string().optional(),
         })
         .optional(),
     })
     .optional(),
 });
 
-type AdCreativePayload = NonNullable<
-  z.infer<typeof adCreativeSchema>["creative"]
->;
+const adPreviewSchema = z.object({
+  account_id: z.string(),
+  previews: z.object({ data: z.array(z.object({ body: z.string() })) }),
+  creative: creativeCopySchema.optional(),
+});
+
+const adCreativeSchema = z.object({
+  id: z.string(),
+  creative: creativeCopySchema
+    .extend({
+      thumbnail_url: z.string().optional(),
+      effective_object_story_id: z.string().optional(),
+    })
+    .optional(),
+});
+
+type AdCreativePayload = z.infer<typeof creativeCopySchema>;
 
 export interface AdCreativeInfo {
   adId: string;

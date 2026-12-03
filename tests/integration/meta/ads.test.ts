@@ -345,8 +345,30 @@ describe("GET /api/w/:wid/meta/ads/:adId/preview", () => {
     const text = await response.text();
     expect(adPreviewSchema.parse(JSON.parse(text))).toEqual({
       iframeSrc: PREVIEW_URL,
+      body: null,
+      title: null,
     });
     expect(text).not.toContain("<iframe");
+  });
+
+  it("returns the ad copy from the creative story spec", async () => {
+    const { wid, owner, asset } = await setup();
+    server.use(
+      metaReplies(AD_ID, {
+        ...metaPreview(accountNumber(asset.metaId), iframe(PREVIEW_URL)),
+        creative: {
+          object_story_spec: {
+            link_data: { message: "Texto ganador", name: "Titular" },
+          },
+        },
+      }),
+    );
+
+    const response = await call(previewPath(wid, asset.id), { as: owner });
+
+    const preview = adPreviewSchema.parse(await response.json());
+    expect(preview.body).toBe("Texto ganador");
+    expect(preview.title).toBe("Titular");
   });
 
   it("accepts the bare facebook.com host", async () => {

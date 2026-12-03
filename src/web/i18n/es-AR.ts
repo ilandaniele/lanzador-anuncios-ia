@@ -1193,8 +1193,22 @@ const esAR = {
           connection: {
             connect: "Conectó Meta",
             disconnect: "Desconectó Meta",
+            refresh_assets: "Actualizó los activos de Meta",
           },
+          assets: { update: "Eligió cuentas y páginas de Meta" },
           deauthorized: "Meta revocó el acceso",
+        },
+        launch: {
+          campaign: { create: "Creó una campaña" },
+          adset: { create: "Creó un conjunto" },
+          creative: { create: "Creó un creativo" },
+          ad: { create: "Creó un anuncio" },
+        },
+        google: {
+          connection: {
+            connect: "Conectó Google Drive",
+            disconnect: "Desconectó Google Drive",
+          },
         },
         pilot: {
           proposal: {
@@ -1205,6 +1219,7 @@ const esAR = {
         },
         member: {
           invite: "Invitó a un miembro",
+          join: "Se sumó al workspace",
           role: { update: "Cambió un rol" },
           remove: "Quitó a un miembro",
         },

@@ -84,5 +84,6 @@ export async function adPreview(
   );
   const preview = await getAdPreview(graph, adId).catch(rethrowMetaError);
   assertAssetAccount(asset, preview.accountId);
-  return { iframeSrc: preview.iframeSrc };
+  const { iframeSrc, body, title } = preview;
+  return { iframeSrc, body, title };
 }

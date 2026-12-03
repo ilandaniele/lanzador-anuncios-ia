@@ -1,3 +1,5 @@
+import { useState } from "react";
+import type { AdPreviewDto } from "../../../shared/schemas/meta-campaigns";
 import type { TopAdDto } from "../../../shared/schemas/metrics";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
@@ -10,6 +12,33 @@ type AdPreviewDialogProps = {
   ad: TopAdDto;
   onClose: () => void;
 };
+
+const adCopyText = ({ title, body }: AdPreviewDto) =>
+  [title, body].filter(Boolean).join("\n\n");
+
+type CopyState = "idle" | "done" | "failed";
+
+const COPY_LABEL = {
+  idle: "metricsCharts.copyText",
+  done: "metricsCharts.copyDone",
+  failed: "metricsCharts.copyFailed",
+} as const;
+
+function CopyTextButton({ preview }: { preview: AdPreviewDto }) {
+  const [state, setState] = useState<CopyState>("idle");
+  const text = adCopyText(preview);
+  if (!text) return null;
+  const copy = () =>
+    navigator.clipboard.writeText(text).then(
+      () => setState("done"),
+      () => setState("failed"),
+    );
+  return (
+    <Button variant="secondary" onClick={() => void copy()}>
+      <span aria-live="polite">{t(COPY_LABEL[state])}</span>
+    </Button>
+  );
+}
 
 function PreviewBody({
   workspaceId,
@@ -41,13 +70,18 @@ function PreviewBody({
       </p>
     );
   return (
-    <iframe
-      src={preview.data.iframeSrc}
-      title={t("metricsCharts.previewFrameTitle")}
-      sandbox="allow-scripts allow-same-origin allow-popups"
-      loading="lazy"
-      className="mx-auto block h-[36rem] w-full max-w-sm border-0"
-    />
+    <>
+      <iframe
+        src={preview.data.iframeSrc}
+        title={t("metricsCharts.previewFrameTitle")}
+        sandbox="allow-scripts allow-same-origin allow-popups"
+        loading="lazy"
+        className="mx-auto block h-[36rem] w-full max-w-sm border-0"
+      />
+      <div className="mt-4 flex justify-center">
+        <CopyTextButton preview={preview.data} />
+      </div>
+    </>
   );
 }
 

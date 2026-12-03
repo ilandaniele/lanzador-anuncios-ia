@@ -101,12 +101,14 @@ function useBackend({
   metrics = response({}),
   topAds = [topAd()],
   iframeSrc = "https://www.facebook.com/ads/api/preview_iframe.php?d=abc",
+  adCopy = { body: null, title: null },
   role = "viewer",
   analyze = () => HttpResponse.json({}),
 }: {
   metrics?: MetricsResponse;
   topAds?: TopAdDto[];
   iframeSrc?: string;
+  adCopy?: { body: string | null; title: string | null };
   role?: "viewer" | "editor";
   analyze?: () => Response;
 } = {}) {
@@ -154,7 +156,7 @@ function useBackend({
         adId: params.adId,
         ...Object.fromEntries(new URL(request.url).searchParams),
       });
-      return HttpResponse.json({ iframeSrc });
+      return HttpResponse.json({ iframeSrc, ...adCopy });
     }),
   );
   return calls;
@@ -315,6 +317,47 @@ describe("Métricas > Galería", () => {
 
     fireEvent.click(within(dialog).getByRole("button", { name: "Cerrar" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("copies the ad text from the preview dialog", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+    useBackend({ adCopy: { body: "Texto ganador", title: "Titular" } });
+    renderAt(GALLERY_PATH);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Ver vista previa de Anuncio Uno",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      await within(dialog).findByRole("button", { name: "Copiar texto" }),
+    );
+
+    expect(writeText).toHaveBeenCalledWith("Titular\n\nTexto ganador");
+    expect(
+      await within(dialog).findByRole("button", { name: "Texto copiado" }),
+    ).toBeTruthy();
+  });
+
+  it("hides the copy button when the ad has no text", async () => {
+    useBackend();
+    renderAt(GALLERY_PATH);
+
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: "Ver vista previa de Anuncio Uno",
+      }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    await within(dialog).findByTitle("Vista previa del anuncio en Meta");
+    expect(
+      within(dialog).queryByRole("button", { name: "Copiar texto" }),
+    ).toBeNull();
   });
 
   it("does not fetch a preview until a thumbnail is opened", async () => {

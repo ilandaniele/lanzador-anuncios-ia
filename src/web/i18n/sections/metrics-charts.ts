@@ -22,4 +22,7 @@ export const metricsChartsText = {
   previewLoading: "Cargando vista previa",
   previewError: "No pudimos cargar la vista previa. Probá de nuevo.",
   previewUnsafe: "Meta devolvió una vista previa que no podemos mostrar.",
+  copyText: "Copiar texto",
+  copyDone: "Texto copiado",
+  copyFailed: "No pudimos copiar el texto.",
 };

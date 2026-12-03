@@ -5,6 +5,7 @@ import {
 } from "../../../shared/schemas/today";
 import type { TodayRows } from "../../repositories/today";
 import { isEligibleAccountStatus } from "../launch/account-check";
+import { accountProblemText } from "./account-status";
 import type { AccountView } from "./insights";
 
 const REJECTED_STATUS = "DISAPPROVED";
@@ -43,7 +44,7 @@ const accountProblem = ({ account, health }: AccountView): TodayAlertDto[] =>
         {
           kind: "account_problem",
           severity: "error",
-          text: `La cuenta ${account.name} tiene problemas (estado ${health.accountStatus})`,
+          text: accountProblemText(account.name, health.accountStatus),
           objectId: account.id,
         },
       ]
