@@ -10,6 +10,7 @@ import { LaunchIndicator } from "./LaunchIndicator";
 import { MetaStatusPill } from "./MetaStatusPill";
 import { TopNav } from "./TopNav";
 import { ThemeToggle } from "./ThemeToggle";
+import { UserEmail } from "./UserEmail";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 const CONTENT_ID = "contenido";
@@ -57,6 +58,7 @@ export default function AppShell() {
             {chat.canChat && (
               <AskAiButton workspaceId={workspaceId} onClick={chat.openChat} />
             )}
+            <UserEmail />
             <ThemeToggle />
           </div>
         </div>

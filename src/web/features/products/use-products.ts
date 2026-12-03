@@ -9,6 +9,7 @@ import { PAGINATION } from "../../../shared/constants";
 import type {
   CheckLandingResponse,
   CreateProductRequest,
+  ProductDraft,
   ProductDto,
   productsPageSchema,
 } from "../../../shared/schemas/products";
@@ -95,3 +96,12 @@ export const useCheckLanding = (workspaceId: string, productId: string) =>
       { method: "POST" },
     ),
   );
+
+export const useDraftFromLanding = (workspaceId: string) =>
+  useMutation({
+    mutationFn: (landingUrl: string) =>
+      apiFetch<ProductDraft>(`${productsApi(workspaceId)}/draft-from-landing`, {
+        method: "POST",
+        body: { landingUrl },
+      }),
+  });

@@ -9,6 +9,7 @@ import { protectedCampaigns } from "../../src/db/schema/pilot";
 import {
   metricsResponseSchema,
   refreshMetricsResponseSchema,
+  topAdsAnalysisSchema,
   topAdsResponseSchema,
   winningTagsResponseSchema,
 } from "../../src/shared/schemas/metrics";
@@ -31,6 +32,7 @@ import {
   metaFails,
   metaReplies,
 } from "../helpers/msw/meta";
+import { FakeAiProvider } from "../helpers/fake-ai-provider";
 import { server } from "../helpers/msw/server";
 import paramFixture from "../fixtures/meta/error-param.json";
 import { blockedLimiter, openLimiter } from "./pipeline/helpers";
@@ -623,6 +625,153 @@ describe("GET /api/w/:wid/metrics/top-ads", () => {
     });
 
     await expectError(response, 400, "VALIDATION");
+  });
+});
+
+describe("POST /api/w/:wid/metrics/top-ads/analyze", () => {
+  const analysisReply = (adId: string) => ({
+    text: JSON.stringify({
+      summary: "Los ganadores comparten una oferta clara.",
+      patterns: ["Oferta en el primer renglón"],
+      recommendations: [
+        { adId, action: "scale", text: "Subí el presupuesto." },
+        { adId: "inventado", action: "test", text: "Probá otro gancho." },
+      ],
+    }),
+  });
+
+  const analyze = (
+    wid: string,
+    provider: FakeAiProvider,
+    { body = {}, ...options }: Caller = {},
+  ) =>
+    call(metricsPath(wid, "/top-ads/analyze"), {
+      method: "POST",
+      body,
+      ...options,
+      env: { AI_PROVIDER: provider, ...options.env },
+    });
+
+  const mockAds = (context: Setup) => {
+    mockMeta(context, {
+      ad: {
+        data: [
+          adInsight("7001", "50.00", "100.00"),
+          adInsight("7002", "60.00", "300.00"),
+        ],
+      },
+    });
+    server.use(
+      metaReplies(`${context.asset.metaId}/ads`, {
+        data: [
+          {
+            id: "7002",
+            creative: { body: "Comprá hoy con envío gratis", title: "Oferta" },
+          },
+        ],
+      }),
+    );
+  };
+
+  const promptOf = (provider: FakeAiProvider) =>
+    (provider.callsTo("generateText")[0]!.input as { prompt: string }).prompt;
+
+  it("feeds the winners to the AI and returns the analysis with unknown ad ids dropped", async () => {
+    const context = await setup();
+    mockAds(context);
+    const provider = new FakeAiProvider({
+      generateText: [analysisReply("7002")],
+    });
+
+    const response = await analyze(context.wid, provider, {
+      as: context.owner,
+    });
+
+    expect(response.status).toBe(200);
+    const body = topAdsAnalysisSchema.parse(await response.json());
+    expect(body.recommendations.map(({ adId }) => adId)).toEqual([
+      "7002",
+      null,
+    ]);
+    const prompt = promptOf(provider);
+    expect(prompt).toContain("Comprá hoy con envío gratis");
+    expect(prompt.indexOf("7002")).toBeLessThan(prompt.indexOf("7001"));
+  });
+
+  it("restricts the analysis to the selected ads", async () => {
+    const context = await setup();
+    mockAds(context);
+    const provider = new FakeAiProvider({
+      generateText: [analysisReply("7001")],
+    });
+
+    await analyze(context.wid, provider, {
+      as: context.owner,
+      body: { adIds: ["7001"] },
+    });
+
+    const prompt = promptOf(provider);
+    expect(prompt).toContain('"adId":"7001"');
+    expect(prompt).not.toContain('"adId":"7002"');
+  });
+
+  it("answers 400 for a bad body", async () => {
+    const { wid, owner } = await setup();
+    const provider = new FakeAiProvider();
+
+    const response = await analyze(wid, provider, {
+      as: owner,
+      body: { adIds: Array.from({ length: 21 }, (_, index) => `${index}`) },
+    });
+
+    await expectError(response, 400, "VALIDATION");
+    expect(provider.calls).toHaveLength(0);
+  });
+
+  it("answers 401 without a session", async () => {
+    const { wid } = await setup();
+
+    const response = await analyze(wid, new FakeAiProvider());
+
+    await expectError(response, 401, "UNAUTHENTICATED");
+  });
+
+  it("answers 404 for a user of another workspace", async () => {
+    const { wid } = await setup();
+    const { owner: stranger } = await createWorkspace();
+    const provider = new FakeAiProvider();
+
+    const response = await analyze(wid, provider, { as: stranger });
+
+    await expectError(response, 404, "NOT_FOUND");
+    expect(provider.calls).toHaveLength(0);
+  });
+
+  it("answers 422 NO_WINNERS without calling the AI", async () => {
+    const context = await setup();
+    mockMeta(context, { ad: { data: [adInsight("7003", "5.00", "500.00")] } });
+    const provider = new FakeAiProvider();
+
+    const response = await analyze(context.wid, provider, {
+      as: context.owner,
+    });
+
+    await expectError(response, 422, "NO_WINNERS");
+    expect(provider.calls).toHaveLength(0);
+  });
+
+  it("answers 502 AI_UPSTREAM when the reply is invalid", async () => {
+    const context = await setup();
+    mockAds(context);
+    const provider = new FakeAiProvider({
+      generateText: [{ text: "no es json" }],
+    });
+
+    const response = await analyze(context.wid, provider, {
+      as: context.owner,
+    });
+
+    await expectError(response, 502, "AI_UPSTREAM");
   });
 });
 

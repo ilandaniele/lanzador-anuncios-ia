@@ -6,6 +6,7 @@ import { MoneyInput } from "../../components/MoneyInput";
 import { Select } from "../../components/Select";
 import { Input, Textarea } from "../../components/TextField";
 import { t } from "../../i18n/es-AR";
+import { DraftFromLanding } from "./DraftFromLanding";
 import { EconomyPanel } from "./EconomyPanel";
 import { ErrorSummary } from "./ErrorSummary";
 import { FormGroup } from "./FormGroup";
@@ -86,6 +87,13 @@ export function ProductForm({
             workspaceId={workspaceId}
             product={product}
             {...bind("landingUrl")}
+          />
+          <DraftFromLanding
+            workspaceId={workspaceId}
+            landingUrl={values.landingUrl}
+            onDraft={(draft) =>
+              setValues((current) => ({ ...current, ...draft }))
+            }
           />
         </FormGroup>
         <FormGroup legend={t("products.form.groupCopy")}>

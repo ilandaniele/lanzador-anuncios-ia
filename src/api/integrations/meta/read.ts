@@ -767,7 +767,7 @@ export async function getAdPreview(
 }
 
 const AD_CREATIVE_FIELDS =
-  "id,creative{thumbnail_url,effective_object_story_id}";
+  "id,creative{thumbnail_url,effective_object_story_id,body,title,object_story_spec{link_data{message,name},video_data{message,title}}}";
 
 const adCreativeSchema = z.object({
   id: z.string(),
@@ -775,15 +775,51 @@ const adCreativeSchema = z.object({
     .object({
       thumbnail_url: z.string().optional(),
       effective_object_story_id: z.string().optional(),
+      body: z.string().optional(),
+      title: z.string().optional(),
+      object_story_spec: z
+        .object({
+          link_data: z
+            .object({
+              message: z.string().optional(),
+              name: z.string().optional(),
+            })
+            .optional(),
+          video_data: z
+            .object({
+              message: z.string().optional(),
+              title: z.string().optional(),
+            })
+            .optional(),
+        })
+        .optional(),
     })
     .optional(),
 });
+
+type AdCreativePayload = NonNullable<
+  z.infer<typeof adCreativeSchema>["creative"]
+>;
 
 export interface AdCreativeInfo {
   adId: string;
   storyId: string | null;
   thumbnailUrl: string | null;
+  body: string | null;
+  title: string | null;
 }
+
+const creativeBody = (creative?: AdCreativePayload) =>
+  creative?.body ??
+  creative?.object_story_spec?.link_data?.message ??
+  creative?.object_story_spec?.video_data?.message ??
+  null;
+
+const creativeTitle = (creative?: AdCreativePayload) =>
+  creative?.title ??
+  creative?.object_story_spec?.link_data?.name ??
+  creative?.object_story_spec?.video_data?.title ??
+  null;
 
 export async function getAdCreatives(
   graph: Graph,
@@ -808,5 +844,7 @@ export async function getAdCreatives(
     adId: ad.id,
     storyId: ad.creative?.effective_object_story_id ?? null,
     thumbnailUrl: ad.creative?.thumbnail_url ?? null,
+    body: creativeBody(ad.creative),
+    title: creativeTitle(ad.creative),
   }));
 }

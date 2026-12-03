@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { ASSET_KINDS, CREATIVE_KINDS } from "../../../shared/constants";
 import { CAMPAIGN_STATUSES } from "../../../shared/schemas/meta-campaigns";
+import { topAdsQuerySchema } from "../../../shared/schemas/metrics";
 import { listCreatives } from "../creatives";
 import { listAssets } from "../meta/assets";
 import { listAccountCampaigns } from "../meta/campaigns";
+import { topAds } from "../metrics/top-ads";
 import { listProducts } from "../products";
 import { defineTool } from "./tool-kit";
 
@@ -103,5 +105,30 @@ export const listRecentCreativesTool = defineTool({
       adAccountAssetId,
       tags,
     }));
+  },
+});
+
+export const listTopAdsTool = defineTool({
+  name: "list_top_ads",
+  description:
+    "Lista los anuncios ganadores de los últimos 7 días, ordenados por ROAS, con gasto, ROAS, compras y CPA en unidades menores de la moneda. Solo lectura.",
+  args: z.object({}),
+  async run({ env, scope }) {
+    const { data } = await topAds(
+      env,
+      scope,
+      topAdsQuerySchema.parse({ limit: RESULTS_MAX }),
+    );
+    return data.map(
+      ({ adId, name, currency, spendMinor, roas, purchases, cpaMinor }) => ({
+        adId,
+        name,
+        currency,
+        spendMinor,
+        roas,
+        purchases,
+        cpaMinor,
+      }),
+    );
   },
 });

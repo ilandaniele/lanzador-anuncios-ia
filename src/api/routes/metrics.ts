@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import {
+  analyzeTopAdsRequestSchema,
   DEFAULT_RANGE,
   MAX_EXPORT_ROWS,
   metricsExportQuerySchema,
@@ -15,6 +16,7 @@ import { toCsv } from "../services/metrics/csv";
 import { computeMetrics, listMetrics } from "../services/metrics/metrics";
 import { refreshMetrics } from "../services/metrics/refresh";
 import { topAds } from "../services/metrics/top-ads";
+import { analyzeTopAds } from "../services/metrics/top-ads-analysis";
 import { winningTags } from "../services/metrics/winning-tags";
 import type { AppEnv } from "../types";
 
@@ -59,6 +61,19 @@ export const metricsRoutes = new Hono<AppEnv>()
     c.json(
       await topAds(c.env, c.get("scope")!, parseQuery(c, topAdsQuerySchema)),
     ),
+  )
+  .post(
+    "/w/:wid/metrics/top-ads/analyze",
+    ...member("editor"),
+    expensiveRateLimit,
+    async (c) =>
+      c.json(
+        await analyzeTopAds(
+          c.env,
+          c.get("scope")!,
+          await parseJson(c, analyzeTopAdsRequestSchema),
+        ),
+      ),
   )
   .get("/w/:wid/metrics/winning-tags", ...member("viewer"), async (c) =>
     c.json(

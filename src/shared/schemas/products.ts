@@ -6,7 +6,7 @@ import {
   paginationQuerySchema,
 } from "./common";
 
-const NAME_MAX = 120;
+export const NAME_MAX = 120;
 const URL_MAX = 2048;
 const PRIMARY_TEXT_MAX = 2000;
 const HEADLINE_MAX = 255;
@@ -94,3 +94,19 @@ export const checkLandingResponseSchema = z.object({
   error: z.string().optional(),
 });
 export type CheckLandingResponse = z.infer<typeof checkLandingResponseSchema>;
+
+export const draftFromLandingRequestSchema = z.object({
+  landingUrl: z.url({ protocol: /^https$/ }).max(URL_MAX),
+});
+export type DraftFromLandingRequest = z.infer<
+  typeof draftFromLandingRequestSchema
+>;
+
+export const productDraftSchema = z.object({
+  name: text(NAME_MAX),
+  primaryText: text(PRIMARY_TEXT_MAX),
+  headline: text(HEADLINE_MAX),
+  description: z.string().trim().max(DESCRIPTION_MAX),
+  cta: z.enum(CTAS),
+});
+export type ProductDraft = z.infer<typeof productDraftSchema>;

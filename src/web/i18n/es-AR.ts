@@ -482,6 +482,24 @@ const esAR = {
     noAccounts:
       "No hay cuentas publicitarias habilitadas. Conectá Meta y habilitá una cuenta.",
     connect: "Conectar Meta",
+    analysis: {
+      button: "Analizar con IA",
+      panelLabel: "Análisis de los ganadores",
+      title: "Qué tienen en común los ganadores",
+      loading: "Analizando los anuncios ganadores…",
+      patterns: "Patrones en común",
+      recommendations: "Qué hacer",
+      generalAd: "Todo el grupo",
+      noWinners:
+        "No hay anuncios ganadores para analizar con estos filtros y esta selección.",
+      failed: "No pudimos analizar los anuncios. Probá de nuevo.",
+      action: {
+        scale: "Escalar",
+        keep: "Mantener",
+        test: "Probar",
+        pause_review: "Revisar",
+      },
+    },
     topAds: {
       loading: "Cargando mejores anuncios",
       loadError: "No pudimos cargar los mejores anuncios",
@@ -611,6 +629,15 @@ const esAR = {
       errorDetail: "Detalle",
       appHost:
         "La landing no puede ser la URL de esta app. Usá la URL de tu sitio.",
+    },
+    draft: {
+      action: "Completar con IA",
+      working: "Leyendo la landing…",
+      needsUrl: "Pegá la URL https de la landing para completar con IA",
+      cannotEdit: "Tu rol no puede editar productos",
+      done: "Listo: revisá los campos antes de guardar.",
+      unreadable:
+        "No pudimos leer la landing. Revisá que la URL sea pública y abra bien.",
     },
     cta: {
       SHOP_NOW: "Comprar ahora",

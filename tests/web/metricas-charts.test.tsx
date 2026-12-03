@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
@@ -100,12 +101,21 @@ function useBackend({
   metrics = response({}),
   topAds = [topAd()],
   iframeSrc = "https://www.facebook.com/ads/api/preview_iframe.php?d=abc",
+  role = "viewer",
+  analyze = () => HttpResponse.json({}),
 }: {
   metrics?: MetricsResponse;
   topAds?: TopAdDto[];
   iframeSrc?: string;
+  role?: "viewer" | "editor";
+  analyze?: () => Response;
 } = {}) {
-  const calls = { metrics: vi.fn(), topAds: vi.fn(), preview: vi.fn() };
+  const calls = {
+    metrics: vi.fn(),
+    topAds: vi.fn(),
+    preview: vi.fn(),
+    analyze: vi.fn(),
+  };
   server.use(
     http.get("/api/me", () =>
       HttpResponse.json({
@@ -114,7 +124,7 @@ function useBackend({
           {
             id: "w1",
             name: "Mi negocio",
-            role: "viewer",
+            role,
             status: "active",
             billingBlocked: false,
           },
@@ -134,6 +144,10 @@ function useBackend({
     http.get("/api/w/w1/metrics/top-ads", ({ request }) => {
       calls.topAds(Object.fromEntries(new URL(request.url).searchParams));
       return HttpResponse.json({ data: topAds });
+    }),
+    http.post("/api/w/w1/metrics/top-ads/analyze", async ({ request }) => {
+      calls.analyze(await request.json());
+      return analyze();
     }),
     http.get("/api/w/w1/meta/ads/:adId/preview", ({ request, params }) => {
       calls.preview({
@@ -326,5 +340,84 @@ describe("Métricas > Galería", () => {
       "Meta devolvió una vista previa que no podemos mostrar.",
     );
     expect(screen.queryByTitle("Vista previa del anuncio en Meta")).toBeNull();
+  });
+
+  describe("análisis con IA", () => {
+    const analysis = {
+      summary: "Los ganadores comparten una oferta clara.",
+      patterns: ["Oferta en el primer renglón"],
+      recommendations: [
+        { adId: "ad1", action: "scale", text: "Subí el presupuesto." },
+        { adId: null, action: "test", text: "Probá otro gancho." },
+      ],
+    };
+
+    it("hides the button from viewers", async () => {
+      useBackend();
+      renderAt(GALLERY_PATH);
+
+      await screen.findByText("Anuncio Uno");
+      expect(
+        screen.queryByRole("button", { name: "Analizar con IA" }),
+      ).toBeNull();
+    });
+
+    it("sends the visible ads and renders summary, patterns and recommendations", async () => {
+      const calls = useBackend({
+        role: "editor",
+        analyze: () => HttpResponse.json(analysis),
+      });
+      renderAt(GALLERY_PATH);
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Analizar con IA" }),
+      );
+
+      const panel = await screen.findByRole("region", {
+        name: "Análisis de los ganadores",
+      });
+      expect(calls.analyze).toHaveBeenCalledWith({
+        range: "last_7d",
+        adIds: ["ad1"],
+      });
+      expect(within(panel).getByText(analysis.summary)).toBeTruthy();
+      expect(within(panel).getByText(analysis.patterns[0]!)).toBeTruthy();
+      expect(within(panel).getByText("Escalar")).toBeTruthy();
+      expect(within(panel).getByText("Anuncio Uno")).toBeTruthy();
+      expect(within(panel).getByText("Todo el grupo")).toBeTruthy();
+
+      fireEvent.click(within(panel).getByRole("button", { name: "Cerrar" }));
+      await waitFor(() =>
+        expect(
+          screen.queryByRole("region", { name: "Análisis de los ganadores" }),
+        ).toBeNull(),
+      );
+    });
+
+    it("explains when there are no winners", async () => {
+      useBackend({
+        role: "editor",
+        analyze: () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: "NO_WINNERS",
+                message: "NO_WINNERS",
+                requestId: "r1",
+              },
+            },
+            { status: 422 },
+          ),
+      });
+      renderAt(GALLERY_PATH);
+
+      fireEvent.click(
+        await screen.findByRole("button", { name: "Analizar con IA" }),
+      );
+
+      expect((await screen.findByRole("alert")).textContent).toMatch(
+        /No hay anuncios ganadores para analizar/,
+      );
+    });
   });
 });

@@ -5,6 +5,7 @@ import {
   listCampaignsTool,
   listEnabledAssetsTool,
   listRecentCreativesTool,
+  listTopAdsTool,
   searchProductsTool,
 } from "./read-tools";
 import { toolError, type ToolContext } from "./tool-kit";
@@ -14,6 +15,7 @@ const CHAT_TOOLS = [
   listEnabledAssetsTool,
   listCampaignsTool,
   listRecentCreativesTool,
+  listTopAdsTool,
   createLaunchDraftTool,
 ];
 

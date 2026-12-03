@@ -260,6 +260,7 @@ describe("POST /api/w/:wid/chat/sessions/:id/messages", () => {
       "list_enabled_assets",
       "list_campaigns",
       "list_recent_creatives",
+      "list_top_ads",
       "create_launch_draft",
     ]);
   });

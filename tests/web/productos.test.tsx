@@ -618,3 +618,90 @@ describe("Productos > formulario", () => {
     await screen.findByText("No encontramos este producto.");
   });
 });
+
+describe("Productos > completar con IA", () => {
+  const aiDraft = {
+    name: "Buzo canguro",
+    primaryText: "Abrigo liviano para todos los días",
+    headline: "Buzo canguro de algodón",
+    description: "Envío gratis",
+    cta: "SHOP_NOW",
+  };
+
+  function useDraftBackend(response: () => Response) {
+    const draftCall = vi.fn();
+    server.use(
+      http.post(
+        "/api/w/w1/products/draft-from-landing",
+        async ({ request }) => {
+          draftCall(await request.json());
+          return response();
+        },
+      ),
+    );
+    return draftCall;
+  }
+
+  const aiButton = () =>
+    screen.getByRole("button", { name: /Completar con IA/ });
+
+  it("needs a landing URL before asking the AI", async () => {
+    useBackend();
+    const draftCall = useDraftBackend(() => HttpResponse.json(aiDraft));
+    renderAt("/w/w1/productos/nuevo");
+    await screen.findByText("Economía en vivo");
+
+    await screen.findByText(/Pegá la URL https de la landing/);
+    fireEvent.click(aiButton());
+
+    expect(aiButton().getAttribute("aria-disabled")).toBe("true");
+    expect(draftCall).not.toHaveBeenCalled();
+  });
+
+  it("fills name and copy from the landing", async () => {
+    useBackend();
+    const draftCall = useDraftBackend(() => HttpResponse.json(aiDraft));
+    renderAt("/w/w1/productos/nuevo");
+    await screen.findByText("Economía en vivo");
+
+    fill(/^URL de la landing/, "https://tienda.example.com/buzo");
+    fireEvent.click(aiButton());
+
+    await screen.findByText(/revisá los campos antes de guardar/);
+    expect(draftCall).toHaveBeenCalledWith({
+      landingUrl: "https://tienda.example.com/buzo",
+    });
+    expect(screen.getByDisplayValue("Buzo canguro")).toBeTruthy();
+    expect(screen.getByDisplayValue(aiDraft.primaryText)).toBeTruthy();
+    expect(screen.getByDisplayValue(aiDraft.headline)).toBeTruthy();
+    expect(
+      (screen.getByLabelText(/^URL de la landing/) as HTMLInputElement).value,
+    ).toBe("https://tienda.example.com/buzo");
+  });
+
+  it("explains an unreadable landing and keeps the fields", async () => {
+    useBackend();
+    useDraftBackend(() => failWith("LANDING_UNREADABLE", 422));
+    renderAt("/w/w1/productos/nuevo");
+    await screen.findByText("Economía en vivo");
+
+    fill(/^Nombre/, "Mi buzo");
+    fill(/^URL de la landing/, "https://tienda.example.com/buzo");
+    fireEvent.click(aiButton());
+
+    await screen.findByText(/No pudimos leer la landing/);
+    expect(screen.getByDisplayValue("Mi buzo")).toBeTruthy();
+  });
+
+  it("blocks viewers from asking the AI", async () => {
+    useBackend("viewer");
+    const draftCall = useDraftBackend(() => HttpResponse.json(aiDraft));
+    renderAt("/w/w1/productos/p1");
+    await screen.findByDisplayValue("Zapatillas");
+
+    await screen.findByText("Tu rol no puede editar productos");
+    fireEvent.click(aiButton());
+
+    expect(draftCall).not.toHaveBeenCalled();
+  });
+});

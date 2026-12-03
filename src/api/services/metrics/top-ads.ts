@@ -1,3 +1,4 @@
+import type { InsightRange } from "../../../shared/insight-range";
 import type { TopAdDto, TopAdsQuery } from "../../../shared/schemas/metrics";
 import type { Env } from "../../env";
 import {
@@ -16,7 +17,7 @@ const byRoasThenSpend = (a: MetricsRow, b: MetricsRow) =>
   b.spendMinor - a.spendMinor ||
   a.id.localeCompare(b.id);
 
-async function creativesByAd(
+async function creativesByAdAccount(
   env: Env,
   scope: Scope,
   ads: MetricsRow[],
@@ -40,20 +41,34 @@ async function creativesByAd(
   return new Map(lists.flat().map((info) => [info.adId, info]));
 }
 
+export const creativesByAd = (env: Env, scope: Scope, ads: MetricsRow[]) =>
+  creativesByAdAccount(env, scope, ads).catch(
+    () => new Map<string, AdCreativeInfo>(),
+  );
+
+export async function selectTopAdRows(
+  env: Env,
+  scope: Scope,
+  range: InsightRange,
+  minSpendMinor: number,
+  at: number = now(),
+): Promise<MetricsRow[]> {
+  const rows = await loadAdRows(env, scope, range, at);
+  return rows
+    .filter((row) => row.roas !== null && row.spendMinor >= minSpendMinor)
+    .sort(byRoasThenSpend);
+}
+
 export async function topAds(
   env: Env,
   scope: Scope,
   { range, minSpendMinor, limit }: TopAdsQuery,
   at: number = now(),
 ): Promise<{ data: TopAdDto[] }> {
-  const rows = await loadAdRows(env, scope, range, at);
-  const top = rows
-    .filter((row) => row.roas !== null && row.spendMinor >= minSpendMinor)
-    .sort(byRoasThenSpend)
-    .slice(0, limit);
-  const creatives = await creativesByAd(env, scope, top).catch(
-    () => new Map<string, AdCreativeInfo>(),
-  );
+  const top = (
+    await selectTopAdRows(env, scope, range, minSpendMinor, at)
+  ).slice(0, limit);
+  const creatives = await creativesByAd(env, scope, top);
   return {
     data: top.map((row) => ({
       adId: row.id,

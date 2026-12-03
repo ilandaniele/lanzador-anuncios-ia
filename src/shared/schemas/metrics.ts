@@ -34,6 +34,16 @@ const FILTER_MAX = 120;
 const MIN_SPEND_DEFAULT_MINOR = 1000;
 const TOP_ADS_MAX = 50;
 const TOP_ADS_DEFAULT = 16;
+export const ANALYSIS_ADS_MAX = 20;
+export const ANALYSIS_PATTERNS_MAX = 5;
+export const ANALYSIS_RECOMMENDATIONS_MAX = 8;
+export const ANALYSIS_ACTIONS = [
+  "scale",
+  "keep",
+  "test",
+  "pause_review",
+] as const;
+export type AnalysisAction = (typeof ANALYSIS_ACTIONS)[number];
 
 export const rangeShape = {
   range: z.enum([...RANGE_PRESETS, "custom"]).default(DEFAULT_RANGE.preset),
@@ -116,6 +126,15 @@ export const topAdsQuerySchema = z
   })
   .transform(resolveRange);
 export type TopAdsQuery = z.infer<typeof topAdsQuerySchema>;
+
+export const analyzeTopAdsRequestSchema = z
+  .object({
+    ...rangeShape,
+    minSpendMinor: z.number().int().min(0).default(MIN_SPEND_DEFAULT_MINOR),
+    adIds: z.array(z.string().min(1).max(64)).max(ANALYSIS_ADS_MAX).optional(),
+  })
+  .transform(resolveRange);
+export type AnalyzeTopAdsRequest = z.infer<typeof analyzeTopAdsRequestSchema>;
 
 export const winningTagsQuerySchema = z
   .object({ ...rangeShape, dimension: z.enum(TAG_DIMENSIONS) })
@@ -212,6 +231,23 @@ export type TopAdDto = z.infer<typeof topAdSchema>;
 
 export const topAdsResponseSchema = z.object({ data: z.array(topAdSchema) });
 export type TopAdsResponse = z.infer<typeof topAdsResponseSchema>;
+
+const analysisText = z.string().trim().min(1).max(600);
+
+export const topAdsAnalysisSchema = z.object({
+  summary: analysisText,
+  patterns: z.array(analysisText).max(ANALYSIS_PATTERNS_MAX),
+  recommendations: z
+    .array(
+      z.object({
+        adId: z.string().nullable(),
+        action: z.enum(ANALYSIS_ACTIONS),
+        text: analysisText,
+      }),
+    )
+    .max(ANALYSIS_RECOMMENDATIONS_MAX),
+});
+export type TopAdsAnalysisDto = z.infer<typeof topAdsAnalysisSchema>;
 
 export const winningTagSchema = z.object({
   tag: z.string(),

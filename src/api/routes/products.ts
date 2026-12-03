@@ -2,12 +2,14 @@ import { Hono } from "hono";
 import {
   archiveProductRequestSchema,
   createProductRequestSchema,
+  draftFromLandingRequestSchema,
   listProductsQuerySchema,
   productPatchSchema,
 } from "../../shared/schemas/products";
 import { parseJson, parseQuery } from "../lib/validate";
 import { member } from "../middleware/member";
 import { expensiveRateLimit } from "../middleware/rate-limit";
+import { draftProductFromLanding } from "../services/ai/product-draft";
 import {
   archiveProduct,
   checkProductLanding,
@@ -38,6 +40,17 @@ export const productRoutes = new Hono<AppEnv>()
       ),
       201,
     ),
+  )
+  .post(
+    "/w/:wid/products/draft-from-landing",
+    ...member("editor"),
+    expensiveRateLimit,
+    async (c) => {
+      const { landingUrl } = await parseJson(c, draftFromLandingRequestSchema);
+      return c.json(
+        await draftProductFromLanding(c.env, c.get("scope")!, landingUrl),
+      );
+    },
   )
   .get("/w/:wid/products/:id", ...member("viewer"), async (c) =>
     c.json(await getProduct(c.env.DB, c.get("scope")!, c.req.param("id"))),
