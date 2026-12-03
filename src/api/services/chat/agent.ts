@@ -12,6 +12,7 @@ import {
   USER_DATA_LABEL,
 } from "../ai/prompts/chat";
 import { assertAiBudget, recordAiUsage } from "../ai-budget";
+import { FALLBACK_REPLY, finalReply } from "./final-reply";
 import { appendSessionMessages, findSessionWithRoom } from "./sessions";
 import { toolError, type ToolContext } from "./tool-kit";
 import { CHAT_TOOL_SPECS, runChatTool } from "./tools";
@@ -22,8 +23,6 @@ const MAX_TOOL_CALLS_PER_ITERATION = 5;
 const MAX_OUTPUT_TOKENS = 1500;
 const MESSAGES_PER_EXCHANGE = 3;
 const CONTENT_MAX = 8000;
-const FALLBACK_REPLY =
-  "No pude terminar el pedido. Probá de nuevo con más detalle.";
 
 interface AgentTurn {
   reply: string;
@@ -82,7 +81,7 @@ async function runAgentLoop(
     });
     usages.push(result.usage);
     if (result.toolCalls.length === 0) {
-      return { reply: result.text.trim() || FALLBACK_REPLY, toolCalls };
+      return { reply: finalReply(result.text), toolCalls };
     }
     toolCalls.push(...result.toolCalls);
     messages = [
