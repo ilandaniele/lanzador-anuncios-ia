@@ -3,7 +3,7 @@ import { getAuthorizedPayment } from "../../integrations/mercadopago/client";
 import { AppError } from "../../lib/errors";
 import { verifyMercadoPagoSignature } from "../../lib/mercadopago-signature";
 import { applyPreapproval } from "./apply-preapproval";
-import { isBillingConfigured } from "./subscribe";
+import { isMercadoPagoConfigured } from "./provider";
 
 const PREAPPROVAL_TOPIC = "subscription_preapproval";
 const AUTHORIZED_PAYMENT_TOPIC = "subscription_authorized_payment";
@@ -21,7 +21,8 @@ export async function handleMercadoPagoWebhook(
   input: MercadoPagoWebhookInput,
   requestId: string,
 ) {
-  if (!isBillingConfigured(env)) throw new AppError(503, "BILLING_UNAVAILABLE");
+  if (!isMercadoPagoConfigured(env))
+    throw new AppError(503, "BILLING_UNAVAILABLE");
   const dataId = await verifyMercadoPagoSignature({
     signature: input.signature,
     requestId: input.providerRequestId,

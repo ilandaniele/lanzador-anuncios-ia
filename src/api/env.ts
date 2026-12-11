@@ -30,6 +30,7 @@ export interface Env {
   WORKERS_AI_VISION_MODEL: string;
   WORKERS_AI_DAILY_NEURON_CAP: number;
   SUPERADMIN_EMAIL: string;
+  BILLING_PROVIDER?: string;
 
   META_APP_SECRET: string;
   TOKEN_ENC_KEY_V1: string;
@@ -38,6 +39,8 @@ export interface Env {
   MP_ACCESS_TOKEN?: string;
   MP_WEBHOOK_SECRET?: string;
   MP_TEST_PAYER_EMAIL?: string;
+  IMPULTIENDA_WEBHOOK_SECRET?: string;
+  IMPULTIENDA_SUBSCRIPTION_SECRET?: string;
   E2E_SECRET?: string;
   REVIEWER_EMAIL?: string;
   REVIEWER_CODE?: string;

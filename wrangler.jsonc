@@ -49,7 +49,8 @@
     "WORKERS_AI_VISION_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
     "WORKERS_AI_DAILY_NEURON_CAP": 9000,
     "SUPERADMIN_EMAIL": "ilan.daniele@gmail.com",
-    "REVIEWER_EMAIL": "ilancho.daniele@hotmail.com"
+    "REVIEWER_EMAIL": "ilancho.daniele@hotmail.com",
+    "BILLING_PROVIDER": "impultienda"
   },
   "env": {
     "preview": {
@@ -98,7 +99,8 @@
         "WORKERS_AI_CHAT_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
         "WORKERS_AI_VISION_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
         "WORKERS_AI_DAILY_NEURON_CAP": 9000,
-        "SUPERADMIN_EMAIL": "admin@lanzador.test"
+        "SUPERADMIN_EMAIL": "admin@lanzador.test",
+        "BILLING_PROVIDER": "mercadopago"
       }
     }
   }

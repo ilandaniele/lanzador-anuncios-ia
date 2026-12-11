@@ -7,6 +7,9 @@ const hasMessage = (error: unknown, fragment: string) =>
 export const isUniqueViolation = (error: unknown) =>
   hasMessage(error, "UNIQUE constraint failed");
 
+export const isUniqueViolationOn = (error: unknown, column: string) =>
+  hasMessage(error, `UNIQUE constraint failed: ${column}`);
+
 export const isCheckViolation = (error: unknown, constraint: string) =>
   hasMessage(error, `CHECK constraint failed: ${constraint}`);
 

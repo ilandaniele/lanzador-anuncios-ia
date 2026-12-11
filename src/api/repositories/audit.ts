@@ -1,5 +1,6 @@
-import { and, desc, eq, gte, lt, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, lt, lte, or, type SQL, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { users } from "../../db/schema/auth";
 import { auditLog } from "../../db/schema/ops";
 import type {
@@ -27,16 +28,54 @@ export type AuditEntry = {
   requestId?: string;
 };
 
+const auditRow = (entry: AuditEntry) => ({
+  ...entry,
+  id: newId(),
+  result: entry.result ?? "ok",
+  detail: entry.detail ? JSON.stringify(entry.detail) : null,
+  createdAt: now(),
+});
+
 export const auditStatement = (db: D1Database, entry: AuditEntry) =>
-  drizzle(db)
-    .insert(auditLog)
-    .values({
-      ...entry,
-      id: newId(),
-      result: entry.result ?? "ok",
-      detail: entry.detail ? JSON.stringify(entry.detail) : null,
-      createdAt: now(),
-    });
+  drizzle(db).insert(auditLog).values(auditRow(entry));
+
+const bound = <Value extends string | number | null>(
+  value: Value | undefined,
+  alias: string,
+) => sql<Value | null>`${value ?? null}`.as(alias);
+
+export const auditStatementFrom = (
+  db: D1Database,
+  entry: AuditEntry,
+  from: SQLiteTable,
+  where: SQL,
+) => {
+  const row = auditRow(entry);
+  const orm = drizzle(db);
+  return orm.insert(auditLog).select(
+    orm
+      .select({
+        id: bound(row.id, "id"),
+        workspaceId: bound(row.workspaceId, "workspace_id"),
+        actorUserId: bound(row.actorUserId, "actor_user_id"),
+        actorType: bound(row.actorType, "actor_type"),
+        origin: bound(row.origin, "origin"),
+        action: bound(row.action, "action"),
+        objectType: bound(row.objectType, "object_type"),
+        objectMetaId: bound(row.objectMetaId, "object_meta_id"),
+        objectName: bound(row.objectName, "object_name"),
+        adAccountMetaId: bound(row.adAccountMetaId, "ad_account_meta_id"),
+        launchId: bound(row.launchId, "launch_id"),
+        result: bound(row.result, "result"),
+        detail: bound(row.detail, "detail"),
+        requestId: bound(row.requestId, "request_id"),
+        createdAt: bound(row.createdAt, "created_at"),
+      })
+      .from(from)
+      .where(where)
+      .limit(1),
+  );
+};
 
 export async function writeAudit(
   db: D1Database,

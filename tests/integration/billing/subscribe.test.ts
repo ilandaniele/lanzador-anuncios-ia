@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../../src/api/app";
 import { createUser, expectError } from "../../helpers/factory";
 import { subscriptions } from "../../../src/db/schema/billing";
@@ -21,6 +21,7 @@ import {
   expiredTrial,
   seedWorkspace,
   subscriptionRows,
+  priceInArs,
 } from "./helpers";
 
 const app = createApp();
@@ -56,6 +57,8 @@ function captureCreate(overrides: { initPoint?: string } = {}) {
   );
   return bodies;
 }
+
+beforeEach(priceInArs);
 
 describe("POST /api/w/:wid/billing/subscribe", () => {
   it.each([

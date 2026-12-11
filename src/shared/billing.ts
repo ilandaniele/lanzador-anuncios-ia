@@ -9,6 +9,8 @@ export const SUBSCRIPTION_STATUSES = [
   "cancelled",
 ] as const;
 export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+export const BILLING_PROVIDERS = ["mercadopago", "impultienda"] as const;
+export type BillingProvider = (typeof BILLING_PROVIDERS)[number];
 export const TRIAL_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const TRIAL_MS = TRIAL_DAYS * DAY_MS;

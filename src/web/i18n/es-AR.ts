@@ -305,6 +305,7 @@ const esAR = {
     error: "No pudimos conectar con Mercado Pago. Probá de nuevo en un rato.",
     alreadyActive:
       "Ya tenés una suscripción activa. Cancelala para cambiar de plan.",
+    cancelAtProvider: "Cancelá la suscripción desde el email de Impultienda.",
     paywall: {
       title: "Este espacio necesita una suscripción",
       ownerBody: "Elegí un plan para seguir usando el Lanzador.",

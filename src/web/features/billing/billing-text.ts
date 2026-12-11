@@ -5,6 +5,7 @@ import { ApiError } from "../../lib/api";
 
 const MESSAGE_KEYS: Partial<Record<ErrorCode, TextKey>> = {
   SUBSCRIPTION_ACTIVE: "billing.alreadyActive",
+  CANCEL_AT_PROVIDER: "billing.cancelAtProvider",
 };
 
 const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "long" });

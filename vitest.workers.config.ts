@@ -19,6 +19,9 @@ export default defineConfig({
           META_APP_SECRET: "test-app-secret",
           MP_ACCESS_TOKEN: "test-mp-access-token",
           MP_WEBHOOK_SECRET: "test-mp-webhook-secret",
+          IMPULTIENDA_WEBHOOK_SECRET: "test-impultienda-webhook-secret",
+          IMPULTIENDA_SUBSCRIPTION_SECRET:
+            "test-impultienda-subscription-secret",
           APP_ORIGIN: "http://localhost:5173",
         },
       },
