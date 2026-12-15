@@ -4,8 +4,9 @@ import { googleConnectFailureMessage } from "../../features/google/google-errors
 import { GoogleBlock } from "../../features/google/GoogleBlock";
 import { useCanUseGoogle } from "../../features/google/use-can-use-google";
 import { MetaBlock } from "../../features/meta/MetaBlock";
+import { PageContentSection } from "../../features/meta/PageContentSection";
 import { connectFailureMessage } from "../../features/meta/meta-errors";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 function ResultBanner({
   result,
@@ -58,6 +59,7 @@ export default function ConexionesPage() {
           workspaceId={workspaceId}
           initialChoosing={result === "ok"}
         />
+        <PageContentSection workspaceId={workspaceId} />
         {canUseGoogle && (
           <>
             <h3 className="text-lg font-semibold">{t("google.title")}</h3>
