@@ -1,6 +1,6 @@
 import type { PartialLaunchDraft } from "../../../shared/schemas/launch";
 import { useProduct } from "../products/use-products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 import { useMetaAssets } from "./use-meta-assets";
 

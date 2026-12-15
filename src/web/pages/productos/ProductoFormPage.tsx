@@ -10,7 +10,7 @@ import { ProductActions } from "../../features/products/ProductActions";
 import { ProductForm } from "../../features/products/ProductForm";
 import { useCanEdit } from "../../features/products/use-can-edit";
 import { useProduct } from "../../features/products/use-products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { CopysTab } from "./CopysTab";
 

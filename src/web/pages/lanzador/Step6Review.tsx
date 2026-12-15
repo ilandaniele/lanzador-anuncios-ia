@@ -19,7 +19,7 @@ import {
   useStartLaunch,
 } from "../../features/launch/use-launch-review";
 import { useMetaAssets } from "../../features/launch/use-meta-assets";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { formatMoney } from "../../lib/money";
 

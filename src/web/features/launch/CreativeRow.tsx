@@ -2,7 +2,7 @@ import { useState, type ComponentProps } from "react";
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { Button } from "../../components/Button";
 import { controlClass } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { creativeState } from "./creative-state";
 import { CreativeStatusChip } from "./CreativeStatusChip";
 import type { DraftItem } from "./draft-items";

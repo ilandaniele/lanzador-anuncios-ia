@@ -4,7 +4,7 @@ import {
 } from "../../../shared/name-templates";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const NAME_LIMIT = 120;
 const NAME_PLACEHOLDERS = [

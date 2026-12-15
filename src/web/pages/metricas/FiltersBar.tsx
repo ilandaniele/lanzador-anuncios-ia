@@ -5,7 +5,7 @@ import { Input } from "../../components/TextField";
 import { comparisonLabel } from "../../features/metrics/comparison";
 import type { MetricsFilters } from "../../features/metrics/metrics-filters";
 import type { MetricsOptions } from "../../features/metrics/use-metrics-options";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { RangeChips } from "./RangeChips";
 
 const levelOptions = METRICS_LEVELS.map((value) => ({

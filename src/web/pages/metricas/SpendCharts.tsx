@@ -5,7 +5,7 @@ import type {
 } from "../../../shared/schemas/metrics";
 import { cardClass, cx } from "../../components/classes";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { DailySpend } from "./DailySpend";
 import { ProductSpend } from "./ProductSpend";
 

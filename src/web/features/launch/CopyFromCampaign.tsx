@@ -3,7 +3,7 @@ import { cx, labelClass } from "../../components/classes";
 import { Button } from "../../components/Button";
 import { Combobox } from "../../components/Combobox";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { CampaignAdList } from "./CampaignAdList";
 import { itemFromAd, type DraftItem } from "./draft-items";
 import { useCampaignAds } from "./use-campaign-ads";

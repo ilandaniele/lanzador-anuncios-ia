@@ -1,6 +1,6 @@
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { SettingsForm } from "./SettingsForm";
 import { SettingsSummary } from "./SettingsSummary";
 import { useAccountingSettings } from "./use-accounting";

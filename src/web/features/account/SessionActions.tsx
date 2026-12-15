@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useEndSession } from "../auth/use-end-session";
 
 export function SessionActions() {

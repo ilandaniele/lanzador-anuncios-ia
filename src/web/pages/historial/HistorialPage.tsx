@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useParams } from "react-router";
 import { Tabs } from "../../components/Tabs";
 import { ToastProvider } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { AuditTab } from "./AuditTab";
 import { LaunchesTab } from "./LaunchesTab";
 

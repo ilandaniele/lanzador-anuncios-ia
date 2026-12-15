@@ -12,6 +12,7 @@ import {
   paginatedSchema,
   paginationQuerySchema,
 } from "./common";
+import { textParamsSchema } from "./text-params";
 
 const ID_MAX = 64;
 const NAME_MAX = 120;
@@ -136,7 +137,36 @@ export const listLaunchesQuerySchema = paginationQuerySchema.extend({
 });
 export type ListLaunchesQuery = z.infer<typeof listLaunchesQuerySchema>;
 
-const reportLine = z.object({ code: z.string(), text: z.string() });
+export const PLAN_LINE_CODES = [
+  "ACCOUNT_NOT_ELIGIBLE",
+  "ACCOUNT_NOT_USD",
+  "BID_AMOUNT_REQUIRED",
+  "BUDGET_CAP",
+  "BUDGET_REQUIRED",
+  "CAMPAIGN_REQUIRED",
+  "CLONE_OTHER_PAGE",
+  "CLONE_SOURCE_REQUIRED",
+  "CREATIVE_NOT_FOUND",
+  "CREATIVE_NOT_READY",
+  "CREATIVE_REQUIRED",
+  "HORIZONTAL_VIDEO",
+  "LANDING_ERROR",
+  "MEDIA_KIND_REQUIRED",
+  "MEDIA_NOT_IN_ACCOUNT",
+  "MIXED_MEDIA",
+  "NOT_CBO",
+  "NO_REFERENCE_ADSET",
+  "TOO_MANY_ITEMS",
+  "TOO_MANY_PER_ADSET",
+] as const;
+export type PlanLineCode = (typeof PLAN_LINE_CODES)[number];
+
+export const reportLineSchema = z.object({
+  code: z.string(),
+  text: z.string(),
+  params: textParamsSchema.optional(),
+});
+export type ReportLine = z.infer<typeof reportLineSchema>;
 
 export const launchCheckSchema = z.object({
   ok: z.boolean(),
@@ -168,8 +198,8 @@ export const launchPlanSchema = z.object({
       instagramUserId: z.string().nullable(),
     }),
   ),
-  warnings: z.array(reportLine),
-  blockers: z.array(reportLine),
+  warnings: z.array(reportLineSchema),
+  blockers: z.array(reportLineSchema),
   planHash: z.string(),
 });
 export type LaunchPlan = z.infer<typeof launchPlanSchema>;
@@ -190,6 +220,7 @@ export const launchProgressSchema = z.object({
       adName: z.string(),
       metaAdId: z.string().optional(),
       error: z.string().optional(),
+      errorCode: z.string().optional(),
     }),
   ),
   checks: z.array(launchCheckSchema).optional(),

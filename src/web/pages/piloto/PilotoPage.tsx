@@ -4,7 +4,7 @@ import { ToastProvider } from "../../components/Toast";
 import { PilotHeader } from "../../features/pilot/PilotHeader";
 import { usePendingProposals } from "../../features/pilot/use-proposals";
 import { useWorkspaceRole } from "../../features/settings/use-workspace-role";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { HISTORY_TAB_ID, PENDING_TAB_ID, visibleTabs } from "./tabs";
 
 const TAB_PARAM = "tab";

@@ -3,7 +3,7 @@ import { adsManagerUrl } from "../../../shared/ads-manager-url";
 import type { PilotProposalDto } from "../../../shared/schemas/pilot";
 import type { TodayAccountDto } from "../../../shared/schemas/today";
 import { Button, buttonClass } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApproveDialog } from "../pilot/ApproveDialog";
 import { ApprovedStamp } from "../pilot/ApprovedStamp";
 import { isApproved, proposalTitle } from "../pilot/proposal-model";

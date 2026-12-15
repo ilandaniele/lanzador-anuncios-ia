@@ -1,7 +1,8 @@
 import type { PilotProposalDto } from "../../../shared/schemas/pilot";
 import { ConfirmDialog, type ReceiptRow } from "../../components/ConfirmDialog";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
+import { withPercentSign } from "../../lib/with-percent-sign";
 import { approveErrorMessage } from "./approve-errors";
 import { proposalTitle } from "./proposal-model";
 import type { ProposalAccount } from "./use-proposal-context";
@@ -25,7 +26,7 @@ function changeValue(
 ) {
   if (action === "pause") return t("pilot.receipt.pauseChange");
   if (action === "duplicate") return t("pilot.receipt.duplicateChange");
-  return `${money(currentBudgetMinor ?? 0)} → ${money(proposedBudgetMinor ?? 0)}, +${percent ?? 0} %`;
+  return `${money(currentBudgetMinor ?? 0)} → ${money(proposedBudgetMinor ?? 0)}, +${withPercentSign(percent ?? 0)}`;
 }
 
 export function ApproveDialog({

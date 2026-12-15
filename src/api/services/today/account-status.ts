@@ -1,4 +1,4 @@
-const ACCOUNT_STATUS_REASONS: Record<number, string> = {
+export const ACCOUNT_STATUS_REASONS: Record<number, string> = {
   2: "está deshabilitada por Meta",
   3: "tiene un pago pendiente con Meta",
   7: "está en revisión de riesgo de Meta",

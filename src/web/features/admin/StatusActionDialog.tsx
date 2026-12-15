@@ -5,7 +5,7 @@ import type {
 } from "../../../shared/schemas/admin";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { useToast } from "../../components/Toast";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { restoreErrorMessage } from "./admin-errors";
 import { usePatchAdminWorkspace } from "./use-admin";
 

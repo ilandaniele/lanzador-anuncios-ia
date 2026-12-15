@@ -7,7 +7,7 @@ import { ProductGrid } from "../../features/products/ProductGrid";
 import { useCanEdit } from "../../features/products/use-can-edit";
 import { useProductLaunch } from "../../features/products/use-product-launch";
 import { useProducts } from "../../features/products/use-products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 
 function ProductosContent({ workspaceId }: { workspaceId: string }) {

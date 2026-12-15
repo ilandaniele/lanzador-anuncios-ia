@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { Button } from "./Button";
 import { cx, focusRing } from "./classes";
 import { DataTableRow } from "./DataTableRow";

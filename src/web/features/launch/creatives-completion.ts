@@ -1,5 +1,5 @@
 import type { PartialLaunchDraft } from "../../../shared/schemas/launch";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { CreativeState } from "./creative-state";
 
 export const isCreativesStepComplete = ({ items }: PartialLaunchDraft) =>

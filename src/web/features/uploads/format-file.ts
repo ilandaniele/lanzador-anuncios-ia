@@ -1,7 +1,9 @@
+import { locale } from "../../i18n/language";
+
 const BYTES_PER_MB = 1024 * 1024;
 const NAME_MAX_LENGTH = 36;
 
-const megabytes = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 });
+const megabytes = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
 export const formatMegabytes = (bytes: number) =>
   `${megabytes.format(bytes / BYTES_PER_MB)} MB`;

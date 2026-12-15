@@ -1,7 +1,7 @@
 import type { ComponentType } from "react";
 import type { MetricsFilters } from "../../features/metrics/metrics-filters";
 import type { MetricsOptions } from "../../features/metrics/use-metrics-options";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 import GaleriaTab from "./GaleriaTab";
 import PerformanceTab from "./PerformanceTab";
 import TopAdsTab from "./TopAdsTab";

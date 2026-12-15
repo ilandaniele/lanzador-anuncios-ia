@@ -1,5 +1,5 @@
 import { Select } from "../../components/Select";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { THEME_CHOICES, useTheme } from "../../layout/use-theme";
 
 const options = THEME_CHOICES.map((value) => ({

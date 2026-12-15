@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { RuleField } from "./RuleField";
 import { RULE_FIELDS } from "./rule-fields";
 import type { FieldErrors, RuleDraft } from "./rules-draft";

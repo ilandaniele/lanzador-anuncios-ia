@@ -406,6 +406,13 @@ describe("simulate blockers", () => {
       .where(eq(creatives.id, context.creative.id));
 
     expect(await blockerCodes(context)).toEqual(["CREATIVE_NOT_READY"]);
+    expect((await planOf(await simulate(context))).blockers).toEqual([
+      {
+        code: "CREATIVE_NOT_READY",
+        text: "Anuncio 1: El creativo no terminó",
+        params: { adName: "Anuncio 1" },
+      },
+    ]);
   });
 
   it("blocks a creative uploaded to another ad account with MEDIA_NOT_IN_ACCOUNT", async () => {
@@ -429,6 +436,7 @@ describe("simulate blockers", () => {
       {
         code: "MEDIA_NOT_IN_ACCOUNT",
         text: `Anuncio 1: ${MEDIA_NOT_IN_ACCOUNT_TEXT}`,
+        params: { adName: "Anuncio 1" },
       },
     ]);
   });
@@ -486,7 +494,13 @@ describe("simulate blockers", () => {
       .set({ planId: "tiny", trialEndsAt: Date.now() + DAY_MS })
       .where(eq(workspaces.id, context.wid));
 
-    expect(await blockerCodes(context)).toEqual(["TOO_MANY_ITEMS"]);
+    expect((await planOf(await simulate(context))).blockers).toEqual([
+      {
+        code: "TOO_MANY_ITEMS",
+        text: "El plan permite hasta 1 anuncios por lanzamiento",
+        params: { max: 1 },
+      },
+    ]);
   });
 
   it("blocks mixing a video and an image creative", async () => {
@@ -603,6 +617,7 @@ describe("simulate warnings", () => {
     expect(plan.warnings.map(({ code }) => code)).toEqual([
       "TOO_MANY_PER_ADSET",
     ]);
+    expect(plan.warnings[0]?.params).toEqual({ max: 10 });
   });
 
   it("warns about a horizontal video through format_warning", async () => {
@@ -616,6 +631,7 @@ describe("simulate warnings", () => {
 
     expect(plan.blockers).toEqual([]);
     expect(plan.warnings.map(({ code }) => code)).toEqual(["HORIZONTAL_VIDEO"]);
+    expect(plan.warnings[0]?.params).toEqual({ adName: "Anuncio 1" });
   });
 });
 

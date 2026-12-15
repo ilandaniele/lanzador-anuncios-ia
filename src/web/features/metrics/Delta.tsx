@@ -1,4 +1,4 @@
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { cx } from "../../components/classes";
 import { Icon } from "../../components/Icon";
 import { computeDelta, type DeltaSense, type DeltaTone } from "./compute-delta";

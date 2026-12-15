@@ -1,7 +1,7 @@
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { CreativeEntry, type CreativeLayout } from "./CreativeEntry";
 import type { useCreatives } from "./use-creatives";
 

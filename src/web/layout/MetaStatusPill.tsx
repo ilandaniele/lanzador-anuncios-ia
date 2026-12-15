@@ -6,7 +6,7 @@ import type { StatusTone } from "../components/Chip";
 import { Skeleton } from "../components/Skeleton";
 import { connectionStatus } from "../features/meta/connection-status";
 import { useConnections } from "../features/meta/use-meta-connections";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { workspacePath } from "./nav-items";
 
 const TONE_SEVERITY: Record<StatusTone, number> = {

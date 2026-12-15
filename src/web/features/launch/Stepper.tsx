@@ -1,5 +1,5 @@
 import { cx, focusRing } from "../../components/classes";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { StepBadge, type StepBadgeState } from "./StepBadge";
 
 export type StepperStep = {

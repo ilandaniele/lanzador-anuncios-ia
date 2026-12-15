@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router";
 import type { Role } from "../../../shared/constants";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { canSeeSection, settingsSections } from "./sections";
 

@@ -1,4 +1,4 @@
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { cx } from "./classes";
 
 export const GRADES = ["ok", "watch", "warn", "severe"] as const;

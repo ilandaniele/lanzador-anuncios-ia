@@ -8,7 +8,7 @@ import {
 } from "../../features/metrics/metrics-filters";
 import { useMetrics } from "../../features/metrics/use-metrics";
 import { optionLabel } from "../../features/metrics/use-metrics-options";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { KpiRow } from "./KpiRow";

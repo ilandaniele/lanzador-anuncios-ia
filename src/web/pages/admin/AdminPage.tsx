@@ -13,7 +13,7 @@ import {
   WorkspacesTable,
   type WorkspaceAction,
 } from "../../features/admin/WorkspacesTable";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type OpenDialog =
   { kind: "invite" } | { kind: "metaTester" } | WorkspaceAction | null;

@@ -6,7 +6,7 @@ import { reachableStepCount } from "../../features/launch/step-completion";
 import { Stepper } from "../../features/launch/Stepper";
 import { useDraftAutosave } from "../../features/launch/use-draft";
 import { WizardFooter } from "../../features/launch/WizardFooter";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { LiveSummary } from "./LiveSummary";
 import { StepCard } from "./StepCard";
 import { WIZARD_STEPS } from "./wizard-steps";

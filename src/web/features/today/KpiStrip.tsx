@@ -1,6 +1,6 @@
 import { cardClass, cx } from "../../components/classes";
 import { KpiHero, type KpiHeroItem } from "../../components/KpiHero";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { Delta } from "../metrics/Delta";
 import { METRICS } from "../metrics/metric-format";
 import { kpiText } from "./kpi-text";

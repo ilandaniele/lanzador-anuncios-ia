@@ -5,7 +5,7 @@ import { Dialog } from "../../components/Dialog";
 import { Select } from "../../components/Select";
 import { Input } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { memberErrorMessage } from "./member-errors";
 import { roleOptions } from "./role-options";
 import { useInviteMember } from "./use-members";

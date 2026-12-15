@@ -1,6 +1,6 @@
 import type { AssetKind } from "../../../shared/constants";
 import type { AssetDto } from "../../../shared/schemas/meta-connections";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 
 export const GROUP_LABELS: Record<AssetKind, TextKey> = {
   ad_account: "connections.picker.groups.ad_account",

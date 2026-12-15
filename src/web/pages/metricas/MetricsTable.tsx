@@ -10,7 +10,7 @@ import { MetricValue } from "../../features/metrics/MetricValue";
 import { RowActions } from "../../features/metrics/RowActions";
 import { RowIdentity } from "../../features/metrics/RowIdentity";
 import { useCanEdit } from "../../features/products/use-can-edit";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const VIRTUALIZE_ABOVE_ROWS = 200;
 const LIST_SKELETON_ROWS = 8;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, useParams } from "react-router";
 import { focusRing } from "../components/classes";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { bottomItems, moreItems, workspacePath } from "./nav-items";
 import type { NavItem } from "./nav-items";
 

@@ -5,7 +5,7 @@ import { ToastProvider } from "../../components/Toast";
 import { GeneralForm } from "../../features/settings/GeneralForm";
 import { toDraft } from "../../features/settings/general-draft";
 import { useWorkspaceOverview } from "../../features/settings/use-workspace-settings";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 function General({ workspaceId }: { workspaceId: string }) {
   const overview = useWorkspaceOverview(workspaceId);

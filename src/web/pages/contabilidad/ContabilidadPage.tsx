@@ -5,7 +5,7 @@ import { SegmentedControl } from "../../components/SegmentedControl";
 import { ToastProvider } from "../../components/Toast";
 import { Balance } from "../../features/accounting/Balance";
 import { SettingsSection } from "../../features/accounting/SettingsSection";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const RANGE_PARAM = "range";
 const DEFAULT_RANGE_PRESET = "last_7d";

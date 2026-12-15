@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cx } from "../../components/classes";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 
 export const ONBOARDING_STEPS: TextKey[] = [
   "onboarding.steps.name",

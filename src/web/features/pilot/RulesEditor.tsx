@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "../../components/Button";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { PilotRule } from "../../../shared/schemas/pilot";
 import { RuleRow } from "./RuleRow";
 import {

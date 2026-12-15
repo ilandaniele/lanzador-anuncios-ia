@@ -36,6 +36,7 @@ function toLaunchProgress({
       adName: item.adName,
       metaAdId: item.metaAdId ?? undefined,
       error: item.errorMessage ?? undefined,
+      errorCode: item.errorCode ?? undefined,
     })),
     checks: launch.checks
       ? (JSON.parse(launch.checks) as LaunchCheck[])

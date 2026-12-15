@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { CopyDto } from "../../../shared/schemas/copies";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 function WarnStrip({ children }: { children: ReactNode }) {
   return (

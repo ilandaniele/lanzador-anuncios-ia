@@ -2,7 +2,7 @@ import type { SelectOption } from "../../components/Select";
 import { Select } from "../../components/Select";
 import { SegmentedControl } from "../../components/SegmentedControl";
 import { ToggleChip } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { CreativeLayout } from "./CreativeEntry";
 import { sortOptions, type CreativeSort } from "./creative-filters";
 

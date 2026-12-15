@@ -1,6 +1,6 @@
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { creativeState } from "../launch/creative-state";
 import { CreativeStatusChip } from "../launch/CreativeStatusChip";
 import { Thumbnail } from "../launch/Thumbnail";

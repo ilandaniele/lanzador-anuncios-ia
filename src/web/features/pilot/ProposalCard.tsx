@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { PilotProposalDto } from "../../../shared/schemas/pilot";
 import { Button } from "../../components/Button";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApproveDialog } from "./ApproveDialog";
 import { ApprovedStamp } from "./ApprovedStamp";
 import { DismissForm } from "./DismissForm";

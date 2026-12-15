@@ -9,7 +9,7 @@ import { ProductLanding } from "../../features/launch/ProductLanding";
 import type { StepProps } from "../../features/launch/step-types";
 import { ProductForm } from "../../features/products/ProductForm";
 import { useProduct, useProducts } from "../../features/products/use-products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 export function Step3Product({
   workspaceId,

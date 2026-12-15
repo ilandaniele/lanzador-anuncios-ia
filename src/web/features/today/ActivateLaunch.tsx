@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ActivateDialog } from "../launch/ActivateDialog";
 import { useLaunch } from "../launch/use-draft";
 

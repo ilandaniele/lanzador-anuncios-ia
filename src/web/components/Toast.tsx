@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { Button, IconButton } from "./Button";
 import { cx } from "./classes";
 import { Icon, type IconName } from "./Icon";

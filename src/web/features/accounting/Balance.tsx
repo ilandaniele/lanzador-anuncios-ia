@@ -1,7 +1,7 @@
 import type { RangePreset } from "../../../shared/insight-range";
 import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { BalanceSkeleton } from "./BalanceSkeleton";
 import { PnlLedger } from "./PnlLedger";
 import { UncostedNote } from "./UncostedNote";

@@ -1,13 +1,14 @@
 import { pageTitleClass } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { RefreshControl } from "./RefreshControl";
 
-const timeFormat = new Intl.DateTimeFormat("es-AR", {
+const timeFormat = new Intl.DateTimeFormat(locale, {
   hour: "2-digit",
   minute: "2-digit",
 });
 
-const dateFormat = new Intl.DateTimeFormat("es-AR", {
+const dateFormat = new Intl.DateTimeFormat(locale, {
   weekday: "long",
   day: "numeric",
   month: "long",

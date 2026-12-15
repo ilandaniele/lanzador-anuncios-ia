@@ -1,5 +1,5 @@
 import { Button } from "../../components/Button";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import type { SaveState } from "./use-draft";
 
 const SAVE_LABELS: Record<SaveState, TextKey> = {

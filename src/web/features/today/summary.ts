@@ -1,5 +1,5 @@
 import type { TodayResponse } from "../../../shared/schemas/today";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { computeDelta } from "../metrics/compute-delta";
 import { formatPercentPlain } from "../metrics/metric-format";
 import { type CurrencyTotal, hasSpend, totalsByCurrency } from "./totals";

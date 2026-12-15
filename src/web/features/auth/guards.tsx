@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router";
 import { PageSkeleton } from "../../components/PageSkeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import NotFoundPage from "../../pages/not-found/NotFoundPage";
 import { Paywall } from "../billing/Paywall";
 import { useMe } from "./use-me";

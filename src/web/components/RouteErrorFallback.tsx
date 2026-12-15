@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useRouteError } from "react-router";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { reportError } from "../lib/report-error";
 
 export function RouteErrorFallback() {

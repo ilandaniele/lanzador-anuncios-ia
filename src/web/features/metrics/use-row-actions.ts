@@ -7,7 +7,7 @@ import type {
   ScaleCampaignResponse,
 } from "../../../shared/schemas/meta-actions";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError, apiFetch } from "../../lib/api";
 import { qk } from "../../lib/query-keys";
 import { formatMoney } from "../../lib/money";

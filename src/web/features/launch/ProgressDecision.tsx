@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import type { LaunchDto, LaunchProgress } from "../../../shared/schemas/launch";
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { serverText } from "../../i18n/server-text";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { ActivateDialog } from "./ActivateDialog";
 import { checksAreGreen, failedChecks, plannedStart } from "./progress-model";
@@ -22,8 +23,8 @@ function PendingChecks({ progress }: { progress: LaunchProgress }) {
       <p className="font-medium">{t("launchProgress.pendingChecks")}</p>
       {pending.length > 0 && (
         <ul className="list-disc pl-5 text-loss">
-          {pending.map(({ code, text }) => (
-            <li key={code}>{text}</li>
+          {pending.map((check) => (
+            <li key={check.code}>{serverText(check)}</li>
           ))}
         </ul>
       )}

@@ -5,7 +5,7 @@ import {
 } from "../../../shared/schemas/today";
 import { AlertGrade } from "../../components/AlertGrade";
 import { buttonClass } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { useCanDecide } from "../pilot/use-can-decide";
 import { buildActionItems } from "./action-items";

@@ -3,7 +3,7 @@ import { cx, labelClass } from "../../components/classes";
 import type { ProductDto } from "../../../shared/schemas/products";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { CopyGenerator } from "../ai/CopyGenerator";
 import { copyFromProduct, copyFromSaved } from "./draft-copy";
 import type { StepProps } from "./step-types";

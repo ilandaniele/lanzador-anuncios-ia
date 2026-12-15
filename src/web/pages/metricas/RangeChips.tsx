@@ -4,7 +4,7 @@ import {
   RANGE_OPTIONS,
   type RangeOption,
 } from "../../features/metrics/metrics-filters";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type RangeChipsProps = {
   value: RangeOption;

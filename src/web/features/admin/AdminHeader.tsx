@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const SECTIONS = [
   { to: "/admin", label: "admin.navWorkspaces", end: true },

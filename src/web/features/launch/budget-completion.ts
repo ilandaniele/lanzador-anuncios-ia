@@ -1,6 +1,6 @@
 import type { PartialLaunchDraft } from "../../../shared/schemas/launch";
 import type { Settings } from "../../../shared/schemas/workspaces";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const DEFAULT_BID_STRATEGY = "LOWEST_COST_WITHOUT_CAP";
 

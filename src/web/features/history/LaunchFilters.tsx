@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { LAUNCH_OUTCOMES } from "../../../shared/schemas/launch";
 import { ToggleChip } from "../../components/Chip";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useDebouncedValue } from "../../lib/use-debounced-value";
 import type { LaunchFilters as Filters } from "./use-history";
 

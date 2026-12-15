@@ -1,4 +1,10 @@
-import type { LaunchDraft, LaunchPlan } from "../../../shared/schemas/launch";
+import type { ErrorCode } from "../../../shared/errors";
+import type {
+  LaunchDraft,
+  LaunchPlan,
+  PlanLineCode,
+} from "../../../shared/schemas/launch";
+import type { TextParams } from "../../../shared/schemas/text-params";
 import { AppError } from "../../lib/errors";
 import type { CreativeFacts } from "../../repositories/creatives";
 import {
@@ -32,9 +38,16 @@ const GUARDRAIL_TEXTS: Partial<Record<AppError["code"], string>> = {
 
 export const MEDIA_NOT_IN_ACCOUNT_TEXT = "Volvé a subirlo para esta cuenta";
 
-export const line = (code: string, text: string): PlanLine => ({ code, text });
+export const line = (
+  code: PlanLineCode | ErrorCode,
+  text: string,
+  params?: TextParams,
+): PlanLine => ({ code, text, ...(params && { params }) });
 
-export function guardrailLines(build: () => unknown, code?: string) {
+const itemLine = (code: PlanLineCode, item: DraftItem, text: string) =>
+  line(code, `${item.adName}: ${text}`, { adName: item.adName });
+
+export function guardrailLines(build: () => unknown, code?: PlanLineCode) {
   try {
     build();
     return [];
@@ -46,8 +59,8 @@ export function guardrailLines(build: () => unknown, code?: string) {
   }
 }
 
-const blocked = (code: string, item: DraftItem, text: string) => ({
-  blockers: [line(code, `${item.adName}: ${text}`)],
+const blocked = (code: PlanLineCode, item: DraftItem, text: string) => ({
+  blockers: [itemLine(code, item, text)],
   warnings: [],
 });
 
@@ -62,23 +75,21 @@ function assessCreative(
   const blockers: PlanLine[] = [];
   if (creative.status !== "ready") {
     blockers.push(
-      line("CREATIVE_NOT_READY", `${item.adName}: El creativo no terminó`),
+      itemLine("CREATIVE_NOT_READY", item, "El creativo no terminó"),
     );
   }
   if (creative.adAccountAssetId !== draft.adAccountAssetId) {
     blockers.push(
-      line(
-        "MEDIA_NOT_IN_ACCOUNT",
-        `${item.adName}: ${MEDIA_NOT_IN_ACCOUNT_TEXT}`,
-      ),
+      itemLine("MEDIA_NOT_IN_ACCOUNT", item, MEDIA_NOT_IN_ACCOUNT_TEXT),
     );
   }
   const warnings =
     creative.formatWarning === "horizontal"
       ? [
-          line(
+          itemLine(
             "HORIZONTAL_VIDEO",
-            `${item.adName}: El video es horizontal y se verá con bordes`,
+            item,
+            "El video es horizontal y se verá con bordes",
           ),
         ]
       : [];
@@ -142,6 +153,7 @@ export function structureBlockers(draft: LaunchDraft, maxItems: number) {
           line(
             "TOO_MANY_ITEMS",
             `El plan permite hasta ${maxItems} anuncios por lanzamiento`,
+            { max: maxItems },
           ),
         ]
       : []),
@@ -154,6 +166,7 @@ export const itemsWarnings = (itemCount: number) =>
         line(
           "TOO_MANY_PER_ADSET",
           `Más de ${ITEMS_PER_ADSET_WARNING} anuncios en un conjunto puede frenar el aprendizaje`,
+          { max: ITEMS_PER_ADSET_WARNING },
         ),
       ]
     : [];

@@ -3,7 +3,7 @@ import { cx, labelClass } from "../../components/classes";
 import { Button } from "../../components/Button";
 import { RemovableChip } from "../../components/Chip";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const COUNTRY_CODE = /^[A-Z]{2}$/;
 const COUNTRIES_MAX = 50;

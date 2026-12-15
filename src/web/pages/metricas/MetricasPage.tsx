@@ -10,7 +10,7 @@ import {
 } from "../../features/metrics/metrics-filters";
 import { exportCsvUrl } from "../../features/metrics/use-metrics";
 import { useMetricsOptions } from "../../features/metrics/use-metrics-options";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { FiltersBar } from "./FiltersBar";
 import { METRICS_TABS } from "./tabs";

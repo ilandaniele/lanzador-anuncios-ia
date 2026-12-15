@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { MoneyInput } from "../../components/MoneyInput";
 import { Select } from "../../components/Select";
 import { Input, Textarea } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { DraftFromLanding } from "./DraftFromLanding";
 import { EconomyPanel } from "./EconomyPanel";
 import { ErrorSummary } from "./ErrorSummary";

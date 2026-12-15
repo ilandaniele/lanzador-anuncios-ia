@@ -1,6 +1,7 @@
 import type { AccountingSettingsDto } from "../../../shared/schemas/accounting";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMinorForInput, formatMoney } from "../../lib/money";
+import { withPercentSign } from "../../lib/with-percent-sign";
 
 export function SettingsSummary({
   commissionBps,
@@ -17,7 +18,7 @@ export function SettingsSummary({
           <dd className="tabular-nums">
             {commissionBps === 0
               ? t("accounting.settings.commissionNone")
-              : `${formatMinorForInput(commissionBps)} %`}
+              : withPercentSign(formatMinorForInput(commissionBps))}
           </dd>
         </div>
         {fixedCosts.map(({ label, amountMinor, currency }, index) => (

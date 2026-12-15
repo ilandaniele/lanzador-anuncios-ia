@@ -4,7 +4,7 @@ import { MoneyInput } from "../../components/MoneyInput";
 import { Select } from "../../components/Select";
 import { Input } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { currencyOptions, timezoneOptions } from "./general-options";
 import { toChanges, validate, type GeneralDraft } from "./general-draft";
 import { useSaveGeneral } from "./use-workspace-settings";

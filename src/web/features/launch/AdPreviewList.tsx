@@ -3,7 +3,7 @@ import type {
   LaunchPlan,
   PartialLaunchDraft,
 } from "../../../shared/schemas/launch";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import {
   CREATIVE_POLL_MS,
   useCreativeStatuses,

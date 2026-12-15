@@ -19,7 +19,7 @@ import {
 } from "../../features/launch/use-campaigns";
 import { useProduct } from "../../features/products/use-products";
 import { useWorkspaceOverview } from "../../features/settings/use-workspace-settings";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 
 const MODE_TEXT = {
   new_cbo: {

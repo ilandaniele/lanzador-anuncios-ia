@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { isMetaInProgressStatus } from "../uploads/upload-item";
 import type { ImportedFile } from "./drive-files";
 import { googleErrorMessage } from "./google-errors";

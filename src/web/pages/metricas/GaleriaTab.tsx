@@ -9,7 +9,7 @@ import {
 import { TopAdsAnalysisPanel } from "../../features/metrics/TopAdsAnalysisPanel";
 import { useAnalyzeTopAds } from "../../features/metrics/use-analyze-top-ads";
 import { useCanEdit } from "../../features/products/use-can-edit";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { TopAdsBoundary } from "./TopAdsBoundary";
 import type { MetricsTabProps } from "./tabs";
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { gradeBarClass } from "./AlertGrade";
 import { cx, focusRing } from "./classes";
 import { Icon } from "./Icon";

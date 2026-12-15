@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { useToast } from "../../components/Toast";
 import { workspacePath } from "../../layout/nav-items";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { duplicateErrorMessage } from "./product-errors";
 import { useArchiveProduct, useDuplicateProduct } from "./use-products";
 

@@ -18,7 +18,7 @@ import { useMetaAssets } from "../../features/launch/use-meta-assets";
 import { useCanEdit } from "../../features/products/use-can-edit";
 import { Dropzone } from "../../features/uploads/Dropzone";
 import type { UploadEnvironment } from "../../features/uploads/upload-environment";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { qk } from "../../lib/query-keys";
 import { CreativeDetail } from "./CreativeDetail";

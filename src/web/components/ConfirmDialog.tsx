@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { Button } from "./Button";
 import { Dialog } from "./Dialog";
 import { Input } from "./TextField";

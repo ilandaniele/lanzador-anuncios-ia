@@ -3,7 +3,7 @@ import {
   type GoogleConnectFailure,
 } from "../../../shared/schemas/google";
 import type { ErrorCode } from "../../../shared/errors";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 
 const MESSAGE_KEYS: Partial<Record<ErrorCode, TextKey>> = {

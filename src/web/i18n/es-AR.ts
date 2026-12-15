@@ -1,11 +1,12 @@
 import { accountingText } from "./sections/accounting";
 import { bulletinText } from "./sections/bulletin";
 import { catalogText } from "./sections/catalog";
+import { metaAssetsText } from "./sections/meta-assets";
 import { metricsChartsText } from "./sections/metrics-charts";
 import { shellText } from "./sections/shell";
 import { uiText } from "./sections/ui";
 
-const esAR = {
+export const esAR = {
   nav: {
     hoy: "Hoy",
     lanzador: "Lanzador",
@@ -758,6 +759,7 @@ const esAR = {
   },
   account: {
     theme: "Tema",
+    language: "Idioma (Language)",
     sessions: "Sesiones",
     logout: "Cerrar sesión",
     logoutAll: "Cerrar todas las sesiones",
@@ -1534,23 +1536,8 @@ const esAR = {
   ui: uiText,
   shell: shellText,
   bulletin: bulletinText,
+  metaAssets: metaAssetsText,
   metricsCharts: metricsChartsText,
   accounting: accountingText,
   catalog: catalogText,
 };
-
-type Leaves<T> = {
-  [K in keyof T & string]: T[K] extends string ? K : `${K}.${Leaves<T[K]>}`;
-}[keyof T & string];
-
-export type TextKey = Leaves<typeof esAR>;
-
-export function t(key: TextKey): string {
-  const text = key
-    .split(".")
-    .reduce<unknown>(
-      (node, part) => (node as Record<string, unknown>)[part],
-      esAR,
-    );
-  return text as string;
-}

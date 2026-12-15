@@ -3,7 +3,7 @@ import { cx, focusRing } from "../../components/classes";
 import { HBar } from "../../components/HBar";
 import { groupByCurrency } from "../../features/metrics/group-by-currency";
 import { formatMetric } from "../../features/metrics/metric-format";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 
 const HEADER_CLASS =

@@ -1,7 +1,8 @@
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
 import { NeutralChip, StatusChip } from "../../components/Chip";
 import { DataTable, type Column } from "../../components/DataTable";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { AuditEntryAction } from "./AuditEntryAction";
 
 type AuditTableProps = {
@@ -24,7 +25,7 @@ export function AuditTable({
       key: "when",
       header: t("history.audit.colWhen"),
       rowHeader: true,
-      render: ({ createdAt }) => new Date(createdAt).toLocaleString("es-AR"),
+      render: ({ createdAt }) => new Date(createdAt).toLocaleString(locale),
     },
     {
       key: "who",

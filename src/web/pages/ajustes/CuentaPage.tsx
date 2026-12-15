@@ -1,6 +1,7 @@
 import { SessionActions } from "../../features/account/SessionActions";
 import { ThemePicker } from "../../features/account/ThemePicker";
-import { t } from "../../i18n/es-AR";
+import { LanguagePicker } from "../../i18n/LanguagePicker";
+import { t } from "../../i18n/text";
 
 export default function CuentaPage() {
   return (
@@ -8,6 +9,7 @@ export default function CuentaPage() {
       <h2 id="cuenta-titulo" className="text-xl font-semibold">
         {t("settings.account")}
       </h2>
+      <LanguagePicker />
       <ThemePicker />
       <section
         aria-labelledby="sesiones-titulo"

@@ -1,6 +1,6 @@
 import type { MetricsRowDto } from "../../../shared/schemas/metrics";
 import { StatusChip, type StatusTone } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const STATUS_STYLE: Record<string, { tone: StatusTone; label: string }> = {
   ACTIVE: { tone: "ready", label: t("metrics.status.ACTIVE") },

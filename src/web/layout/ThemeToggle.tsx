@@ -1,6 +1,6 @@
 import { cx, focusRing } from "../components/classes";
 import { Icon, type IconName } from "../components/Icon";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { resolveTheme, useTheme } from "./use-theme";
 
 const iconClass =

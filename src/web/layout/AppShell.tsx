@@ -4,7 +4,7 @@ import { cx } from "../components/classes";
 import { AskAiButton } from "../features/chat/AskAiButton";
 import { ChatPanel } from "../features/chat/ChatPanel";
 import { useChatPanel } from "../features/chat/use-chat-panel";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { BottomNav } from "./BottomNav";
 import { BrandMark } from "./BrandMark";
 import { LaunchIndicator } from "./LaunchIndicator";

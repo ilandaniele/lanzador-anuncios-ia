@@ -1,5 +1,5 @@
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { aiUsageReason } from "../ai/budget-reason";
 import { useWorkspaceOverview } from "../settings/use-workspace-settings";
 

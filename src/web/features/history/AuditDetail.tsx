@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { detailChanges, proposalIdOf } from "./audit-model";
 

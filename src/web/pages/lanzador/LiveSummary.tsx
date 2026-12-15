@@ -3,7 +3,7 @@ import type { PartialLaunchDraft } from "../../../shared/schemas/launch";
 import { cardClass, cx, focusRing } from "../../components/classes";
 import { Icon } from "../../components/Icon";
 import { useSummaryRows } from "../../features/launch/use-summary-rows";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type LiveSummaryProps = {
   workspaceId: string;

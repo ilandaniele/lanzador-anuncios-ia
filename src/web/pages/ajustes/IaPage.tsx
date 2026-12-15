@@ -5,7 +5,7 @@ import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { aiUsageReason } from "../../features/ai/budget-reason";
 import { UsageMeter } from "../../features/settings/UsageMeter";
 import { useWorkspaceOverview } from "../../features/settings/use-workspace-settings";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 function Usage({ usage }: { usage: AiUsage }) {
   const pauseReason = aiUsageReason(usage);

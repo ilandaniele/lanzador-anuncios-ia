@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { LaunchDto } from "../../../shared/schemas/launch";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 import { formatStart, plannedStart } from "./progress-model";
 import { fromLocalInputValue } from "./schedule";

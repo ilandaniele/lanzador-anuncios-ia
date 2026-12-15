@@ -1,5 +1,5 @@
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { MetaTesterRequest } from "../meta/MetaTesterRequest";
 import { metaErrorMessage } from "../meta/meta-errors";
 import { useStartConnect } from "../meta/use-meta-connections";

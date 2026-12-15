@@ -8,7 +8,7 @@ import {
   RedirectIfSession,
   Strip,
 } from "../../features/auth/AuthColumn";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError, apiFetch } from "../../lib/api";
 
 function requestReviewerLink(code: string) {

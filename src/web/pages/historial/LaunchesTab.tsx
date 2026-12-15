@@ -12,7 +12,7 @@ import {
   useLaunchHistory,
   type LaunchFilters as Filters,
 } from "../../features/history/use-history";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const OUTCOME_PARAM = "resultado";
 const SEARCH_PARAM = "q";

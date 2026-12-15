@@ -1,5 +1,5 @@
 import { ROLE_RANK, type Role } from "../../../shared/constants";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 
 export type SettingsSection = {
   section: string;

@@ -1,5 +1,5 @@
 import type { LaunchPlan } from "../../../shared/schemas/launch";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 
 const count = (amount: number, one: TextKey, many: TextKey) =>
   `${amount} ${t(amount === 1 ? one : many)}`;

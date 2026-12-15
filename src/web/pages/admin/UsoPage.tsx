@@ -5,7 +5,8 @@ import { AdminHeader } from "../../features/admin/AdminHeader";
 import { LoadMoreButton } from "../../features/admin/LoadMoreButton";
 import { useAdminUsage } from "../../features/admin/use-admin-reports";
 import { UsageTable } from "../../features/admin/UsageTable";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 
 export default function UsoPage() {
   const [month, setMonth] = useState("");
@@ -31,7 +32,7 @@ export default function UsoPage() {
               <p>
                 {t("adminUsage.today")}:{" "}
                 <strong className="tabular-nums">
-                  {neuronsToday.toLocaleString("es-AR")}
+                  {neuronsToday.toLocaleString(locale)}
                 </strong>
               </p>
             )}

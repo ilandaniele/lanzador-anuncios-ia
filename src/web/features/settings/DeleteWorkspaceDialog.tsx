@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import type { WorkspaceDto } from "../../../shared/schemas/workspaces";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { deleteWorkspaceErrorMessage } from "./settings-errors";
 import { useDeleteWorkspace } from "./use-workspace-settings";
 

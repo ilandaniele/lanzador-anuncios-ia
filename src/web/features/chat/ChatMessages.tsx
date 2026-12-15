@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { DraftCard } from "./DraftCard";
 import type { ChatLine } from "./use-chat-conversation";
 

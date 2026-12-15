@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { AuditDetail } from "./AuditDetail";
 import { actionLabel } from "./audit-model";
 

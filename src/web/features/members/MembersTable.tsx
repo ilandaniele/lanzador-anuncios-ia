@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { controlClass } from "../../components/classes";
 import { DataTable, type Column } from "../../components/DataTable";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { PendingAction } from "./ConfirmAction";
 import { memberErrorMessage } from "./member-errors";
 import { roleOptions } from "./role-options";

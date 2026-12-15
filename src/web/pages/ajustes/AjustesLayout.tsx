@@ -6,7 +6,7 @@ import {
 } from "../../features/settings/sections";
 import { SettingsNav } from "../../features/settings/SettingsNav";
 import { useWorkspaceRole } from "../../features/settings/use-workspace-role";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 export default function AjustesLayout() {
   const { workspaceId = "" } = useParams();

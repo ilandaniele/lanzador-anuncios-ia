@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
 import { AlertGrade, GRADES } from "../../components/AlertGrade";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { RULES_TAB_ID } from "../piloto/tabs";
 

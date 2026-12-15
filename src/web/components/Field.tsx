@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { labelClass } from "./classes";
 import { Icon } from "./Icon";
 

@@ -1,6 +1,6 @@
 import { AUDIT_ORIGINS } from "../../../shared/constants";
 import { Select } from "../../components/Select";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useMembers } from "../members/use-members";
 import type { AuditFilters as Filters } from "./use-history";
 

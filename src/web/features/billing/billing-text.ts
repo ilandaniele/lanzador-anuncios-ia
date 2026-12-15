@@ -1,19 +1,18 @@
 import { trialDaysLeft } from "../../../shared/billing";
 import type { ErrorCode } from "../../../shared/errors";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t, type TextKey } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
+import { fillText } from "../../lib/fill-template";
 
 const MESSAGE_KEYS: Partial<Record<ErrorCode, TextKey>> = {
   SUBSCRIPTION_ACTIVE: "billing.alreadyActive",
   CANCEL_AT_PROVIDER: "billing.cancelAtProvider",
 };
 
-const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "long" });
+export { fillText };
 
-export const fillText = (
-  template: string,
-  values: Record<string, string | number>,
-) => template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key]));
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
 
 export const formatBillingDate = (isoDate: string) =>
   dateFormat.format(new Date(isoDate));

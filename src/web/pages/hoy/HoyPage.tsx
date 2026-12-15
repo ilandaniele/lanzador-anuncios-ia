@@ -6,7 +6,7 @@ import { bulletinSummary } from "../../features/today/summary";
 import { TodayBody } from "../../features/today/TodayBody";
 import { TodayHeader } from "../../features/today/TodayHeader";
 import { useToday } from "../../features/today/use-today";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 function SkeletonSection({ rows }: { rows: number }) {
   return (

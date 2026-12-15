@@ -12,7 +12,7 @@ import { isRangeComplete } from "../../features/metrics/metrics-filters";
 import { RoasBar } from "../../features/metrics/RoasBar";
 import { tagLabel } from "../../features/metrics/tag-label";
 import { useWinningTags } from "../../features/metrics/use-winning-tags";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { MetricsTabProps } from "./tabs";
 
 const dimensionOptions = TAG_DIMENSIONS.map((value) => ({

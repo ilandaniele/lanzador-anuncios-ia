@@ -2,7 +2,7 @@ import { useState, type KeyboardEvent } from "react";
 import { CHAT_TEXT_MAX } from "../../../shared/schemas/chat";
 import { Button } from "../../components/Button";
 import { controlClass, cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const MAX_ROWS = 6;
 

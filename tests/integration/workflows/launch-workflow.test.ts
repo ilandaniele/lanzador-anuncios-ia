@@ -181,6 +181,33 @@ describe("POST /api/w/:wid/launches/:id/start", () => {
     await expectError(await start(context, planHash), 422, "BLOCKERS");
   });
 
+  it("returns the blocker lines with their params next to the fields", async () => {
+    const context = await setup(1);
+    const planHash = await simulate(context);
+    await db
+      .update(creatives)
+      .set({ status: "processing" })
+      .where(eq(creatives.id, context.images[0]!.id));
+
+    const response = await start(context, planHash);
+
+    const { error } = (await response.json()) as {
+      error: { fields: Record<string, string>; details: unknown };
+    };
+    expect(error.fields).toEqual({
+      CREATIVE_NOT_READY: "Anuncio 1: El creativo no terminó",
+    });
+    expect(error.details).toEqual({
+      blockers: [
+        {
+          code: "CREATIVE_NOT_READY",
+          text: "Anuncio 1: El creativo no terminó",
+          params: { adName: "Anuncio 1" },
+        },
+      ],
+    });
+  });
+
   it("returns 409 META_RECONNECT_REQUIRED when the token was revoked", async () => {
     const context = await setup(1);
     const planHash = await simulate(context);

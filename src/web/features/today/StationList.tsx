@@ -1,7 +1,7 @@
 import { useId } from "react";
 import type { TodayAccountDto } from "../../../shared/schemas/today";
 import { cardClass, cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { BusinessCard, type BusinessTone } from "./BusinessCard";
 import { groupStations } from "./group-stations";
 import { totalsByCurrency } from "./totals";

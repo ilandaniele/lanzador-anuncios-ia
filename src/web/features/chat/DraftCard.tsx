@@ -1,5 +1,5 @@
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useLaunch } from "../launch/use-draft";
 import { useSummaryRows } from "../launch/use-summary-rows";
 import { Icon } from "../../components/Icon";

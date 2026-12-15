@@ -1,5 +1,5 @@
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { FieldSpec } from "./rule-fields";
 
 const inlineControlClass = cx(

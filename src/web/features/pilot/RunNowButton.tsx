@@ -1,5 +1,5 @@
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatCountdown } from "../../lib/format-countdown";
 import { useCountdown } from "../auth/use-countdown";
 import { useRunPilot } from "./use-pilot-run";

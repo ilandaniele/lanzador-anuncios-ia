@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { TodayAccountDto } from "../../../shared/schemas/today";
 import { cardClass, cx } from "../../components/classes";
 import { HBar } from "../../components/HBar";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 import { Delta } from "../metrics/Delta";
 import { formatPercentPlain } from "../metrics/metric-format";

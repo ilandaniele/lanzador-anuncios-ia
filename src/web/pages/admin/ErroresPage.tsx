@@ -6,7 +6,7 @@ import { AdminHeader } from "../../features/admin/AdminHeader";
 import { ErrorsTable } from "../../features/admin/ErrorsTable";
 import { LoadMoreButton } from "../../features/admin/LoadMoreButton";
 import { useAdminErrors } from "../../features/admin/use-admin-reports";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const SOURCE_OPTIONS = [
   { value: "", label: t("adminErrors.allSources") },

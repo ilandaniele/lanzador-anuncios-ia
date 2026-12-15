@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { NavLink, useParams } from "react-router";
 import { focusRing } from "../components/classes";
 import { todayQueryOptions } from "../features/today/use-today";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { navItems, workspacePath } from "./nav-items";
 
 const BADGE_CAP = 9;

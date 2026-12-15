@@ -1,6 +1,6 @@
 import type { AssetDto } from "../../../shared/schemas/meta-connections";
 import type { StatusTone } from "../../components/Chip";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 
 const LAUNCH_CURRENCY = "USD";
 const ELIGIBLE_STATUSES = [1, 201];

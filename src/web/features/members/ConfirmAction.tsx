@@ -2,7 +2,7 @@ import type { InvitationDto } from "../../../shared/schemas/invitations";
 import type { MemberDto } from "../../../shared/schemas/members";
 import { ConfirmDialog, type ReceiptRow } from "../../components/ConfirmDialog";
 import { useToast } from "../../components/Toast";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { memberErrorMessage } from "./member-errors";
 import {
   useRemoveMember,

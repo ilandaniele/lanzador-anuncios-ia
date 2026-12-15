@@ -3,7 +3,7 @@ import { workspaceNameRequestSchema } from "../../../shared/schemas/workspaces";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/TextField";
 import { ApiError } from "../../lib/api";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { OnboardingLayout } from "./OnboardingLayout";
 import { useCreateWorkspace } from "./use-create-workspace";
 

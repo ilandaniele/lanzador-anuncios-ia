@@ -4,7 +4,7 @@ import { CopyGenerator } from "../../features/ai/CopyGenerator";
 import { SuggestionCard } from "../../features/ai/SuggestionCard";
 import { useSavedCopies } from "../../features/launch/use-product-copies";
 import { useCanEdit } from "../../features/products/use-can-edit";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type CopysTabProps = { workspaceId: string; productId: string };
 

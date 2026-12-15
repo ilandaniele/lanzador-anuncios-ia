@@ -1,6 +1,6 @@
 import { ToggleChip } from "../../components/Chip";
 import { cx, labelClass } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 
 const PRESET_MINOR_AMOUNTS = [1000, 2000, 5000, 10000];

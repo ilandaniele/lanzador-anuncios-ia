@@ -48,7 +48,10 @@ export async function startLaunch(
     const fields = Object.fromEntries(
       plan.blockers.map(({ code, text }) => [code, text]),
     );
-    throw new AppError(422, "BLOCKERS", { fields });
+    throw new AppError(422, "BLOCKERS", {
+      fields,
+      details: { blockers: plan.blockers },
+    });
   }
   if (plan.planHash !== planHash) throw conflict("PLAN_CHANGED");
   const params = firstSegmentParams(scope, id, launch.attempt + 1);

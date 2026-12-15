@@ -1,11 +1,12 @@
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { actionLabel } from "../history/audit-model";
 import { BulletinSection } from "./BulletinSection";
 import { SectionLink } from "./SectionLink";
 
-const whenFormat = new Intl.DateTimeFormat("es-AR", {
+const whenFormat = new Intl.DateTimeFormat(locale, {
   day: "2-digit",
   month: "2-digit",
   hour: "2-digit",

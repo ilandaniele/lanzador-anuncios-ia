@@ -8,7 +8,7 @@ import { accountHealth } from "../../features/launch/account-health";
 import { assetOptions } from "../../features/launch/asset-options";
 import type { StepProps } from "../../features/launch/step-types";
 import { useMetaAssets } from "../../features/launch/use-meta-assets";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 
 const NO_INSTAGRAM = "";

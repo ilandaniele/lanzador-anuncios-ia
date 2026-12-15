@@ -3,7 +3,8 @@ import type { LaunchListItemDto } from "../../../shared/schemas/launch";
 import { Button } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";
 import { DataTable, type Column } from "../../components/DataTable";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { statusLabel } from "../launch/progress-model";
 import { canActivateFromHistory, launchStatusTone } from "./launch-model";
@@ -43,7 +44,7 @@ export function LaunchesTable({
           to={workspacePath(workspaceId, `lanzador/${launch.id}`)}
           className="text-primary underline"
         >
-          {new Date(launch.createdAt).toLocaleString("es-AR")}
+          {new Date(launch.createdAt).toLocaleString(locale)}
         </Link>
       ),
     },

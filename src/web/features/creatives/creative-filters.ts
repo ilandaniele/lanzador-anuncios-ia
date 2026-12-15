@@ -3,7 +3,7 @@ import type {
   CreativeTags,
 } from "../../../shared/schemas/creatives";
 import { CREATIVE_SORTS } from "../../../shared/schemas/creatives";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { tagLabel } from "../metrics/tag-label";
 
 export type CreativeSort = (typeof CREATIVE_SORTS)[number];

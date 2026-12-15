@@ -23,7 +23,7 @@ import {
   type UploadEnvironment,
 } from "../../features/uploads/upload-environment";
 import { useCreativeStatuses } from "../../features/uploads/use-creative-statuses";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type Step4Props = StepProps & { environment?: UploadEnvironment };
 

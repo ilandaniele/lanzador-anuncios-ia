@@ -1,10 +1,11 @@
 import type { DailyPointDto } from "../../../shared/schemas/metrics";
 import { HBar } from "../../components/HBar";
 import { groupByCurrency } from "../../features/metrics/group-by-currency";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 
-const dayFormat = new Intl.DateTimeFormat("es-AR", {
+const dayFormat = new Intl.DateTimeFormat(locale, {
   day: "2-digit",
   month: "short",
   timeZone: "UTC",

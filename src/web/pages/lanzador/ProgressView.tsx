@@ -19,7 +19,7 @@ import {
   useLaunchProgress,
   useRetryFailed,
 } from "../../features/launch/use-launch-progress";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type ProgressViewProps = { workspaceId: string; launchId: string };
 

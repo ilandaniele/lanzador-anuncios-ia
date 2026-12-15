@@ -3,14 +3,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { LaunchListItemDto } from "../../../shared/schemas/launch";
 import { Button } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { qk } from "../../lib/query-keys";
 import { statusLabel } from "../launch/progress-model";
 import { ActivateLaunch } from "./ActivateLaunch";
 import { BulletinSection } from "./BulletinSection";
 import { canActivate, launchTone } from "./launch-tone";
 
-const dateFormat = new Intl.DateTimeFormat("es-AR", { dateStyle: "short" });
+const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "short" });
 
 type LatestLaunchesProps = {
   workspaceId: string;

@@ -5,7 +5,7 @@ import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { isRangeComplete } from "../../features/metrics/metrics-filters";
 import { TOP_ADS_GRID_CLASS } from "../../features/metrics/TopAdCard";
 import { useTopAds } from "../../features/metrics/use-top-ads";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { MetricsTabProps } from "./tabs";
 
 const SKELETON_CARDS = 8;

@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useNavigate } from "react-router";
 import { Button, IconButton } from "../../components/Button";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { workspacePath } from "../../layout/nav-items";
 import { aiUsageReason, budgetExhaustedReason } from "../ai/budget-reason";
