@@ -52,7 +52,7 @@ function BudgetForm({
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {isNewCbo ? (
         <div className="flex flex-col gap-3">
           <MoneyInput

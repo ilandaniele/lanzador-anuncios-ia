@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Button } from "../../components/Button";
@@ -19,7 +20,7 @@ function ProductosContent({ workspaceId }: { workspaceId: string }) {
   return (
     <section aria-labelledby="productos-titulo">
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 id="productos-titulo" className="text-xl font-semibold">
+        <h1 id="productos-titulo" className={pageTitleClass}>
           {t("products.title")}
         </h1>
         {canEdit && (

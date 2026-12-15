@@ -40,7 +40,7 @@ export function Step3Product({
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <div className="flex items-end gap-2">
         <div className="flex-1">
           <Combobox

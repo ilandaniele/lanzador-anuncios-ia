@@ -1,6 +1,6 @@
 import { useNavigate, useParams, useSearchParams } from "react-router";
 import { buttonClass, Button } from "../../components/Button";
-import { cx, focusRing } from "../../components/classes";
+import { cx, focusRing, pageTitleClass } from "../../components/classes";
 import { EmptyState } from "../../components/EmptyState";
 import {
   applyFilters,
@@ -64,7 +64,7 @@ export default function MetricasPage() {
   return (
     <section aria-labelledby="metricas-titulo">
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 id="metricas-titulo" className="text-xl font-semibold">
+        <h1 id="metricas-titulo" className={pageTitleClass}>
           {t("nav.metricas")}
         </h1>
         {isRangeComplete(filters) && (

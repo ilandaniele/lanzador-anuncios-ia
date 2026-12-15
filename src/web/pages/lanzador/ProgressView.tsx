@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { useEffect, useState } from "react";
 import { Button, buttonClass } from "../../components/Button";
 import { ToggleChip } from "../../components/Chip";
@@ -60,7 +61,7 @@ export function ProgressView({ workspaceId, launchId }: ProgressViewProps) {
   return (
     <main className="flex max-w-[720px] flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">
+        <h1 className={pageTitleClass}>
           {t(
             finished
               ? "launchProgress.titleDone"

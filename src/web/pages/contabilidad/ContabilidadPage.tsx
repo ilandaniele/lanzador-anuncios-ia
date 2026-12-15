@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { useParams, useSearchParams } from "react-router";
 import { RANGE_PRESETS } from "../../../shared/insight-range";
 import { SegmentedControl } from "../../components/SegmentedControl";
@@ -29,7 +30,7 @@ export default function ContabilidadPage() {
         className="flex flex-col gap-8"
       >
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <h1 id="contabilidad-titulo" className="text-xl font-semibold">
+          <h1 id="contabilidad-titulo" className={pageTitleClass}>
             {t("accounting.title")}
           </h1>
           <SegmentedControl

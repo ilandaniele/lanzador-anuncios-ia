@@ -35,7 +35,14 @@ function worstStatus(connections: ConnectionDto[]) {
     );
 }
 
-const pillClass = `flex min-h-10 items-center gap-2 rounded-xs text-sm transition-transform duration-fast ease-out active:scale-[0.97] ${focusRing}`;
+const GRADE_SURFACE: Record<Grade, string> = {
+  ok: "bg-gain-soft",
+  watch: "bg-warn-soft",
+  warn: "bg-warn-soft",
+  severe: "bg-loss-soft",
+};
+
+const pillClass = `flex min-h-10 items-center gap-2 rounded-full px-3 text-sm transition-transform duration-fast ease-out active:scale-[0.97] ${focusRing}`;
 
 export function MetaStatusPill({ workspaceId }: { workspaceId: string }) {
   const connections = useConnections(workspaceId);
@@ -55,14 +62,17 @@ export function MetaStatusPill({ workspaceId }: { workspaceId: string }) {
     );
 
   const status = worstStatus(connections.data);
+  const grade = TONE_GRADE[status.tone];
   return (
     <Link
       to={connectionsPath}
-      aria-label={`${t("shell.metaStatus.label")}: ${status.label}`}
-      className={`${pillClass} text-ink-muted hover-fine:text-ink`}
+      className={`${pillClass} ${GRADE_SURFACE[grade]} text-ink`}
     >
-      <span className="hidden sm:inline">{t("shell.metaStatus.name")}</span>
-      <AlertGrade grade={TONE_GRADE[status.tone]} label={status.label} />
+      <span className="max-sm:sr-only">
+        <span className="sr-only">{t("shell.metaStatus.labelLead")}</span>{" "}
+        {t("shell.metaStatus.name")}
+      </span>{" "}
+      <AlertGrade grade={grade} label={status.label} />
     </Link>
   );
 }

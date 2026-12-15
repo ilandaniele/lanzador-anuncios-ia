@@ -23,18 +23,23 @@ export function WizardFooter({
   nextBlockedReason,
 }: WizardFooterProps) {
   return (
-    <footer className="sticky bottom-0 mt-6 flex items-center justify-between gap-4 border-t border-rule bg-paper py-3">
-      <div>
+    <footer className="sticky bottom-[calc(64px+env(safe-area-inset-bottom))] z-10 mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 before:absolute before:inset-y-0 before:left-1/2 before:-z-10 before:w-screen before:-translate-x-1/2 before:border-t before:border-rule before:bg-surface md:bottom-0">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {onBack && (
           <Button variant="secondary" onClick={onBack}>
             {t("launcher.back")}
           </Button>
         )}
+        {onNext && nextBlockedReason && (
+          <p aria-hidden="true" className="text-sm font-medium text-warn">
+            {nextBlockedReason}
+          </p>
+        )}
       </div>
-      <p role="status" className="text-xs text-ink-muted">
-        {t(SAVE_LABELS[saveState])}
-      </p>
-      <div>
+      <div className="ml-auto flex items-center gap-4">
+        <p role="status" className="text-sm text-ink-muted">
+          {t(SAVE_LABELS[saveState])}
+        </p>
         {onNext && (
           <Button onClick={onNext} disabledReason={nextBlockedReason}>
             {t("launcher.next")}

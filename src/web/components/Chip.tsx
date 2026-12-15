@@ -4,8 +4,14 @@ import { gradeBarClass } from "./AlertGrade";
 import { cx, focusRing } from "./classes";
 import { Icon } from "./Icon";
 
-const chipBase =
-  "inline-flex items-center gap-1 rounded-xs border px-2 py-0.5 text-sm";
+const chipBase = "inline-flex items-center gap-1 border text-sm";
+
+const tagClass = cx(chipBase, "rounded-xs px-2 py-0.5");
+
+const pillClass = cx(
+  chipBase,
+  "min-h-9 rounded-full px-3 pointer-coarse:min-h-11",
+);
 
 type ToggleChipProps = {
   pressed: boolean;
@@ -27,11 +33,11 @@ export function ToggleChip({
       disabled={disabled}
       onClick={() => onToggle(!pressed)}
       className={cx(
-        chipBase,
+        pillClass,
         "disabled:text-ink-subtle",
         pressed
-          ? "border-primary bg-primary-soft text-ink"
-          : "border-rule-strong bg-surface text-ink",
+          ? "border-primary bg-primary-soft font-semibold text-ink"
+          : "border-rule-strong bg-surface text-ink hover-fine:border-primary",
         focusRing,
       )}
     >
@@ -48,7 +54,7 @@ type RemovableChipProps = {
 
 export function RemovableChip({ label, onRemove }: RemovableChipProps) {
   return (
-    <span className={cx(chipBase, "border-rule-strong bg-surface text-ink")}>
+    <span className={cx(tagClass, "border-rule-strong bg-surface text-ink")}>
       {label}
       <button
         type="button"
@@ -87,7 +93,7 @@ export function StatusChip({ tone, children }: StatusChipProps) {
 
 export function NeutralChip({ children }: { children: ReactNode }) {
   return (
-    <span className={cx(chipBase, "border-rule-strong text-ink")}>
+    <span className={cx(tagClass, "border-rule-strong text-ink")}>
       {children}
     </span>
   );

@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { Skeleton } from "../../components/Skeleton";
 import { t } from "../../i18n/es-AR";
 import { RunNowButton } from "./RunNowButton";
@@ -18,7 +19,7 @@ export function PilotHeader({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 id="piloto-titulo" className="text-xl font-semibold">
+        <h1 id="piloto-titulo" className={pageTitleClass}>
           {t("pilot.title")}
         </h1>
         {lastRun.isSuccess && (

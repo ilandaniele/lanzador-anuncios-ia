@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { t } from "../../i18n/es-AR";
 import { RefreshControl } from "./RefreshControl";
 
@@ -27,30 +28,24 @@ export function TodayHeader({
 }: TodayHeaderProps) {
   const today = new Date();
   return (
-    <header className="mb-8 border-b border-hairline pb-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">{t("nav.hoy")}</h1>
-          <time
-            dateTime={today.toISOString()}
-            className="text-sm uppercase tracking-wide text-ink-muted"
-          >
-            {dateFormat.format(today)}
-          </time>
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+      <div>
+        <div className={pageTitleClass}>
+          <h1 className="inline">{t("nav.hoy")}</h1>
+          <span aria-hidden="true">, </span>
+          <time dateTime={today.toISOString()}>{dateFormat.format(today)}</time>
         </div>
-        <div className="flex items-center gap-3">
-          {updatedAt && (
-            <p className="text-sm text-ink-muted">
-              {t("hoy.updatedAt")} {timeFormat.format(new Date(updatedAt))}
-              {stale && ` · ${t("hoy.stale")}`}
-            </p>
-          )}
-          <RefreshControl workspaceId={workspaceId} />
-        </div>
+        {summary && (
+          <p className="mt-1 max-w-prose text-ink-muted">{summary}</p>
+        )}
+        {updatedAt && (
+          <p className="mt-1 text-sm text-ink-muted">
+            {t("hoy.updatedAt")} {timeFormat.format(new Date(updatedAt))}
+            {stale && ` · ${t("hoy.stale")}`}
+          </p>
+        )}
       </div>
-      {summary && (
-        <p className="mt-3 max-w-prose text-lg text-balance">{summary}</p>
-      )}
+      <RefreshControl workspaceId={workspaceId} />
     </header>
   );
 }

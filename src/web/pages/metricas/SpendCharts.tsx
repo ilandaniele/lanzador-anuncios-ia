@@ -3,6 +3,7 @@ import type {
   DailyPointDto,
   ProductSpendDto,
 } from "../../../shared/schemas/metrics";
+import { cardClass, cx } from "../../components/classes";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { t, type TextKey } from "../../i18n/es-AR";
 import { DailySpend } from "./DailySpend";
@@ -30,8 +31,8 @@ function ChartSection({
   children,
 }: ChartSectionProps) {
   return (
-    <section className="mt-8">
-      <h2 className="mb-3 text-lg font-semibold">{t(title)}</h2>
+    <section className={cx(cardClass, "mt-6 p-5")}>
+      <h2 className="mb-3 text-lg font-bold">{t(title)}</h2>
       {loading ? (
         <SkeletonRegion label={t(loadingLabel)} className="flex flex-col gap-3">
           {Array.from({ length: SKELETON_ROWS }, (_, index) => (

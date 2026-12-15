@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cx, focusRing } from "./classes";
+import { cx, focusRing, labelClass } from "./classes";
 
 type OptionCardProps = {
   name: string;
@@ -48,7 +48,7 @@ type OptionCardGroupProps = {
 export function OptionCardGroup({ legend, children }: OptionCardGroupProps) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 font-medium">{legend}</legend>
+      <legend className={cx(labelClass, "mb-1")}>{legend}</legend>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{children}</div>
     </fieldset>
   );

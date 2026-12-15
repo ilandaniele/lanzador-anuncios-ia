@@ -20,7 +20,7 @@ export function SettingsGate({
 
   if (overview.isPending)
     return (
-      <SkeletonRegion label={t("common.loading")} className="max-w-[720px]">
+      <SkeletonRegion label={t("common.loading")}>
         <Skeleton className="h-24" />
       </SkeletonRegion>
     );

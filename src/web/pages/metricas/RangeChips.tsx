@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cx, labelClass } from "../../components/classes";
 import {
   RANGE_OPTIONS,
   type RangeOption,
@@ -15,9 +16,7 @@ export function RangeChips({ value, onChange }: RangeChipsProps) {
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
-      <legend className="mb-1 font-medium text-ink">
-        {t("metrics.range")}
-      </legend>
+      <legend className={cx(labelClass, "mb-1")}>{t("metrics.range")}</legend>
       <div className="flex flex-wrap gap-2">
         {RANGE_OPTIONS.map((option) => (
           <label key={option} className="relative flex">

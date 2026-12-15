@@ -1,9 +1,9 @@
-import { Link } from "react-router";
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
 import { t } from "../../i18n/es-AR";
 import { workspacePath } from "../../layout/nav-items";
 import { actionLabel } from "../history/audit-model";
 import { BulletinSection } from "./BulletinSection";
+import { SectionLink } from "./SectionLink";
 
 const whenFormat = new Intl.DateTimeFormat("es-AR", {
   day: "2-digit",
@@ -28,12 +28,9 @@ export function ActivityList({
       title={t("bulletin.activity.title")}
       className={className}
       aside={
-        <Link
-          to={workspacePath(workspaceId, "historial")}
-          className="text-primary underline underline-offset-2"
-        >
+        <SectionLink to={workspacePath(workspaceId, "historial")}>
           {t("bulletin.activity.viewAll")}
-        </Link>
+        </SectionLink>
       }
     >
       {entries.length === 0 ? (

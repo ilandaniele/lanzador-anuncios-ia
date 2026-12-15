@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { StatusChip } from "../../components/Chip";
@@ -80,7 +81,7 @@ function ProductFormPageContent({
         {t("products.back")}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 id="producto-titulo" className="text-xl font-semibold">
+        <h1 id="producto-titulo" className={pageTitleClass}>
           {t(isNew ? "products.form.titleNew" : "products.form.titleEdit")}
         </h1>
         {product.data?.archived && (

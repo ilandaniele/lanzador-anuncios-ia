@@ -1,4 +1,5 @@
 import { ToggleChip } from "../../components/Chip";
+import { cx, labelClass } from "../../components/classes";
 import { t } from "../../i18n/es-AR";
 import { formatMoney } from "../../lib/money";
 
@@ -23,7 +24,7 @@ export function BudgetPresets({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 text-sm text-ink-muted">
+      <legend className={cx(labelClass, "mb-1")}>
         {t("launcher.step5.presetsLegend")}
       </legend>
       <ul className="flex flex-wrap gap-2">

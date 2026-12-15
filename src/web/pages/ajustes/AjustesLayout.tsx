@@ -1,4 +1,5 @@
 import { Outlet, useMatch, useParams } from "react-router";
+import { cardClass, cx, pageTitleClass } from "../../components/classes";
 import {
   canSeeSection,
   settingsSections,
@@ -17,10 +18,12 @@ export default function AjustesLayout() {
 
   return (
     <main>
-      <h1 className="mb-4 text-2xl font-semibold">{t("nav.ajustes")}</h1>
+      <h1 className={cx(pageTitleClass, "mb-4")}>{t("nav.ajustes")}</h1>
       <div className="flex flex-col gap-6 lg:flex-row">
         <SettingsNav workspaceId={workspaceId} role={role} />
-        <div className="min-w-0 max-w-[640px] flex-1">
+        <div
+          className={`w-full min-w-0 max-w-[720px] flex-1 self-start p-5 md:p-6 ${cardClass}`}
+        >
           {forbidden ? (
             <p role="alert">{t("settings.forbidden")}</p>
           ) : (

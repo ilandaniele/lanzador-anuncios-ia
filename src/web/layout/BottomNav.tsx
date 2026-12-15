@@ -6,9 +6,9 @@ import { bottomItems, moreItems, workspacePath } from "./nav-items";
 import type { NavItem } from "./nav-items";
 
 const pressClass =
-  "text-sm uppercase transition-transform duration-fast ease-out active:scale-[0.97]";
+  "text-sm transition-transform duration-fast ease-out active:scale-[0.97]";
 
-const moreLinkClass = `flex h-12 items-center border-l-[3px] px-4 tracking-wide ${pressClass} ${focusRing}`;
+const moreLinkClass = `flex h-12 items-center border-l-[3px] px-4 ${pressClass} ${focusRing}`;
 
 const tabClass = `flex h-full flex-1 items-center justify-center px-1 ${pressClass} ${focusRing}`;
 
@@ -51,7 +51,7 @@ export function BottomNav() {
   }, [moreOpen]);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-20 md:hidden">
       {moreOpen && (
         <nav
           id="more-sections"
@@ -64,7 +64,7 @@ export function BottomNav() {
               workspaceId={workspaceId}
               onNavigate={close}
               className={(isActive) =>
-                `${moreLinkClass} ${isActive ? "border-ink font-semibold" : "text-ink-muted hover-fine:text-ink hover-fine:bg-surface-sunken border-transparent"}`
+                `${moreLinkClass} ${isActive ? "border-primary text-primary font-semibold" : "text-ink-muted hover-fine:text-ink hover-fine:bg-surface-sunken border-transparent"}`
               }
             />
           </ul>
@@ -72,7 +72,7 @@ export function BottomNav() {
       )}
       <nav
         aria-label={t("nav.mobileLabel")}
-        className="border-hairline bg-paper border-t pb-[env(safe-area-inset-bottom)]"
+        className="border-hairline bg-surface border-t pb-[env(safe-area-inset-bottom)]"
       >
         <ul className="flex h-16">
           <NavItems
@@ -81,7 +81,7 @@ export function BottomNav() {
             onNavigate={close}
             className={(isActive) =>
               `${tabClass} ${
-                isActive ? "text-ink font-semibold" : "text-ink-muted"
+                isActive ? "text-primary font-semibold" : "text-ink-muted"
               }`
             }
           />

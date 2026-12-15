@@ -85,7 +85,7 @@ function ReviewForm({ workspaceId, draft, settings }: ReviewFormProps) {
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <ReviewReceipt rows={rows} />
       <AdPreviewList
         workspaceId={workspaceId}

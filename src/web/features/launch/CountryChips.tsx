@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { cx, labelClass } from "../../components/classes";
 import { Button } from "../../components/Button";
 import { RemovableChip } from "../../components/Chip";
 import { Input } from "../../components/TextField";
@@ -28,7 +29,7 @@ export function CountryChips({ countries, onChange }: CountryChipsProps) {
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 font-medium">
+      <legend className={cx(labelClass, "mb-1")}>
         {t("launcher.step5.countriesLegend")}
       </legend>
       <ul className="flex flex-wrap gap-2">

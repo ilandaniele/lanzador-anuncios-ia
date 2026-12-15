@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cx, labelClass } from "../../components/classes";
 import type { ProductDto } from "../../../shared/schemas/products";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
@@ -40,7 +41,7 @@ export function CopyPicker({
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-1 font-medium">
+      <legend className={cx(labelClass, "mb-1")}>
         {t("launcher.step3.copiesLegend")}
       </legend>
       <p className="text-ink-muted">{t("launcher.step3.copiesHint")}</p>

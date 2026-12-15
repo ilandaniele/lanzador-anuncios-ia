@@ -20,7 +20,10 @@ export function AskAiButton({
       disabledReason={aiUsageReason(usage) ?? undefined}
       onClick={onClick}
     >
-      {t("chat.open")}
+      <span>
+        <span className="max-sm:sr-only">{t("chat.openLead")}</span>{" "}
+        {t("chat.openShort")}
+      </span>
       <kbd
         aria-hidden="true"
         className="text-ink-subtle hidden text-sm xl:inline"

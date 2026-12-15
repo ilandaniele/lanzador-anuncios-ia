@@ -30,7 +30,8 @@ const esAR = {
     themeToLight: "Activar modo claro",
   },
   chat: {
-    open: "Pedile a la IA",
+    openLead: "Pedile a la",
+    openShort: "IA",
     panelLabel: "Chat con la IA",
     limits: "Arma borradores. No lanza ni cambia presupuestos.",
     newConversation: "Nueva conversación",

@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -144,7 +145,7 @@ export default function CreativosPage({
 
   return (
     <section aria-labelledby="creativos-titulo">
-      <h1 id="creativos-titulo" className="mb-4 text-xl font-semibold">
+      <h1 id="creativos-titulo" className={cx(pageTitleClass, "mb-4")}>
         {t("nav.creativos")}
       </h1>
       {assets.isError && (

@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { Tabs } from "../../components/Tabs";
@@ -20,7 +21,7 @@ export default function HistorialPage() {
   return (
     <ToastProvider>
       <section aria-labelledby="historial-titulo">
-        <h1 id="historial-titulo" className="mb-4 text-xl font-semibold">
+        <h1 id="historial-titulo" className={cx(pageTitleClass, "mb-4")}>
           {t("history.title")}
         </h1>
         <Tabs

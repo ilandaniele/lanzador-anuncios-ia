@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { Input } from "../../components/TextField";
 import { AdminHeader } from "../../features/admin/AdminHeader";
@@ -16,7 +17,7 @@ export default function UsoPage() {
       <AdminHeader />
       <main className="p-4">
         <section aria-labelledby="uso-titulo">
-          <h1 id="uso-titulo" className="mb-4 text-xl font-semibold">
+          <h1 id="uso-titulo" className={cx(pageTitleClass, "mb-4")}>
             {t("adminUsage.title")}
           </h1>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-4">

@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import type { PartialLaunchDraft } from "../../../shared/schemas/launch";
@@ -7,6 +8,7 @@ import { useDraftAutosave } from "../../features/launch/use-draft";
 import { WizardFooter } from "../../features/launch/WizardFooter";
 import { t } from "../../i18n/es-AR";
 import { LiveSummary } from "./LiveSummary";
+import { StepCard } from "./StepCard";
 import { WIZARD_STEPS } from "./wizard-steps";
 
 type WizardShellProps = {
@@ -56,8 +58,8 @@ export function WizardShell({
   }
 
   return (
-    <main>
-      <h1 className="mb-4 text-2xl font-semibold">{t("launcher.title")}</h1>
+    <main className="mx-auto flex max-w-[1180px] flex-col md:-mb-8 md:min-h-[calc(100dvh-128px)]">
+      <h1 className={cx(pageTitleClass, "mb-4")}>{t("launcher.title")}</h1>
       <Stepper
         currentIndex={current}
         onSelect={goTo}
@@ -67,25 +69,31 @@ export function WizardShell({
           reachable: index <= lastAllowed,
         }))}
       />
-      <div className="mt-6 flex flex-col gap-6 lg:flex-row-reverse">
+      <div className="my-6 flex flex-col gap-6 lg:flex-row-reverse">
         <LiveSummary
           workspaceId={workspaceId}
           draft={draft}
           onSelectStep={(index) => goTo(Math.min(index, lastAllowed))}
         />
-        <section className="min-w-0 flex-1">
-          {Step ? (
-            <Step
-              key={current}
-              workspaceId={workspaceId}
-              draft={draft}
-              update={update}
-              setBlockReason={setBlockReason}
-            />
-          ) : (
-            <p>{t("launcher.stepUnavailable")}</p>
-          )}
-        </section>
+        <div className="min-w-0 flex-1">
+          <StepCard
+            number={current + 1}
+            title={t(step.label)}
+            complete={step.isComplete(draft)}
+          >
+            {Step ? (
+              <Step
+                key={current}
+                workspaceId={workspaceId}
+                draft={draft}
+                update={update}
+                setBlockReason={setBlockReason}
+              />
+            ) : (
+              <p>{t("launcher.stepUnavailable")}</p>
+            )}
+          </StepCard>
+        </div>
       </div>
       <WizardFooter
         saveState={saveState}

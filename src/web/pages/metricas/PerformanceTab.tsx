@@ -1,4 +1,5 @@
 import { Button } from "../../components/Button";
+import { cardClass, cx } from "../../components/classes";
 import { ToastProvider } from "../../components/Toast";
 import { filterCaption } from "../../features/metrics/filter-caption";
 import {
@@ -78,15 +79,17 @@ export default function PerformanceTab({
           products={first?.products}
         />
       )}
-      {isMobile ? (
-        <MetricsList {...view} />
-      ) : (
-        <MetricsTable
-          {...view}
-          sort={filters.sort ?? DEFAULT_SORT}
-          onSortChange={(sort) => onFiltersChange({ sort })}
-        />
-      )}
+      <div className={cx(cardClass, "mt-6 px-5 py-3")}>
+        {isMobile ? (
+          <MetricsList {...view} />
+        ) : (
+          <MetricsTable
+            {...view}
+            sort={filters.sort ?? DEFAULT_SORT}
+            onSortChange={(sort) => onFiltersChange({ sort })}
+          />
+        )}
+      </div>
       {metrics.hasNextPage && (
         <div className="mt-4 flex justify-center">
           <Button

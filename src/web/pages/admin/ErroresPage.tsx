@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { ERROR_SOURCES, type ErrorSource } from "../../../shared/constants";
 import { Select } from "../../components/Select";
@@ -24,7 +25,7 @@ export default function ErroresPage() {
       <AdminHeader />
       <main className="p-4">
         <section aria-labelledby="errores-titulo">
-          <h1 id="errores-titulo" className="mb-4 text-xl font-semibold">
+          <h1 id="errores-titulo" className={cx(pageTitleClass, "mb-4")}>
             {t("adminErrors.title")}
           </h1>
           <div className="mb-4">

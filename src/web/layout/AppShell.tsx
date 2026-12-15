@@ -6,6 +6,7 @@ import { ChatPanel } from "../features/chat/ChatPanel";
 import { useChatPanel } from "../features/chat/use-chat-panel";
 import { t } from "../i18n/es-AR";
 import { BottomNav } from "./BottomNav";
+import { BrandMark } from "./BrandMark";
 import { LaunchIndicator } from "./LaunchIndicator";
 import { MetaStatusPill } from "./MetaStatusPill";
 import { TopNav } from "./TopNav";
@@ -39,20 +40,22 @@ export default function AppShell() {
   return (
     <div
       className={cx(
-        "bg-paper text-ink min-h-screen",
+        "bg-paper text-ink min-h-screen overflow-x-clip",
         chat.open && "xl:pr-[400px]",
       )}
     >
       <SkipLink />
-      <header className="border-hairline bg-surface sticky top-0 z-30 border-b">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 md:px-6">
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            <span className="text-primary hidden shrink-0 text-lg font-bold tracking-tight sm:inline">
+      <header className="border-hairline bg-surface sticky top-0 z-30 @container border-b">
+        <div className="flex flex-wrap items-center gap-x-3 px-4 md:px-6">
+          <div className="flex h-14 min-w-0 flex-1 items-center gap-3 @min-[1650px]:h-16 @min-[1650px]:flex-none">
+            <span className="hidden shrink-0 items-center gap-2.5 text-lg font-bold tracking-tight sm:flex">
+              <BrandMark />
               {t("layout.brand")}
             </span>
             <WorkspaceSwitcher />
           </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <TopNav />
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3 @min-[1650px]:ml-auto">
             <MetaStatusPill workspaceId={workspaceId} />
             <LaunchIndicator workspaceId={workspaceId} />
             {chat.canChat && (
@@ -62,12 +65,11 @@ export default function AppShell() {
             <ThemeToggle />
           </div>
         </div>
-        <TopNav />
       </header>
       <div
         id={CONTENT_ID}
         tabIndex={-1}
-        className="mx-auto max-w-[1440px] px-4 pt-4 pb-[calc(80px+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-8"
+        className="mx-auto max-w-[1388px] px-4 pt-4 pb-[calc(80px+env(safe-area-inset-bottom))] outline-none md:px-6 md:pt-6 md:pb-8"
       >
         <Outlet />
       </div>
