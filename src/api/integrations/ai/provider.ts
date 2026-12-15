@@ -26,6 +26,7 @@ export interface GenerateTextInput {
   system?: string;
   prompt: string;
   json?: boolean;
+  jsonSchema?: Record<string, unknown>;
   maxTokens?: number;
 }
 

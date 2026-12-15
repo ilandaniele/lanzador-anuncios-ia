@@ -167,12 +167,27 @@ const toWireMessage = (message: AiMessage): Dict => {
 const withSystem = (system: string | undefined, rest: Dict[]): Dict[] =>
   system ? [{ role: "system", content: system }, ...rest] : rest;
 
+const toResponseFormat = ({
+  json,
+  jsonSchema,
+}: {
+  json?: boolean;
+  jsonSchema?: Dict;
+}): Dict => {
+  if (jsonSchema) {
+    return {
+      response_format: { type: "json_schema", json_schema: jsonSchema },
+    };
+  }
+  return json ? { response_format: { type: "json_object" } } : {};
+};
+
 const buildInputs = (
   messages: Dict[],
-  options: { json?: boolean; maxTokens?: number },
+  options: { json?: boolean; jsonSchema?: Dict; maxTokens?: number },
 ): Dict => ({
   messages,
-  ...(options.json ? { response_format: { type: "json_object" } } : {}),
+  ...toResponseFormat(options),
   ...(options.maxTokens ? { max_tokens: options.maxTokens } : {}),
 });
 

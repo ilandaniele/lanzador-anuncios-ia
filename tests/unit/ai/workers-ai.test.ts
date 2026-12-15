@@ -89,6 +89,20 @@ describe("generateText", () => {
     });
   });
 
+  it("sends the JSON schema so the model cannot skip required items", async () => {
+    const { run, provider } = providerWith({ response: { variants: [1] } });
+    const jsonSchema = {
+      type: "object",
+      properties: { variants: { type: "array", minItems: 1 } },
+    };
+
+    await provider.generateText({ prompt: "p", jsonSchema });
+
+    expect(run.mock.calls[0]![1]).toMatchObject({
+      response_format: { type: "json_schema", json_schema: jsonSchema },
+    });
+  });
+
   it("estimates tokens when the model reports no usage", async () => {
     const { provider } = providerWith({ response: "abcdefgh" });
 
