@@ -64,3 +64,45 @@ export const patchAssetsRequestSchema = z.object({
 export type PatchAssetsRequest = z.infer<typeof patchAssetsRequestSchema>;
 
 export const disconnectRequestSchema = z.object({ confirm: z.literal(true) });
+
+const pagePostSchema = z.object({
+  id: z.string(),
+  message: z.string().nullable(),
+  createdTime: z.iso.datetime(),
+  permalinkUrl: z.url().nullable(),
+  pictureUrl: z.url().nullable(),
+});
+
+export const pageContentSchema = z.object({
+  page: z.object({
+    metaId: z.string(),
+    name: z.string(),
+    pictureUrl: z.url().nullable(),
+    followersCount: z.int().nullable(),
+  }),
+  posts: z.array(pagePostSchema),
+});
+export type PageContentDto = z.infer<typeof pageContentSchema>;
+
+const businessAssetSchema = z.object({
+  kind: z.enum(["ad_account", "page"]),
+  metaId: z.string(),
+  name: z.string(),
+  assetId: z.string().nullable(),
+});
+
+export const metaBusinessSchema = z.object({
+  metaId: z.string(),
+  name: z.string(),
+});
+export type MetaBusinessDto = z.infer<typeof metaBusinessSchema>;
+
+export const metaBusinessesResponseSchema = z.object({
+  data: z.array(metaBusinessSchema),
+});
+
+export const metaBusinessAssetsSchema = z.object({
+  business: metaBusinessSchema,
+  assets: z.array(businessAssetSchema),
+});
+export type MetaBusinessAssetsDto = z.infer<typeof metaBusinessAssetsSchema>;

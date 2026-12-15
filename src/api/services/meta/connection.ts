@@ -49,6 +49,18 @@ export function graphForConnection(
   });
 }
 
+export const graphForPageToken = (
+  env: ConnectionEnv,
+  scope: Scope,
+  connectionId: string,
+  token: string,
+) =>
+  createGraph(env, {
+    token,
+    connectionId,
+    workspaceId: scope.workspaceId,
+  });
+
 export const decryptConnectionToken = (
   env: ConnectionEnv,
   workspaceId: string,

@@ -89,6 +89,14 @@ export async function syncDiscoveredAssets(
   await orm.batch(assetSyncStatements(orm, scope, connectionId, assets, at));
 }
 
+const connectionAuthColumns = {
+  id: metaConnections.id,
+  status: sql<ConnectionStatus>`${metaConnections.status}`,
+  tokenCiphertext: metaConnections.tokenCiphertext,
+  tokenIv: metaConnections.tokenIv,
+  tokenKeyVersion: metaConnections.tokenKeyVersion,
+};
+
 export async function findEnabledAdAccount(
   db: D1Database,
   scope: Scope,
@@ -104,13 +112,7 @@ export async function findEnabledAdAccount(
         timezoneName: metaAssets.timezoneName,
         accountStatus: metaAssets.accountStatus,
       },
-      connection: {
-        id: metaConnections.id,
-        status: sql<ConnectionStatus>`${metaConnections.status}`,
-        tokenCiphertext: metaConnections.tokenCiphertext,
-        tokenIv: metaConnections.tokenIv,
-        tokenKeyVersion: metaConnections.tokenKeyVersion,
-      },
+      connection: connectionAuthColumns,
     })
     .from(metaAssets)
     .innerJoin(metaConnections, eq(metaConnections.id, metaAssets.connectionId))
@@ -121,6 +123,30 @@ export async function findEnabledAdAccount(
         eq(metaAssets.id, assetId),
         eq(metaAssets.kind, "ad_account"),
         eq(metaAssets.enabled, 1),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export async function findPageAsset(
+  db: D1Database,
+  scope: Scope,
+  assetId: string,
+) {
+  const [row] = await drizzle(db)
+    .select({
+      asset: { id: metaAssets.id, metaId: metaAssets.metaId },
+      connection: connectionAuthColumns,
+    })
+    .from(metaAssets)
+    .innerJoin(metaConnections, eq(metaConnections.id, metaAssets.connectionId))
+    .where(
+      and(
+        inWorkspace(metaAssets, scope),
+        inWorkspace(metaConnections, scope),
+        eq(metaAssets.id, assetId),
+        eq(metaAssets.kind, "page"),
       ),
     )
     .limit(1);
