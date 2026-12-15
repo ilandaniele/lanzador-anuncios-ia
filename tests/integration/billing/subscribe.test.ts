@@ -39,7 +39,7 @@ const subscribe = (
     as,
     method: "POST",
     body,
-    env,
+    env: { BILLING_PROVIDER: "mercadopago", ...env },
   });
 
 function captureCreate(overrides: { initPoint?: string } = {}) {
