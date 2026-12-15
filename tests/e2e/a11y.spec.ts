@@ -171,6 +171,18 @@ signedIn.describe("signed-in pages", () => {
     });
   }
 
+  signedIn("settings tabs show the active tab at 320 px", async ({ page }) => {
+    await page.setViewportSize(REFLOW_VIEWPORT);
+    await open(page, `/w/${WORKSPACE_ID}/ajustes/facturacion`, "Ajustes");
+
+    await expect(
+      page
+        .getByRole("navigation", { name: "Secciones de ajustes" })
+        .getByRole("link", { name: "Facturación" }),
+    ).toBeInViewport({ ratio: 1 });
+    await expectNoHorizontalScroll(page);
+  });
+
   for (const { name, id } of PROGRESS_LAUNCHES) {
     const progressPath = `/w/${WORKSPACE_ID}/lanzador/${id}`;
 
