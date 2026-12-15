@@ -123,3 +123,19 @@ Texto para "Testing instructions" (pegar el código solo en el formulario de Met
 ## Nota del screencast
 
 El anuncio falla mientras la app está en modo Development: "Ads creative post was created by an app that is in development mode". La campaña y el conjunto sí se crean pausados. En el video, mostrar esos dos objetos y aclarar en el texto que el anuncio no se puede crear hasta que la app pase a Live.
+
+## Rechazo (solicitud del 2026-11-23, leído el 2026-12-15)
+
+Rechazados los 7 permisos: "La captura de video no coincide con los detalles del caso de uso" (política 1.6). Meta aclara que el caso de uso está permitido.
+
+Para todos: login de Meta completo en el video, interfaz en inglés, subtítulos y explicación de los botones.
+
+| Permiso | Qué pide el revisor | Estado en la app |
+|---|---|---|
+| `ads_management` | Creación en vivo de campaña, conjunto o anuncio, éxito y el objeto nuevo en la lista | Existe, falta grabarlo |
+| `ads_read` | Métricas cargando en vivo para la misma cuenta; vio números estáticos | Existe, hace falta una cuenta con datos |
+| `business_management` | Elegir negocio, un paso de gestión de activos de ese negocio y el éxito visible | Solo se leen negocio y activos |
+| `pages_read_engagement` | Elegir página, traer contenido (posts, fotos, seguidores) y mostrarlo con la identidad de la página | No se lee contenido de páginas; falta la función o sacar el permiso |
+| `pages_show_list`, `pages_manage_ads`, `instagram_basic` | Sin nota propia, solo el motivo general | Falta grabarlo |
+
+La interfaz está solo en español (`src/web/i18n/es-AR.ts`). El video anterior se armó con capturas; el nuevo tiene que ser una grabación real.
