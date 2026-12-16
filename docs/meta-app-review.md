@@ -139,8 +139,20 @@ Para todos: login de Meta completo en el video, interfaz en inglés, subtítulos
 |---|---|---|
 | `ads_management` | Creación en vivo de campaña, conjunto o anuncio, éxito y el objeto nuevo en la lista | Existe, falta grabarlo |
 | `ads_read` | Métricas cargando en vivo para la misma cuenta; vio números estáticos | Existe, hace falta una cuenta con datos |
-| `business_management` | Elegir negocio, un paso de gestión de activos de ese negocio y el éxito visible | Programado: selector "Business portfolio" en Settings > Connections, con sus activos y aviso al guardar. Falta publicarlo y grabarlo |
-| `pages_read_engagement` | Elegir página, traer contenido (posts, fotos, seguidores) y mostrarlo con la identidad de la página | Programado: "Page content" en Settings > Connections, con foto, nombre, seguidores y posts. Falta publicarlo y grabarlo |
+| `business_management` | Elegir negocio, un paso de gestión de activos de ese negocio y el éxito visible | Publicado y probado sin guardar (2026-12-16): selector "Business portfolio" en Settings > Connections, con sus activos y aviso al guardar. Falta grabarlo |
+| `pages_read_engagement` | Elegir página, traer contenido (posts, fotos, seguidores) y mostrarlo con la identidad de la página | Publicado y probado (2026-12-16): "Page content" en Settings > Connections, con foto, nombre, seguidores y posts. Falta grabarlo |
 | `pages_show_list`, `pages_manage_ads`, `instagram_basic` | Sin nota propia, solo el motivo general | Falta grabarlo |
 
-La interfaz ya tiene inglés (`?lang=en`, `src/web/i18n/en.ts`); falta publicarla. El video anterior se armó con capturas; el nuevo tiene que ser una grabación real.
+La interfaz en inglés (`?lang=en`, `src/web/i18n/en.ts`) está publicada. El video anterior se armó con capturas; el nuevo tiene que ser una grabación real.
+
+### Guion del video
+
+Todo en inglés, con un subtítulo por paso que diga qué hace el botón y qué permiso usa.
+
+1. **Login completo:** abrir `/?lang=en` con la sesión iniciada, Settings > Connections > Reconnect, pasar por todas las pantallas de Meta y volver con "Connected".
+2. **`business_management`:** Choose assets, elegir el portfolio en "Business portfolio", mostrar sus cuentas, páginas y píxeles, guardar y mostrar el aviso de éxito.
+3. **`pages_show_list` y `pages_read_engagement`:** elegir la página en "Page content", tocar "Refresh content" y mostrar foto, nombre, seguidores y posts.
+4. **`ads_read`:** Metrics, elegir la cuenta con datos, cambiar el rango y mostrar los números mientras cargan.
+5. **`ads_management`, `pages_manage_ads` e `instagram_basic`:** Launcher, elegir cuenta, página e Instagram, lanzar en pausa, y mostrar la campaña y el conjunto nuevos en la lista. Aclarar lo del anuncio (ver "Nota del screencast").
+
+Pendiente para grabar: las tres cuentas habilitadas en Veltra (Ascend Digital, Cuenta testeos, Martin Fernandez) no devuelven métricas entre 2024-10-20 y 2026-12-15. Hay que habilitar otra que tenga historial.
