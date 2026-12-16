@@ -161,6 +161,6 @@ Pendiente para reenviar:
 
 - **Grabación real** de la pantalla siguiendo el borrador.
 - **Métricas con datos (`ads_read`):** ninguna de las 7 cuentas habilitadas en Veltra sirve. Ascend Digital e Ilan Daniele responden sin filas. Cuenta testeos, Martin Fernandez, vantum, Kovex 2 y Destapex dan `META_ERROR` (código 200 de Meta, falta de permiso, visto antes de reconectar). Causa probable, sin confirmar: son de otros negocios y la app solo tiene acceso estándar.
-- **Instagram (`instagram_basic`):** el Launcher solo ofrece "No Instagram", aunque se dio permiso a una cuenta en el login. Causa sin investigar.
+- **Instagram (`instagram_basic`):** el Launcher solo ofrece "No Instagram", aunque se dio permiso a una cuenta en el login. La base de producción (leída el 2026-12-16) tiene una sola página, Ascend Digital, y ningún Instagram: Meta no informó uno vinculado a esa página. El permiso se dio a hinchasargentinosenuy, y la página "Hinchas Argentinos en UY" tampoco llegó. Falta saber si Ascend Digital tiene un Instagram vinculado que no se marcó en el login.
 
 Prueba del lanzamiento: campaña "App Review demo" y su conjunto creados en Ascend Digital, vistos apagados en Ads Manager, con $0 gastados. El anuncio falló por el modo Development, como se esperaba.
