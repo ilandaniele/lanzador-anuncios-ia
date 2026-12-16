@@ -155,4 +155,12 @@ Todo en inglés, con un subtítulo por paso que diga qué hace el botón y qué 
 4. **`ads_read`:** Metrics, elegir la cuenta con datos, cambiar el rango y mostrar los números mientras cargan.
 5. **`ads_management`, `pages_manage_ads` e `instagram_basic`:** Launcher, elegir cuenta, página e Instagram, lanzar en pausa, y mostrar la campaña y el conjunto nuevos en la lista. Aclarar lo del anuncio (ver "Nota del screencast").
 
-Pendiente para grabar: las tres cuentas habilitadas en Veltra (Ascend Digital, Cuenta testeos, Martin Fernandez) no devuelven métricas entre 2024-10-20 y 2026-12-15. Hay que habilitar otra que tenga historial.
+**Estado al 2026-12-16:** recorrido completo hecho en producción y armado como borrador (4:30, 44 capturas con subtítulos en inglés) en `.claude/handoff/app-review-screencast.mp4`, fuera de git. **No enviarlo a Meta:** está hecho con capturas, igual que el video rechazado. Sirve de guía para la grabación real.
+
+Pendiente para reenviar:
+
+- **Grabación real** de la pantalla siguiendo el borrador.
+- **Métricas con datos (`ads_read`):** ninguna de las 7 cuentas habilitadas en Veltra sirve. Ascend Digital e Ilan Daniele responden sin filas. Cuenta testeos, Martin Fernandez, vantum, Kovex 2 y Destapex dan `META_ERROR` (código 200 de Meta, falta de permiso, visto antes de reconectar). Causa probable, sin confirmar: son de otros negocios y la app solo tiene acceso estándar.
+- **Instagram (`instagram_basic`):** el Launcher solo ofrece "No Instagram", aunque se dio permiso a una cuenta en el login. Causa sin investigar.
+
+Prueba del lanzamiento: campaña "App Review demo" y su conjunto creados en Ascend Digital, vistos apagados en Ads Manager, con $0 gastados. El anuncio falló por el modo Development, como se esperaba.
