@@ -131,6 +131,10 @@ export const metricsEn: Translated<(typeof esAR)["metrics"]> = {
   protected: "Protected",
   loading: "Loading metrics",
   loadError: "We couldn't load the metrics",
+  accountsFailed:
+    "Meta didn't give us the data for these accounts. What you see may be incomplete:",
+  accountsReconnect:
+    "The connection expired. Reconnect Meta in Settings to see the data for these accounts:",
   rangeInvalid: "The selected range isn't valid.",
   empty: "No data for these filters.",
   loadMore: "Load more",

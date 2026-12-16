@@ -11,6 +11,7 @@ import { optionLabel } from "../../features/metrics/use-metrics-options";
 import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 import { useMediaQuery } from "../../lib/use-media-query";
+import { FailedAccounts } from "./FailedAccounts";
 import { KpiRow } from "./KpiRow";
 import { MetricsList, MetricsTable } from "./MetricsTable";
 import { SpendCharts } from "./SpendCharts";
@@ -55,6 +56,9 @@ export default function PerformanceTab({
 
   return (
     <ToastProvider>
+      {!view.error && first && (
+        <FailedAccounts accounts={first.failedAccounts} />
+      )}
       {!view.error &&
         totals.map((current, index) => (
           <KpiRow

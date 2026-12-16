@@ -479,6 +479,10 @@ export const esAR = {
     protected: "Protegida",
     loading: "Cargando métricas",
     loadError: "No pudimos cargar las métricas",
+    accountsFailed:
+      "Meta no nos dio los datos de estas cuentas. Lo que ves puede estar incompleto:",
+    accountsReconnect:
+      "La conexión venció. Volvé a conectar Meta en Ajustes para ver los datos de estas cuentas:",
     rangeInvalid: "El rango elegido no es válido.",
     empty: "No hay datos para estos filtros.",
     loadMore: "Cargar más",

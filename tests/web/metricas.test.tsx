@@ -123,6 +123,7 @@ const metricsResponse = (
   ],
   updatedAt: "2026-11-17T17:35:00.000Z",
   stale: false,
+  failedAccounts: [],
   nextCursor: null,
   ...overrides,
 });
@@ -239,6 +240,41 @@ afterEach(() => {
 afterAll(() => server.disable());
 
 describe("Métricas > Rendimiento", () => {
+  it("names the accounts Meta did not answer for", async () => {
+    useBackend({
+      response: metricsResponse({
+        failedAccounts: [
+          {
+            adAccountId: "acc1",
+            name: "Cuenta Uruguay",
+            needsReconnect: false,
+          },
+          { adAccountId: "acc2", name: "Cuenta Chile", needsReconnect: true },
+        ],
+      }),
+    });
+    renderAt("/w/w1/metricas");
+
+    expect(
+      await screen.findByText(
+        /Meta no nos dio los datos de estas cuentas.*: Cuenta Uruguay$/,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/Volvé a conectar Meta.*: Cuenta Chile$/),
+    ).toBeTruthy();
+    expect(screen.getByText("Campaña Verano")).toBeTruthy();
+  });
+
+  it("shows no account warning when every account loaded", async () => {
+    useBackend();
+    renderAt("/w/w1/metricas");
+    await loadedRows();
+
+    expect(screen.queryByText(/Meta no nos dio los datos/)).toBeNull();
+    expect(screen.queryByText(/Volvé a conectar Meta/)).toBeNull();
+  });
+
   it("renders the performance tab with rows, status, lock and a filter caption", async () => {
     useBackend();
     renderAt("/w/w1/metricas");

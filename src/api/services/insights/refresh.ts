@@ -103,7 +103,7 @@ const ttlFor = (window: DateWindow, timezone: string, at: number) =>
     ? TODAY_TTL_MS
     : PAST_TTL_MS;
 
-const errorCode = (error: unknown) =>
+export const errorCode = (error: unknown) =>
   error instanceof AppError ? error.code : "INTERNAL";
 
 export async function refreshInsights(

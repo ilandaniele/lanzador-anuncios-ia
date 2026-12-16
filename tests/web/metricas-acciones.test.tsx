@@ -70,6 +70,7 @@ const metricsResponse = (data: MetricsRowDto[]): MetricsResponse => ({
   previousTotals: [],
   updatedAt: "2026-11-17T17:35:00.000Z",
   stale: false,
+  failedAccounts: [],
   nextCursor: null,
 });
 

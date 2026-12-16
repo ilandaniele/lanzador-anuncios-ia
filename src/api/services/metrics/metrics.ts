@@ -1,6 +1,7 @@
 import { type InsightRange } from "../../../shared/insight-range";
 import {
   type DailyPointDto,
+  type FailedAccountDto,
   type MetricsExportQuery,
   type MetricsQuery,
   type MetricsResponse,
@@ -20,7 +21,12 @@ import {
   aggregateMetrics,
   type MetricsAggregation,
 } from "./aggregate";
-import { cachedEntry, loadCached, toAccountInsights } from "./cached-insights";
+import {
+  cachedEntry,
+  loadCached,
+  refreshErrors,
+  toAccountInsights,
+} from "./cached-insights";
 import { buildMetricsContext } from "./context";
 import { dailySeries } from "./daily";
 import { previousRange } from "./previous-range";
@@ -31,6 +37,7 @@ export interface MetricsComputation extends MetricsAggregation {
   products?: ProductSpendDto[];
   updatedAt: string | null;
   stale: boolean;
+  failedAccounts: FailedAccountDto[];
 }
 
 const keyOf = (
@@ -122,6 +129,20 @@ export async function computeMetrics(
         : null,
     ),
     stale: entries.some((entry) => entry.stale),
+    failedAccounts: plans.flatMap(
+      ({ account, current: currentKey, previous, daily: dailyKey }) => {
+        const errors = refreshErrors(cached, [currentKey, previous, dailyKey]);
+        return errors.length
+          ? [
+              {
+                adAccountId: account.id,
+                name: account.name,
+                needsReconnect: errors.includes("META_RECONNECT_REQUIRED"),
+              },
+            ]
+          : [];
+      },
+    ),
   };
 }
 
@@ -139,8 +160,16 @@ export async function listMetrics(
   scope: Scope,
   { cursor, limit, ...query }: MetricsQuery,
 ): Promise<MetricsResponse> {
-  const { rows, totals, previousTotals, daily, products, updatedAt, stale } =
-    await computeMetrics(env, scope, query);
+  const {
+    rows,
+    totals,
+    previousTotals,
+    daily,
+    products,
+    updatedAt,
+    stale,
+    failedAccounts,
+  } = await computeMetrics(env, scope, query);
   const page = paginate(pageAfter(rows, cursor).slice(0, limit + 1), limit);
   return {
     data: page.rows.map((row) => metricsRowSchema.parse(row)),
@@ -150,6 +179,7 @@ export async function listMetrics(
     ...(products ? { products } : {}),
     updatedAt,
     stale,
+    failedAccounts,
     nextCursor: page.nextCursor,
   };
 }

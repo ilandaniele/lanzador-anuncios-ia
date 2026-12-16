@@ -5,11 +5,14 @@ import {
 } from "../../repositories/insights-cache";
 import type { Env } from "../../env";
 import type { Scope } from "../../repositories/scope";
-import { refreshInsights } from "../insights/refresh";
+import { errorCode, refreshInsights } from "../insights/refresh";
 import type { AccountInsights } from "./aggregate";
 import type { MetricsAccount } from "./accounts";
 
-export type CachedSet = ReadonlyMap<string, CachedInsights>;
+export interface CachedSet {
+  entries: ReadonlyMap<string, CachedInsights>;
+  errors: ReadonlyMap<string, string>;
+}
 
 const entryId = ({ adAccountAssetId, level, rangeKey }: InsightsCacheKey) =>
   `${adAccountAssetId}|${level}|${rangeKey}`;
@@ -22,7 +25,7 @@ export async function loadCached(
   keys: InsightsCacheKey[],
   at: number,
 ): Promise<CachedSet> {
-  if (keys.length === 0) return new Map();
+  if (keys.length === 0) return { entries: new Map(), errors: new Map() };
   const read = async () =>
     new Map(
       (
@@ -42,17 +45,23 @@ export async function loadCached(
   const pending = keys.filter(
     (key) => found.get(entryId(key))?.stale !== false,
   );
-  if (pending.length === 0) return found;
+  const errors = new Map<string, string>();
+  if (pending.length === 0) return { entries: found, errors };
   await Promise.all(
     pending.map((key) =>
-      refreshInsights(env, scope, key, at).catch(() => false),
+      refreshInsights(env, scope, key, at).catch((error: unknown) => {
+        errors.set(entryId(key), errorCode(error));
+      }),
     ),
   );
-  return read();
+  return { entries: await read(), errors };
 }
 
 export const cachedEntry = (cached: CachedSet, key: InsightsCacheKey) =>
-  cached.get(entryId(key));
+  cached.entries.get(entryId(key));
+
+export const refreshErrors = (cached: CachedSet, keys: InsightsCacheKey[]) =>
+  keys.flatMap((key) => cached.errors.get(entryId(key)) ?? []);
 
 export const toAccountInsights = (
   account: MetricsAccount,
