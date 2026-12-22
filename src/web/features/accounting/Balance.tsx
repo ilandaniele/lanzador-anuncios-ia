@@ -2,6 +2,7 @@ import type { RangePreset } from "../../../shared/insight-range";
 import { Button } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
 import { t } from "../../i18n/text";
+import { FailedAccounts } from "../metrics/FailedAccounts";
 import { BalanceSkeleton } from "./BalanceSkeleton";
 import { PnlLedger } from "./PnlLedger";
 import { UncostedNote } from "./UncostedNote";
@@ -24,11 +25,18 @@ export function Balance({ workspaceId, range }: BalanceProps) {
       </div>
     );
 
-  const { lines, days, stale } = accounting.data;
-  if (lines.length === 0) return <EmptyState message={t("accounting.empty")} />;
+  const { lines, days, stale, failedAccounts } = accounting.data;
+  if (lines.length === 0)
+    return (
+      <div>
+        <FailedAccounts accounts={failedAccounts} />
+        <EmptyState message={t("accounting.empty")} />
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-8">
+      <FailedAccounts accounts={failedAccounts} />
       <p className="text-sm text-ink-muted">
         {days === 1
           ? t("accounting.daysOne")
