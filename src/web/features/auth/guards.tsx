@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router";
+import { FullPageError } from "../../components/FullPageError";
 import { PageSkeleton } from "../../components/PageSkeleton";
 import { t } from "../../i18n/text";
 import NotFoundPage from "../../pages/not-found/NotFoundPage";
@@ -10,23 +11,18 @@ function loginUrl(path: string): string {
   return `/login?next=${encodeURIComponent(path)}`;
 }
 
-function LoadError({ onRetry }: { onRetry: () => void }) {
-  return (
-    <main role="alert">
-      <p>{t("errors.generic")}</p>
-      <button type="button" onClick={onRetry}>
-        {t("errors.retry")}
-      </button>
-    </main>
-  );
-}
-
 export function RequireSession() {
   const me = useMe();
   const { pathname, search } = useLocation();
 
   if (me.isPending) return <PageSkeleton />;
-  if (me.isError) return <LoadError onRetry={() => void me.refetch()} />;
+  if (me.isError)
+    return (
+      <FullPageError
+        actionLabel={t("errors.retry")}
+        onAction={() => void me.refetch()}
+      />
+    );
   if (!me.data) return <Navigate replace to={loginUrl(pathname + search)} />;
   return <Outlet />;
 }
