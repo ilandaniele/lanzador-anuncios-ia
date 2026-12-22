@@ -35,25 +35,27 @@ export function Balance({ workspaceId, range }: BalanceProps) {
     );
 
   return (
-    <div className="flex flex-col gap-8">
+    <div>
       <FailedAccounts accounts={failedAccounts} />
-      <p className="text-sm text-ink-muted">
-        {days === 1
-          ? t("accounting.daysOne")
-          : `${days} ${t("accounting.daysMany")}`}
-      </p>
-      {stale && <p className="text-sm text-warn">{t("accounting.stale")}</p>}
-      {lines.map((line) => (
-        <section key={line.currency} className="flex flex-col gap-2">
-          <PnlLedger line={line} />
-          {line.purchasesWithoutCost > 0 && (
-            <UncostedNote
-              workspaceId={workspaceId}
-              count={line.purchasesWithoutCost}
-            />
-          )}
-        </section>
-      ))}
+      <div className="flex flex-col gap-8">
+        <p className="text-sm text-ink-muted">
+          {days === 1
+            ? t("accounting.daysOne")
+            : `${days} ${t("accounting.daysMany")}`}
+        </p>
+        {stale && <p className="text-sm text-warn">{t("accounting.stale")}</p>}
+        {lines.map((line) => (
+          <section key={line.currency} className="flex flex-col gap-2">
+            <PnlLedger line={line} />
+            {line.purchasesWithoutCost > 0 && (
+              <UncostedNote
+                workspaceId={workspaceId}
+                count={line.purchasesWithoutCost}
+              />
+            )}
+          </section>
+        ))}
+      </div>
     </div>
   );
 }
