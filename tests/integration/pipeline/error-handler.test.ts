@@ -14,7 +14,7 @@ app.get("/boom", () => {
 });
 app.get("/leak", () => {
   throw new Error(
-    `GET https://graph.facebook.com/v24.0/act_1/ads?access_token=${META_TOKEN} 500`,
+    `GET https://graph.facebook.com/v27.0/act_1/ads?access_token=${META_TOKEN} 500`,
   );
 });
 app.get("/conflict", () => {
@@ -90,7 +90,7 @@ describe("error handler", () => {
 
     const row = await findErrorEvent(response.headers.get("X-Request-Id")!);
     expect(row?.message).toContain(
-      "https://graph.facebook.com/v24.0/act_1/ads",
+      "https://graph.facebook.com/v27.0/act_1/ads",
     );
     expect(row?.message).not.toContain(META_TOKEN);
     expect(row?.message).not.toContain("access_token");

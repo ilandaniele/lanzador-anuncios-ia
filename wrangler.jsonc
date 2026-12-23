@@ -37,7 +37,7 @@
   "vars": {
     "APP_ORIGIN": "https://lanzador.ilandaniele.workers.dev",
     "ENVIRONMENT": "production",
-    "GRAPH_API_VERSION": "v24.0",
+    "GRAPH_API_VERSION": "v27.0",
     "META_APP_ID": "1483234463762919",
     "META_LOGIN_CONFIG_ID": "1449080420743892",
     "TOKEN_ENC_KEY_CURRENT": 1,
@@ -88,7 +88,7 @@
       "vars": {
         "APP_ORIGIN": "https://lanzador-preview.ilandaniele.workers.dev",
         "ENVIRONMENT": "preview",
-        "GRAPH_API_VERSION": "v24.0",
+        "GRAPH_API_VERSION": "v27.0",
         "META_APP_ID": "",
         "META_LOGIN_CONFIG_ID": "",
         "TOKEN_ENC_KEY_CURRENT": 1,

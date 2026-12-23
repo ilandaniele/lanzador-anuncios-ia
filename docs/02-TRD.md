@@ -54,7 +54,7 @@ flowchart LR
     CACHE["Cache API (lecturas cortas de Meta)"]
   end
   subgraph Terceros
-    META["Meta Graph API v24.0"]
+    META["Meta Graph API v27.0"]
     GVID["graph-video.facebook.com (subida de medios)"]
     FLFB["Facebook Login for Business"]
     RESEND["Resend"]
@@ -443,7 +443,7 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 
 | Proveedor | Propósito | Límites del free tier / cupos | Timeout | Reintentos | Si cae |
 |---|---|---|---|---|---|
-| Meta Graph API `v24.0` (`graph.facebook.com`, `graph-video.facebook.com`) | Login, activos, creación, estado, insights | Sin costo. Límite por cuenta publicitaria (Business Use Case `ads_management` / `ads_insights`), menor en nivel de acceso de desarrollo; se leen `X-Business-Use-Case-Usage`, `X-Ad-Account-Usage` y `x-fb-ads-insights-throttle` y se frena al 75 % | 30 s lecturas y creaciones; 60 s batch; 120 s por bloque de subida | Ver 6.3 | Lanzamiento queda en pausa con lo creado; métricas muestran caché con `stale:true` y hora; acciones manuales dan 502 `META_ERROR` con el mensaje de Meta. |
+| Meta Graph API `v27.0` (`graph.facebook.com`, `graph-video.facebook.com`) | Login, activos, creación, estado, insights | Sin costo. Límite por cuenta publicitaria (Business Use Case `ads_management` / `ads_insights`), menor en nivel de acceso de desarrollo; se leen `X-Business-Use-Case-Usage`, `X-Ad-Account-Usage` y `x-fb-ads-insights-throttle` y se frena al 75 % | 30 s lecturas y creaciones; 60 s batch; 120 s por bloque de subida | Ver 6.3 | Lanzamiento queda en pausa con lo creado; métricas muestran caché con `stale:true` y hora; acciones manuales dan 502 `META_ERROR` con el mensaje de Meta. |
 | Facebook Login for Business | Conexión con `config_id` | — | 10 s el canje de `code` | 1 ante 5xx | Callback redirige con `motivo=TOKEN_EXCHANGE_FAILED`. |
 | Resend (`api.resend.com/emails`) | Magic links e invitaciones | Plan gratis: 3.000 emails/mes, 100/día, 1 dominio verificado. Sin dominio verificado solo entrega al email dueño de la cuenta de Resend (dominio pendiente) | 10 s | 1 ante 429/5xx | 503 `EMAIL_SEND_FAILED`; el magic link creado se invalida (en el magic link el envío es en segundo plano: no hay 503, se registra el error). |
 | Workers AI (binding `AI`) | Copys, explicación del piloto, chat y etiquetado | 10.000 neurons/día por cuenta (compartido con otras apps); la app se limita a `WORKERS_AI_DAILY_NEURON_CAP` (9000) | 60 s copys y chat; 90 s piloto; 30 s etiquetado | 1 ante 5xx | 502 `AI_UPSTREAM`; el piloto genera propuestas sin explicación; el chat muestra error y conserva el historial; el etiquetado deja `ai_status=failed` y el creativo se usa sin etiquetas. Sin neurons: 422 `AI_BUDGET_EXHAUSTED`. |
@@ -458,15 +458,15 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 | App | Nueva, tipo Business. Productos: Marketing API y Facebook Login for Business. Modo Activo. "Require App Secret" activado: toda llamada lleva `appsecret_proof = HMAC-SHA256(token, META_APP_SECRET)`. Token en header `Authorization: Bearer`, nunca en la URL; las URLs `paging.next` no se loguean. |
 | Configuración FLfB (`META_LOGIN_CONFIG_ID`) | Tipo de token: **token de acceso de usuario del sistema** (integración de negocio), vencimiento "Nunca". Activos: cuentas publicitarias, páginas, cuentas de Instagram, píxeles. |
 | Permisos mínimos | `ads_management` (crear y cambiar estado), `ads_read` (insights), `business_management` (activos del negocio y token de usuario del sistema), `pages_show_list` (listar páginas), `pages_read_engagement` (leer página y publicaciones para clonar), `pages_manage_ads` (crear anuncios con la página en `object_story_spec`), `instagram_basic` (listar la cuenta de Instagram de la página). No se piden permisos de publicación ni de mensajes. La pantalla de prueba del screencast de App Review usa exactamente estos siete. |
-| Login | `https://www.facebook.com/v24.0/dialog/oauth?client_id&redirect_uri=<APP_ORIGIN>/api/meta/oauth/callback&config_id&state&response_type=code&override_default_response_type=true`. `state` = 32 bytes aleatorios, guardado como hash en `oauth_states` (10 min, un uso, ligado a usuario y workspace). |
-| Canje | `GET /v24.0/oauth/access_token?client_id&client_secret&redirect_uri&code` → token del usuario del sistema. Luego `GET /debug_token?input_token=<token>` (con app token `app_id|app_secret`) para `is_valid`, `scopes`, `granular_scopes` (ids de activos por permiso) y `expires_at` (0 = no vence). Si falta un permiso obligatorio: `motivo=MISSING_PERMISSIONS`. Si la configuración devolviera un token de usuario, se canjea por uno largo (`grant_type=fb_exchange_token`, 60 días) y se guarda `token_expires_at`; la pestaña Hoy avisa 7 días antes. |
+| Login | `https://www.facebook.com/v27.0/dialog/oauth?client_id&redirect_uri=<APP_ORIGIN>/api/meta/oauth/callback&config_id&state&response_type=code&override_default_response_type=true`. `state` = 32 bytes aleatorios, guardado como hash en `oauth_states` (10 min, un uso, ligado a usuario y workspace). |
+| Canje | `GET /v27.0/oauth/access_token?client_id&client_secret&redirect_uri&code` → token del usuario del sistema. Luego `GET /debug_token?input_token=<token>` (con app token `app_id|app_secret`) para `is_valid`, `scopes`, `granular_scopes` (ids de activos por permiso) y `expires_at` (0 = no vence). Si falta un permiso obligatorio: `motivo=MISSING_PERMISSIONS`. Si la configuración devolviera un token de usuario, se canjea por uno largo (`grant_type=fb_exchange_token`, 60 días) y se guarda `token_expires_at`; la pestaña Hoy avisa 7 días antes. |
 | Descubrimiento (3 llamadas) | `GET me?fields=id,name`; `GET me/adaccounts?fields=id,name,account_id,account_status,currency,timezone_name,business{id,name},adspixels{id,name,last_fired_time}&limit=100`; `GET me/accounts?fields=id,name,instagram_business_account{id,username}&limit=100` (si viene vacío, `me/assigned_pages`). `business_id` = `target_ids` de `business_management` en `granular_scopes` o, si no viene, el `business` de las cuentas. Paginación hasta 500. |
 | Desconectar | `DELETE /me/permissions` con el token (revoca la app para ese usuario del sistema); si Meta responde error, igual se borran token y activos y se muestra "Quitá también la integración en Configuración del negocio > Integraciones". |
 | Deautorizar (`/api/meta/deauthorize`) | Valida `signed_request` (base64url `firma.payload`, HMAC-SHA256 con `META_APP_SECRET`, `algorithm=HMAC-SHA256`). Marca las conexiones con ese `meta_user_id` como `reconnect_required` y audita. |
 | Borrado de datos (`/api/meta/data-deletion`) | Mismo chequeo; crea `data_deletion_requests`, borra conexiones, activos e insights de ese `meta_user_id` (job `meta_disconnect_cleanup`) y responde `{url:"<APP_ORIGIN>/api/meta/data-deletion/<code>", confirmation_code}`. |
 | Páginas legales | `/privacidad` y `/terminos` (assets estáticos), cargadas en la app de Meta junto con las URLs de deautorizar y borrado. |
 | App Review | Riesgo alto (PRD R1). Hasta aprobar `ads_management` y `business_management` con Acceso Avanzado (requiere verificación del negocio), solo usuarios con rol en la app (testers) pueden conectar. Se prepara desde el día 1: screencast del flujo completo, política de privacidad y descripción de uso por permiso. |
-| Versión | `v24.0` (la de la app vieja). No se pudo verificar desde esta sesión la versión estable más nueva a noviembre de 2026. Va en la variable `GRAPH_API_VERSION`; en la tarea 108 (Hito 6) se revisa el changelog de Graph API, se sube a la más nueva si los tests de payload pasan y se anota acá. Meta mantiene cada versión al menos 2 años, así que `v24.0` no bloquea la beta. |
+| Versión | `v27.0` (publicada el 2026-11-04). Va en la variable `GRAPH_API_VERSION`. Ojo: Marketing API vence mucho antes que Graph API (cerca de un año desde que sale cada versión, no 2 años); `v24.0` venció entre octubre y noviembre de 2026. Revisar el [changelog de Marketing API](https://developers.facebook.com/docs/marketing-api/marketing-api-changelog/) cada tres meses. |
 
 ### 6.3 Errores de Meta → comportamiento
 
@@ -485,7 +485,7 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 |---|---|---|
 | `APP_ORIGIN` | var | `wrangler.jsonc` `vars` (por entorno) |
 | `ENVIRONMENT` (`production` \| `preview` \| `development`) | var | `wrangler.jsonc` |
-| `GRAPH_API_VERSION` (`v24.0`) | var | `wrangler.jsonc` |
+| `GRAPH_API_VERSION` (`v27.0`) | var | `wrangler.jsonc` |
 | `META_APP_ID`, `META_LOGIN_CONFIG_ID` | var | `wrangler.jsonc` |
 | `META_APP_SECRET` | secreto | `wrangler secret` / `.dev.vars` |
 | `TOKEN_ENC_KEY_V1` (AES-256, base64; futuras `_V2`…) | secreto | `wrangler secret` / `.dev.vars` |

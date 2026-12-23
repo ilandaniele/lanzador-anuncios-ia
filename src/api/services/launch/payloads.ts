@@ -25,6 +25,11 @@ const TARGETING_FIELDS = [
   "locales",
 ] as const;
 
+const RETIRED_POSITIONS: Record<string, string> = {
+  instagram_positions: "explore",
+  messenger_positions: "story",
+};
+
 const CREATIVE_FEATURES = [
   "adapt_to_placement",
   "add_text_overlay",
@@ -140,17 +145,36 @@ export function buildCampaignPayload(
   };
 }
 
+function supportedValue(field: string, value: unknown): unknown {
+  const retired = RETIRED_POSITIONS[field];
+  if (!retired || !Array.isArray(value)) return value;
+  const supported = value.filter((position) => position !== retired);
+  return supported.length > 0 ? supported : undefined;
+}
+
+function targetingAutomation(targeting: Targeting) {
+  const automation = targeting.targeting_automation;
+  const audience = isRecord(automation)
+    ? automation.advantage_audience
+    : undefined;
+  return {
+    ...(audience !== undefined && { advantage_audience: audience }),
+    ...(targeting.user_os !== undefined && {
+      individual_setting: { device: 0 },
+    }),
+  };
+}
+
 export function cleanTargeting(targeting: Targeting): Targeting {
   const cleaned: Targeting = Object.fromEntries(
-    TARGETING_FIELDS.filter((field) => targeting[field] !== undefined).map(
-      (field) => [field, targeting[field]],
-    ),
+    TARGETING_FIELDS.map((field) => [
+      field,
+      supportedValue(field, targeting[field]),
+    ]).filter(([, value]) => value !== undefined),
   );
-  const automation = targeting.targeting_automation;
-  if (isRecord(automation) && automation.advantage_audience !== undefined) {
-    cleaned.targeting_automation = {
-      advantage_audience: automation.advantage_audience,
-    };
+  const automation = targetingAutomation(targeting);
+  if (Object.keys(automation).length > 0) {
+    cleaned.targeting_automation = automation;
   }
   return cleaned;
 }

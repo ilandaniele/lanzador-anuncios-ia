@@ -26,8 +26,8 @@ const pagedPayload = {
   data: [{ id: "1" }],
   paging: {
     cursors: { before: "b1", after: "a1" },
-    next: `https://graph.facebook.com/v24.0/act_1/ads?access_token=${TOKEN}`,
-    previous: "https://graph.facebook.com/v24.0/act_1/ads?before=b1",
+    next: `https://graph.facebook.com/v27.0/act_1/ads?access_token=${TOKEN}`,
+    previous: "https://graph.facebook.com/v27.0/act_1/ads?before=b1",
   },
 };
 

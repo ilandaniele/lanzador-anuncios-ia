@@ -30,7 +30,7 @@ import {
   createUser,
   createWorkspace,
 } from "../../helpers/factory";
-import { captureRequests } from "../../helpers/meta-graph";
+import { captureRequests, readForm } from "../../helpers/meta-graph";
 import { graphUrl, metaReplies } from "../../helpers/msw/meta";
 import { server } from "../../helpers/msw/server";
 
@@ -358,6 +358,40 @@ describe("thumbnail refresh", () => {
       aiStatus: "done",
     });
 
+  interface BatchCall {
+    method: string;
+    relative_url: string;
+  }
+
+  const readBatch = async (request: Request): Promise<BatchCall[]> =>
+    JSON.parse((await readForm(request)).get("batch")!) as BatchCall[];
+
+  const videoIdOf = ({ relative_url }: BatchCall) =>
+    relative_url.split("?")[0]!;
+
+  const videoPictures = (
+    pictures: (id: string) => { code: number; body: unknown },
+  ) =>
+    http.post(graphUrl(""), async ({ request }) =>
+      HttpResponse.json(
+        (await readBatch(request as Request)).map((call) => {
+          const { code, body } = pictures(videoIdOf(call));
+          return { code, headers: [], body: JSON.stringify(body) };
+        }),
+      ),
+    );
+
+  const invalidParameter = {
+    code: 400,
+    body: {
+      error: {
+        message: "Invalid parameter",
+        type: "OAuthException",
+        code: 100,
+      },
+    },
+  };
+
   const thumbnailsOf = (ids: string[]) =>
     db
       .select({
@@ -377,30 +411,24 @@ describe("thumbnail refresh", () => {
     );
     const recent = await seedVideo(workspace.id, asset.id, "9200", 5 * HOUR);
     server.use(
-      http.get(graphUrl(""), ({ request }) => {
-        const ids = new URL(request.url).searchParams.get("ids")!.split(",");
-        return HttpResponse.json(
-          Object.fromEntries(
-            ids.map((id) => [id, { id, picture: freshUrl(id) }]),
-          ),
-        );
-      }),
+      videoPictures((id) => ({
+        code: 200,
+        body: { id, picture: freshUrl(id) },
+      })),
     );
     const requests = captureRequests();
 
     await runScheduled();
 
-    const pictureCalls = requests.filter(
-      ({ url }) => new URL(url).searchParams.get("fields") === "picture",
+    const batches = await Promise.all(
+      requests.filter(({ url }) => url === graphUrl("")).map(readBatch),
     );
-    expect(pictureCalls).toHaveLength(2);
+    expect(batches.map(({ length }) => length).sort()).toEqual([10, 50]);
     expect(
-      pictureCalls
-        .map(
-          ({ url }) => new URL(url).searchParams.get("ids")!.split(",").length,
-        )
-        .sort(),
-    ).toEqual([10, 50]);
+      batches
+        .flat()
+        .every((call) => call.relative_url.endsWith("?fields=picture")),
+    ).toBe(true);
     const refreshed = await thumbnailsOf(stale.map(({ id }) => id));
     expect(refreshed).toHaveLength(60);
     for (const row of refreshed) {
@@ -433,24 +461,11 @@ describe("thumbnail refresh", () => {
       ),
     );
     server.use(
-      http.get(graphUrl(""), ({ request }) => {
-        const ids = new URL(request.url).searchParams.get("ids")!.split(",");
-        if (ids.some((id) => id.startsWith("83"))) {
-          return HttpResponse.json(
-            {
-              error: {
-                message: "Invalid parameter",
-                type: "OAuthException",
-                code: 100,
-              },
-            },
-            { status: 400 },
-          );
-        }
-        return HttpResponse.json({
-          "8400": { id: "8400", picture: freshUrl("8400") },
-          "8401": { id: "8401", picture: "https://evil.example/8401.jpg" },
-        });
+      videoPictures((id) => {
+        if (id.startsWith("83")) return invalidParameter;
+        const picture =
+          id === "8400" ? freshUrl(id) : "https://evil.example/8401.jpg";
+        return { code: 200, body: { id, picture } };
       }),
     );
 
@@ -474,6 +489,33 @@ describe("thumbnail refresh", () => {
         thumbnailRefreshedAt: NOW,
       },
     ]);
+  });
+
+  it("refreshes the other videos when one is gone from Meta", async () => {
+    const { workspace, asset } = await seedTenant();
+    const [gone, present] = await Promise.all(
+      ["8500", "8501"].map((id) =>
+        seedVideo(workspace.id, asset.id, id, 30 * HOUR),
+      ),
+    );
+    server.use(
+      videoPictures((id) =>
+        id === "8500"
+          ? invalidParameter
+          : { code: 200, body: { id, picture: freshUrl(id) } },
+      ),
+    );
+
+    await runScheduled();
+
+    const urls = new Map(
+      (await thumbnailsOf([gone!.id, present!.id])).map((row) => [
+        row.id,
+        row.thumbnailUrl,
+      ]),
+    );
+    expect(urls.get(gone!.id)).toBe(OLD_THUMBNAIL);
+    expect(urls.get(present!.id)).toBe(freshUrl("8501"));
   });
 
   it("refreshes stale image thumbnails through the ad account adimages edge", async () => {
