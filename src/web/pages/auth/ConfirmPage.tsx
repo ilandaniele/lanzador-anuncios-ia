@@ -32,7 +32,8 @@ export default function ConfirmPage() {
 
   const verify = useMutation({
     mutationFn: verifyToken,
-    onSuccess: (me) => {
+    onSuccess: async (me) => {
+      await queryClient.cancelQueries({ queryKey: qk.me() });
       forgetLogin();
       queryClient.setQueryData(qk.me(), me);
     },
