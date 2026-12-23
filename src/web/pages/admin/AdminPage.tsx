@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { ToastProvider } from "../../components/Toast";
@@ -12,7 +13,7 @@ import {
   WorkspacesTable,
   type WorkspaceAction,
 } from "../../features/admin/WorkspacesTable";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type OpenDialog =
   { kind: "invite" } | { kind: "metaTester" } | WorkspaceAction | null;
@@ -28,7 +29,7 @@ function Admin() {
       <main className="p-4">
         <section aria-labelledby="admin-titulo">
           <div className="mb-4 flex items-center justify-between gap-4">
-            <h1 id="admin-titulo" className="text-xl font-semibold">
+            <h1 id="admin-titulo" className={pageTitleClass}>
               {t("admin.title")}
             </h1>
             <div className="flex gap-2">

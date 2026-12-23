@@ -4,7 +4,7 @@ import type { BillingOverview } from "../../../shared/schemas/billing";
 import { Button } from "../../components/Button";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { qk } from "../../lib/query-keys";
 import {
   billingErrorMessage,

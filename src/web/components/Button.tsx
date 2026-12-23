@@ -14,7 +14,7 @@ const variantClass: Record<Variant, string> = {
   primary:
     "bg-primary text-on-primary hover:bg-primary-hover aria-disabled:bg-surface-sunken aria-disabled:text-ink-subtle",
   secondary:
-    "border border-rule-strong bg-surface text-ink hover:bg-paper active:bg-surface-sunken aria-disabled:border-rule aria-disabled:text-ink-subtle",
+    "bg-fill text-ink hover:bg-fill-hover aria-disabled:bg-surface-sunken aria-disabled:text-ink-subtle",
   ghost:
     "text-primary hover:bg-primary-soft aria-disabled:text-ink-subtle aria-disabled:hover:bg-transparent",
   danger:
@@ -22,7 +22,7 @@ const variantClass: Record<Variant, string> = {
 };
 
 const baseClass =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-sm px-4 font-medium " +
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-sm px-4 font-semibold " +
   "transition-transform duration-fast ease-out active:scale-[0.97] " +
   "pointer-coarse:min-h-11 aria-disabled:cursor-not-allowed " +
   focusRing;

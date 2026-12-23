@@ -5,7 +5,8 @@ import type {
 import type { AssetDto } from "../../../shared/schemas/meta-connections";
 import type { Settings } from "../../../shared/schemas/workspaces";
 import type { ReceiptRow } from "../../components/ConfirmDialog";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 
 export type ReviewNames = {
@@ -36,7 +37,7 @@ type ReviewRowsInput = {
   plan?: LaunchPlan;
 };
 
-const scheduleFormat = new Intl.DateTimeFormat("es-AR", {
+const scheduleFormat = new Intl.DateTimeFormat(locale, {
   dateStyle: "medium",
   timeStyle: "short",
 });

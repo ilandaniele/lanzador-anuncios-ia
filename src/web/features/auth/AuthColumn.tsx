@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
 import { cx } from "../../components/classes";
+import { LanguagePicker } from "../../i18n/LanguagePicker";
 import { useMe } from "./use-me";
 
 export function AuthColumn({
@@ -14,6 +15,7 @@ export function AuthColumn({
     <main className="mx-auto flex min-h-dvh w-full max-w-100 flex-col justify-center gap-4 px-4 py-8">
       <h1 className="text-xl font-semibold text-ink">{title}</h1>
       {children}
+      <LanguagePicker />
     </main>
   );
 }

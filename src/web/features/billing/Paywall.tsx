@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { Role } from "../../../shared/constants";
 import { buttonClass } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { BillingPanel } from "./BillingPanel";
 
 type PaywallProps = { workspaceId: string; role: Role };

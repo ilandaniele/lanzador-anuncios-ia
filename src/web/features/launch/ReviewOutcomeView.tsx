@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { serverText } from "../../i18n/server-text";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { blockersFromPlan } from "./blocker-steps";
 import { BlockerList } from "./BlockerList";
@@ -52,8 +53,8 @@ export function ReviewOutcomeView({
             {t("launcher.review.warningsTitle")}
           </h3>
           <ul className="mt-2 flex flex-col gap-1">
-            {plan.warnings.map(({ code, text }, index) => (
-              <li key={`${code}-${index}`}>{text}</li>
+            {plan.warnings.map((warning, index) => (
+              <li key={`${warning.code}-${index}`}>{serverText(warning)}</li>
             ))}
           </ul>
         </section>

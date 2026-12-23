@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { ERROR_SOURCES, type ErrorSource } from "../../../shared/constants";
 import { Select } from "../../components/Select";
@@ -5,7 +6,7 @@ import { AdminHeader } from "../../features/admin/AdminHeader";
 import { ErrorsTable } from "../../features/admin/ErrorsTable";
 import { LoadMoreButton } from "../../features/admin/LoadMoreButton";
 import { useAdminErrors } from "../../features/admin/use-admin-reports";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const SOURCE_OPTIONS = [
   { value: "", label: t("adminErrors.allSources") },
@@ -24,7 +25,7 @@ export default function ErroresPage() {
       <AdminHeader />
       <main className="p-4">
         <section aria-labelledby="errores-titulo">
-          <h1 id="errores-titulo" className="mb-4 text-xl font-semibold">
+          <h1 id="errores-titulo" className={cx(pageTitleClass, "mb-4")}>
             {t("adminErrors.title")}
           </h1>
           <div className="mb-4">

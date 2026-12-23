@@ -1,6 +1,8 @@
 import type { PilotProposalDto } from "../../../shared/schemas/pilot";
 import type { StatusTone } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
+import { withPercentSign } from "../../lib/with-percent-sign";
 
 export function proposalTitle({
   action,
@@ -11,7 +13,7 @@ export function proposalTitle({
     case "pause":
       return t(`pilot.action.pause.${level}`);
     case "scale":
-      return `${t("pilot.action.scale")}${percent === null ? "" : ` +${percent} %`}`;
+      return `${t("pilot.action.scale")}${percent === null ? "" : ` +${withPercentSign(percent)}`}`;
     case "duplicate":
       return t("pilot.action.duplicate");
   }
@@ -33,7 +35,7 @@ export const isApproved = ({ status }: Pick<PilotProposalDto, "status">) =>
   status === "executed";
 
 export const decidedTime = (decidedAt: string | null) =>
-  new Date(decidedAt ?? Date.now()).toLocaleTimeString("es-AR", {
+  new Date(decidedAt ?? Date.now()).toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
   });

@@ -1,5 +1,5 @@
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const KNOWN_ACTIONS = [
   "meta.campaign.create",

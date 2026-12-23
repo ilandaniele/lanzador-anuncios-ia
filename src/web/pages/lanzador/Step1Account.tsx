@@ -8,7 +8,7 @@ import { accountHealth } from "../../features/launch/account-health";
 import { assetOptions } from "../../features/launch/asset-options";
 import type { StepProps } from "../../features/launch/step-types";
 import { useMetaAssets } from "../../features/launch/use-meta-assets";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 
 const NO_INSTAGRAM = "";
@@ -60,7 +60,7 @@ export function Step1Account({
     );
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-4">
+    <div className="grid items-start gap-5 md:grid-cols-2">
       <Combobox
         {...comboboxState}
         label={t("launcher.account.accountLabel")}
@@ -71,8 +71,16 @@ export function Step1Account({
           update({ adAccountAssetId, pixelId: undefined })
         }
       />
+      <Combobox
+        {...comboboxState}
+        label={t("launcher.account.pixelLabel")}
+        required
+        options={account ? assetOptions(all, "pixel", account.metaId) : []}
+        value={draft.pixelId ?? null}
+        onChange={(pixelId) => update({ pixelId })}
+      />
       {health && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 md:col-span-2">
           <p className="flex items-center gap-2">
             <span className="text-ink-muted">
               {t("launcher.account.healthLabel")}
@@ -109,14 +117,6 @@ export function Step1Account({
         onChange={(instagramUserId) =>
           update({ instagramUserId: instagramUserId || undefined })
         }
-      />
-      <Combobox
-        {...comboboxState}
-        label={t("launcher.account.pixelLabel")}
-        required
-        options={account ? assetOptions(all, "pixel", account.metaId) : []}
-        value={draft.pixelId ?? null}
-        onChange={(pixelId) => update({ pixelId })}
       />
     </div>
   );

@@ -11,7 +11,7 @@ import {
 import { InviteDialog } from "../../features/members/InviteDialog";
 import { MembersTable } from "../../features/members/MembersTable";
 import { useInvitations, useMembers } from "../../features/members/use-members";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type OpenDialog = { kind: "invite" } | PendingAction | null;
 

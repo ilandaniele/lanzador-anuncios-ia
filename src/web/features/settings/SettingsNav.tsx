@@ -1,7 +1,8 @@
-import { NavLink } from "react-router";
+import { useLayoutEffect, useRef } from "react";
+import { NavLink, useLocation } from "react-router";
 import type { Role } from "../../../shared/constants";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { canSeeSection, settingsSections } from "./sections";
 
@@ -19,9 +20,26 @@ const linkClass = (isActive: boolean, danger: boolean) =>
       "text-ink-muted hover-fine:bg-surface-sunken hover-fine:text-ink",
   );
 
+const centerActiveLink = (nav: HTMLElement) => {
+  const link = nav.querySelector('[aria-current="page"]');
+  if (!link) return;
+  const navBox = nav.getBoundingClientRect();
+  const linkBox = link.getBoundingClientRect();
+  nav.scrollLeft +=
+    linkBox.left + linkBox.width / 2 - (navBox.left + navBox.width / 2);
+};
+
 export function SettingsNav({ workspaceId, role }: SettingsNavProps) {
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+
+  useLayoutEffect(() => {
+    if (navRef.current) centerActiveLink(navRef.current);
+  }, [pathname, role]);
+
   return (
     <nav
+      ref={navRef}
       aria-label={t("settings.navLabel")}
       className="-mx-4 overflow-x-auto px-4 md:-mx-6 md:px-6 lg:mx-0 lg:w-52 lg:shrink-0 lg:overflow-visible lg:px-0"
     >

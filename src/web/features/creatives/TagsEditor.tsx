@@ -6,7 +6,7 @@ import {
 } from "../../../shared/schemas/creatives";
 import { Input } from "../../components/TextField";
 import { Select } from "../../components/Select";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 
 const UNSET = "";
 const LANGUAGE_LENGTH = 2;

@@ -1,9 +1,10 @@
 import type { AiBudgetScope } from "../../../shared/constants";
 import type { AiUsage } from "../../../shared/schemas/workspaces";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 
-const dayMonth = new Intl.DateTimeFormat("es-AR", {
+const dayMonth = new Intl.DateTimeFormat(locale, {
   day: "numeric",
   month: "numeric",
   timeZone: "UTC",

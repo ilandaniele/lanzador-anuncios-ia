@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { COPY_VARIANTS_PER_GENERATION } from "../../../shared/constants";
 import {
   type AiCopyVariant,
@@ -23,6 +24,7 @@ import {
 } from "./prompts/copies";
 
 const MAX_OUTPUT_TOKENS = 2000;
+const COPY_JSON_SCHEMA = z.toJSONSchema(aiCopyVariantsSchema, { io: "input" });
 
 const invalidResponse = () =>
   new AppError(502, "AI_UPSTREAM", { message: "Invalid copy variants" });
@@ -57,7 +59,7 @@ async function requestVariants(
   const { text, usage } = await provider.generateText({
     system: COPY_SYSTEM_PROMPT,
     prompt,
-    json: true,
+    jsonSchema: COPY_JSON_SCHEMA,
     maxTokens: MAX_OUTPUT_TOKENS,
   });
   await recordAiUsage(env.DB, scope.workspaceId, "copy", usage, {

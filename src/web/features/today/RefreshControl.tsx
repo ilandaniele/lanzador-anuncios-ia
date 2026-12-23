@@ -1,6 +1,7 @@
 import { Button } from "../../components/Button";
+import { Icon } from "../../components/Icon";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatCountdown } from "../../lib/format-countdown";
 import { useCountdown } from "../auth/use-countdown";
 import { useRefreshToday } from "./use-today";
@@ -27,6 +28,7 @@ export function RefreshControl({ workspaceId }: { workspaceId: string }) {
         })
       }
     >
+      <Icon name="refresh" />
       {cooling
         ? `${t("hoy.refreshIn")} ${formatCountdown(remaining)}`
         : t("hoy.refresh")}

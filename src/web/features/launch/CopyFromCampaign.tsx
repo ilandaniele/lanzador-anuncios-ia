@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { cx, labelClass } from "../../components/classes";
 import { Button } from "../../components/Button";
 import { Combobox } from "../../components/Combobox";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { CampaignAdList } from "./CampaignAdList";
 import { itemFromAd, type DraftItem } from "./draft-items";
 import { useCampaignAds } from "./use-campaign-ads";
@@ -65,7 +66,7 @@ export function CopyFromCampaign({
       )}
       {ads.data && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 font-medium">
+          <legend className={cx(labelClass, "mb-1")}>
             {t("launcher.step4.adsLegend")}
           </legend>
           <p className="text-ink-muted">{t("launcher.step4.adsHint")}</p>

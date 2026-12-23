@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "../../components/Button";
 import { Textarea } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const REASON_MAX = 500;
 

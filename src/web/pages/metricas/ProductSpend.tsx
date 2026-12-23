@@ -1,9 +1,9 @@
 import type { ProductSpendDto } from "../../../shared/schemas/metrics";
-import { cx } from "../../components/classes";
+import { cx, focusRing } from "../../components/classes";
 import { HBar } from "../../components/HBar";
 import { groupByCurrency } from "../../features/metrics/group-by-currency";
 import { formatMetric } from "../../features/metrics/metric-format";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 
 const HEADER_CLASS =
@@ -18,7 +18,14 @@ export function ProductSpend({ products }: { products: ProductSpendDto[] }) {
       {groupByCurrency(products).map(([currency, rows]) => {
         const max = Math.max(...rows.map(({ spendMinor }) => spendMinor));
         return (
-          <div key={currency} className="overflow-x-auto">
+          <div
+            key={currency}
+            role="region"
+            aria-label={`${t("metricsCharts.productTitle")} ${currency}`}
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable region needs keyboard access
+            tabIndex={0}
+            className={cx("overflow-x-auto", focusRing)}
+          >
             <table className="w-full min-w-xl text-sm">
               <caption className="mb-1 text-left text-xs font-medium uppercase tracking-wide text-ink-muted">
                 <span className="sr-only">

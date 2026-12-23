@@ -10,7 +10,7 @@ import { MetricValue } from "../../features/metrics/MetricValue";
 import { RowActions } from "../../features/metrics/RowActions";
 import { RowIdentity } from "../../features/metrics/RowIdentity";
 import { useCanEdit } from "../../features/products/use-can-edit";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const VIRTUALIZE_ABOVE_ROWS = 200;
 const LIST_SKELETON_ROWS = 8;
@@ -126,12 +126,12 @@ export function MetricsList({
     <ul
       aria-label={caption}
       aria-busy={updating || undefined}
-      className="divide-y divide-rule border-y border-rule"
+      className="divide-y divide-rule"
     >
       {rows.map((row) => (
         <li key={row.id} className="flex flex-col gap-2 py-3">
           <RowIdentity {...row} />
-          <dl className="grid grid-cols-3 gap-2 tabular-nums">
+          <dl className="flex flex-wrap justify-between gap-x-4 gap-y-2 tabular-nums">
             {LIST_METRIC_KEYS.map((metric) => (
               <div key={metric}>
                 <dt className="text-sm text-ink-muted">

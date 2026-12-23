@@ -185,6 +185,7 @@ describe("GET /api/w/:wid/launches/:id/progress", () => {
           status: "failed",
           adName: "Anuncio 1",
           error: "Texto rechazado",
+          errorCode: "META_ERROR",
         },
         {
           id: expect.any(String),

@@ -1,6 +1,6 @@
 import type { AdminErrorDto } from "../../../shared/schemas/admin";
 import { DataTable, type Column } from "../../components/DataTable";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatLastActivity } from "./format-last-activity";
 
 type ErrorsTableProps = {

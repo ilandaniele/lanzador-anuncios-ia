@@ -1,6 +1,6 @@
 import { CTAS } from "../../../shared/constants";
 import type { SelectOption } from "../../components/Select";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const CURRENCIES = ["USD", "ARS", "EUR", "BRL", "MXN", "CLP", "COP", "UYU"];
 

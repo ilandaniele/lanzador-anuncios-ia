@@ -4,7 +4,7 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  build: { outDir: "dist/web", emptyOutDir: true },
+  build: { outDir: "dist/web", assetsDir: "static", emptyOutDir: true },
   server: {
     port: 5173,
     proxy: { "/api": "http://localhost:8787" },

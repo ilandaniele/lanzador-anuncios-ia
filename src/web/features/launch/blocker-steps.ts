@@ -1,5 +1,6 @@
 import type { LaunchPlan } from "../../../shared/schemas/launch";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { serverText } from "../../i18n/server-text";
+import { t, type TextKey } from "../../i18n/text";
 
 export type Blocker = { key: string; text: string; step?: number };
 
@@ -72,7 +73,11 @@ const CODE_STEPS: Record<string, number> = {
 };
 
 export const blockersFromPlan = (lines: LaunchPlan["blockers"]): Blocker[] =>
-  lines.map(({ code, text }) => ({ key: code, text, step: CODE_STEPS[code] }));
+  lines.map((line) => ({
+    key: line.code,
+    text: serverText(line),
+    step: CODE_STEPS[line.code],
+  }));
 
 export function blockersFromFields(fields: Record<string, string>): Blocker[] {
   return Object.entries(fields).map(([key, value]) => {
@@ -83,6 +88,10 @@ export function blockersFromFields(fields: Record<string, string>): Blocker[] {
           step: field.step,
           text: `${t(field.label)}: ${t("launcher.review.fieldInvalid")}`,
         }
-      : { key, text: value, step: CODE_STEPS[key] };
+      : {
+          key,
+          text: serverText({ code: key, text: value }),
+          step: CODE_STEPS[key],
+        };
   });
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { PILOT_RULE_TYPES } from "../../../shared/constants";
 import type { PilotProposalDto } from "../../../shared/schemas/pilot";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { formatRoas } from "../../lib/format-roas";
 import { formatMoney } from "../../lib/money";
 import { NO_VALUE } from "../metrics/metric-format";

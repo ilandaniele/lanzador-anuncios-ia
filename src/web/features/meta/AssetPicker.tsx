@@ -5,7 +5,7 @@ import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { Input } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import {
   SEARCH_DEBOUNCE_MS,
   useDebouncedValue,
@@ -18,28 +18,39 @@ import {
   withEnabled,
   type AssetDraft,
 } from "./asset-groups";
+import {
+  businessSavedMessage,
+  inBusinessScope,
+  type BusinessScope,
+} from "./business-scope";
 import { metaErrorMessage } from "./meta-errors";
 import { useAssets, usePatchAssets } from "./use-meta-connections";
 
-type AssetPickerProps = { workspaceId: string };
+type AssetPickerProps = { workspaceId: string; scope?: BusinessScope };
 
-export function AssetPicker({ workspaceId }: AssetPickerProps) {
+export function AssetPicker({ workspaceId, scope }: AssetPickerProps) {
   const assetsQuery = useAssets(workspaceId);
   const save = usePatchAssets(workspaceId);
   const { notify } = useToast();
   const [draft, setDraft] = useState<AssetDraft>({});
   const [search, setSearch] = useState("");
+  const [savedMessage, setSavedMessage] = useState<string | null>(null);
   const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS);
   const pending = toChanges(draft);
 
-  const toggle = (assets: AssetDto[], enabled: boolean) =>
+  const toggle = (assets: AssetDto[], enabled: boolean) => {
+    setSavedMessage(null);
     setDraft((current) => withEnabled(current, assets, enabled));
+  };
 
   function handleSave() {
     save.mutate(pending, {
       onSuccess: () => {
         setDraft({});
-        notify({ tone: "success", message: t("connections.picker.saved") });
+        if (scope)
+          setSavedMessage(businessSavedMessage(scope.name, pending.length));
+        else
+          notify({ tone: "success", message: t("connections.picker.saved") });
       },
     });
   }
@@ -66,7 +77,11 @@ export function AssetPicker({ workspaceId }: AssetPickerProps) {
       </div>
     );
 
-  if (assetsQuery.data.length === 0)
+  const assets = scope
+    ? inBusinessScope(assetsQuery.data, scope)
+    : assetsQuery.data;
+
+  if (assets.length === 0)
     return <p className="text-ink-muted">{t("connections.picker.empty")}</p>;
 
   return (
@@ -78,14 +93,14 @@ export function AssetPicker({ workspaceId }: AssetPickerProps) {
         onChange={(event) => setSearch(event.target.value)}
       />
       {ASSET_KINDS.map((kind) => {
-        const assets = assetsQuery.data.filter((asset) => asset.kind === kind);
-        if (assets.length === 0) return null;
+        const kindAssets = assets.filter((asset) => asset.kind === kind);
+        if (kindAssets.length === 0) return null;
         return (
           <AssetGroup
             key={kind}
             title={t(GROUP_LABELS[kind])}
-            assets={assets}
-            visible={assets.filter((asset) =>
+            assets={kindAssets}
+            visible={kindAssets.filter((asset) =>
               matchesSearch(asset, debouncedSearch),
             )}
             draft={draft}
@@ -94,6 +109,14 @@ export function AssetPicker({ workspaceId }: AssetPickerProps) {
           />
         );
       })}
+      {savedMessage && (
+        <p
+          role="status"
+          className="sticky bottom-0 -mx-4 border-t border-rule bg-gain-soft p-4 text-gain"
+        >
+          {savedMessage}
+        </p>
+      )}
       {save.isError && (
         <p role="alert" className="rounded-sm bg-loss-soft p-3 text-loss">
           {metaErrorMessage(save.error)}

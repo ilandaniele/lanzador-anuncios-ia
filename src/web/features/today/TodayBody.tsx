@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import type { TodayResponse } from "../../../shared/schemas/today";
 import { buttonClass } from "../../components/Button";
 import { EmptyState } from "../../components/EmptyState";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { ActionList } from "./ActionList";
 import { ActivityList } from "./ActivityList";
@@ -20,7 +20,7 @@ export function TodayBody({ workspaceId, today }: TodayBodyProps) {
 
   if (isEmpty)
     return (
-      <div className="grid gap-8">
+      <div className="grid gap-6">
         {hasActions && <ActionList workspaceId={workspaceId} today={today} />}
         <EmptyState
           message={t("hoy.emptyBody")}
@@ -37,11 +37,11 @@ export function TodayBody({ workspaceId, today }: TodayBodyProps) {
     );
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <KpiStrip totals={totalsByCurrency(accounts)} />
       <ActionList workspaceId={workspaceId} today={today} />
       <StationList accounts={accounts} />
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <ActivityList workspaceId={workspaceId} entries={activity} />
         <LatestLaunches workspaceId={workspaceId} launches={launches} />
       </div>

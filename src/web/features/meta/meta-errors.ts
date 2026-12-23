@@ -3,7 +3,7 @@ import {
   META_CONNECT_FAILURES,
   type MetaConnectFailure,
 } from "../../../shared/schemas/meta-oauth";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 
 const MESSAGE_KEYS: Partial<Record<ErrorCode, TextKey>> = {

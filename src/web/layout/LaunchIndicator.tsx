@@ -10,7 +10,7 @@ import {
 } from "../features/launch/active-launch";
 import { isFinished } from "../features/launch/progress-model";
 import { fetchLaunchProgress } from "../features/launch/use-launch-progress";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { ApiError } from "../lib/api";
 import { qk } from "../lib/query-keys";
 import { workspacePath } from "./nav-items";

@@ -7,7 +7,7 @@ import type {
 import { Button } from "../../components/Button";
 import { StatusChip, type StatusTone } from "../../components/Chip";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 import { budgetExhaustedReason } from "../ai/budget-reason";
 import type { TopAdsAnalysisState } from "./use-analyze-top-ads";

@@ -145,6 +145,10 @@ describe("security headers", { timeout: 60_000 }, () => {
     expect(spaHeaders.match(/'unsafe-inline'/g)).toHaveLength(1);
   });
 
+  it("never lets browsers keep the SPA fallback served for a missing asset", () => {
+    expect(spaHeaders).not.toMatch(/immutable|max-age=[1-9]/);
+  });
+
   it.each(PREVIEW_HOSTS)("lets the SPA frame ad previews from %s", (host) => {
     const frameSrc = /frame-src ([^;]*);/.exec(spaHeaders)?.[1]?.split(" ");
     expect(frameSrc).toContain(`https://${host}`);

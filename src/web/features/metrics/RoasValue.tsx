@@ -1,5 +1,5 @@
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatRoas } from "../../lib/format-roas";
 import { NO_VALUE } from "./metric-format";
 import { Icon } from "../../components/Icon";

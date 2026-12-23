@@ -49,7 +49,7 @@ const pageSchema = z.object({
     .optional(),
 });
 
-const edgeSchema = <T extends z.ZodType>(item: T) =>
+export const edgeSchema = <T extends z.ZodType>(item: T) =>
   z.object({
     data: z.array(item),
     paging: z
@@ -81,7 +81,10 @@ export interface DiscoveredAssets {
   assets: DiscoveredAsset[];
 }
 
-function parse<S extends z.ZodType>(schema: S, payload: unknown): z.infer<S> {
+export function parse<S extends z.ZodType>(
+  schema: S,
+  payload: unknown,
+): z.infer<S> {
   const result = schema.safeParse(payload);
   if (!result.success) {
     logEvent("warn", "meta.invalid_payload", {
@@ -100,7 +103,7 @@ interface EdgeOptions {
   maxItems?: number;
 }
 
-async function fetchEdge<S extends z.ZodType>(
+export async function fetchEdge<S extends z.ZodType>(
   graph: Graph,
   path: string,
   fields: string,

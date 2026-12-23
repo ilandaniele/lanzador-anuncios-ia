@@ -1,0 +1,123 @@
+import type { esAR } from "../../es-AR";
+import type { Translated } from "../../shape";
+
+export const historyEn: Translated<(typeof esAR)["history"]> = {
+  title: "History",
+  tabsLabel: "History sections",
+  tabLaunches: "Launches",
+  tabAudit: "Actions",
+  loadError: "We couldn't load the history.",
+  launches: {
+    caption: "Workspace launches",
+    colDate: "Date",
+    colProduct: "Product",
+    colAccount: "Account",
+    colAds: "Ads",
+    colStatus: "Status",
+    colActions: "Actions",
+    noProduct: "No product",
+    adsOk: "ok",
+    adsError: "error",
+    activate: "Activate",
+    activateLabel: "Activate launch",
+    empty: "No launches yet.",
+  },
+  audit: {
+    caption: "Workspace action log",
+    colWhen: "When",
+    colWho: "Who",
+    colWhat: "What",
+    colObject: "Meta object",
+    colOrigin: "Origin",
+    colResult: "Result",
+    empty: "No actions match those filters.",
+    originLabel: "Origin",
+    userLabel: "User",
+    allOrigins: "All origins",
+    allUsers: "All users",
+    noActor: "System",
+    noObject: "No object",
+    showDetail: "Show details",
+    hideDetail: "Hide details",
+    noChanges: "This action didn't record any changes.",
+    before: "Before",
+    after: "After",
+    emptyValue: "No value",
+    yes: "Yes",
+    no: "No",
+    proposalLink: "View Autopilot proposal",
+    origin: {
+      manual: "Manual",
+      pilot: "Autopilot",
+      chat: "Chat",
+      system: "System",
+    },
+    result: { ok: "Ok", error: "Error" },
+    field: {
+      status: "Status",
+      dailyBudgetMinor: "Daily budget (cents)",
+      protected: "Protected",
+    },
+    action: {
+      meta: {
+        campaign: { create: "Created a campaign" },
+        adset: { create: "Created an ad set" },
+        ad: { create: "Created an ad" },
+        status: { update: "Changed the status" },
+        budget: { scale: "Scaled the budget" },
+        launch: { activate: "Activated a launch" },
+        connection: {
+          connect: "Connected Meta",
+          disconnect: "Disconnected Meta",
+          refresh_assets: "Refreshed Meta assets",
+        },
+        assets: { update: "Chose Meta ad accounts and Pages" },
+        deauthorized: "Meta revoked access",
+      },
+      launch: {
+        campaign: { create: "Created a campaign" },
+        adset: { create: "Created an ad set" },
+        creative: { create: "Created a creative" },
+        ad: { create: "Created an ad" },
+      },
+      google: {
+        connection: {
+          connect: "Connected Google Drive",
+          disconnect: "Disconnected Google Drive",
+        },
+      },
+      pilot: {
+        proposal: {
+          approve: "Approved a proposal",
+          dismiss: "Dismissed a proposal",
+        },
+        rules: { update: "Updated the Autopilot rules" },
+      },
+      member: {
+        invite: "Invited a member",
+        join: "Joined the workspace",
+        role: { update: "Changed a role" },
+        remove: "Removed a member",
+      },
+      workspace: {
+        delete: "Deleted the workspace",
+        disable: "Disabled the workspace",
+      },
+      settings: { update: "Updated the settings" },
+      accounting: {
+        settings: { update: "Updated the accounting settings" },
+      },
+      billing: {
+        subscription: {
+          create: "Subscription started",
+          update: "Subscription updated",
+          cancel: "Subscription canceled",
+        },
+      },
+      campaign: {
+        protect: "Protected a campaign",
+        unprotect: "Removed protection from a campaign",
+      },
+    },
+  },
+};

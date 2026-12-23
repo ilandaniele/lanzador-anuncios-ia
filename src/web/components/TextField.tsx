@@ -1,5 +1,5 @@
 import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { controlClass, cx } from "./classes";
 import { Field } from "./Field";
 

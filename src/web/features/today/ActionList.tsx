@@ -5,13 +5,14 @@ import {
 } from "../../../shared/schemas/today";
 import { AlertGrade } from "../../components/AlertGrade";
 import { buttonClass } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { useCanDecide } from "../pilot/use-can-decide";
 import { buildActionItems } from "./action-items";
 import { AlertRow } from "./AlertRow";
 import { BulletinSection } from "./BulletinSection";
 import { ProposalRow } from "./ProposalRow";
+import { SectionLink } from "./SectionLink";
 
 type ActionListProps = { workspaceId: string; today: TodayResponse };
 
@@ -34,9 +35,18 @@ export function ActionList({ workspaceId, today }: ActionListProps) {
   );
 
   return (
-    <BulletinSection title={t("bulletin.actions.title")}>
+    <BulletinSection
+      title={t("bulletin.actions.title")}
+      aside={
+        <SectionLink to={workspacePath(workspaceId, "piloto")}>
+          {t("bulletin.actions.configure")}
+        </SectionLink>
+      }
+    >
       {items.length === 0 ? (
-        <p className="py-3 text-ink-muted">{t("bulletin.actions.empty")}</p>
+        <p className="py-8 text-center text-ink-muted">
+          {t("bulletin.actions.empty")}
+        </p>
       ) : (
         <ul className="divide-y divide-hairline">
           {items.map((item) => (

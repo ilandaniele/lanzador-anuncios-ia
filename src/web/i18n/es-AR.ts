@@ -1,11 +1,12 @@
 import { accountingText } from "./sections/accounting";
 import { bulletinText } from "./sections/bulletin";
 import { catalogText } from "./sections/catalog";
+import { metaAssetsText } from "./sections/meta-assets";
 import { metricsChartsText } from "./sections/metrics-charts";
 import { shellText } from "./sections/shell";
 import { uiText } from "./sections/ui";
 
-const esAR = {
+export const esAR = {
   nav: {
     hoy: "Hoy",
     lanzador: "Lanzador",
@@ -30,7 +31,8 @@ const esAR = {
     themeToLight: "Activar modo claro",
   },
   chat: {
-    open: "Pedile a la IA",
+    openLead: "Pedile a la",
+    openShort: "IA",
     panelLabel: "Chat con la IA",
     limits: "Arma borradores. No lanza ni cambia presupuestos.",
     newConversation: "Nueva conversación",
@@ -305,6 +307,7 @@ const esAR = {
     error: "No pudimos conectar con Mercado Pago. Probá de nuevo en un rato.",
     alreadyActive:
       "Ya tenés una suscripción activa. Cancelala para cambiar de plan.",
+    cancelAtProvider: "Cancelá la suscripción desde el email de Impultienda.",
     paywall: {
       title: "Este espacio necesita una suscripción",
       ownerBody: "Elegí un plan para seguir usando el Lanzador.",
@@ -476,6 +479,10 @@ const esAR = {
     protected: "Protegida",
     loading: "Cargando métricas",
     loadError: "No pudimos cargar las métricas",
+    accountsFailed:
+      "Meta no nos dio los datos de estas cuentas. Lo que ves puede estar incompleto:",
+    accountsReconnect:
+      "La conexión venció. Volvé a conectar Meta en Ajustes para ver los datos de estas cuentas:",
     rangeInvalid: "El rango elegido no es válido.",
     empty: "No hay datos para estos filtros.",
     loadMore: "Cargar más",
@@ -756,6 +763,7 @@ const esAR = {
   },
   account: {
     theme: "Tema",
+    language: "Idioma (Language)",
     sessions: "Sesiones",
     logout: "Cerrar sesión",
     logoutAll: "Cerrar todas las sesiones",
@@ -1532,23 +1540,8 @@ const esAR = {
   ui: uiText,
   shell: shellText,
   bulletin: bulletinText,
+  metaAssets: metaAssetsText,
   metricsCharts: metricsChartsText,
   accounting: accountingText,
   catalog: catalogText,
 };
-
-type Leaves<T> = {
-  [K in keyof T & string]: T[K] extends string ? K : `${K}.${Leaves<T[K]>}`;
-}[keyof T & string];
-
-export type TextKey = Leaves<typeof esAR>;
-
-export function t(key: TextKey): string {
-  const text = key
-    .split(".")
-    .reduce<unknown>(
-      (node, part) => (node as Record<string, unknown>)[part],
-      esAR,
-    );
-  return text as string;
-}

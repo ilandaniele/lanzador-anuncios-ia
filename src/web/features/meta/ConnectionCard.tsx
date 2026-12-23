@@ -1,7 +1,7 @@
 import type { ConnectionDto } from "../../../shared/schemas/meta-connections";
 import { Button } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { connectionStatus, expiryDate } from "./connection-status";
 
 type ConnectionCardProps = {

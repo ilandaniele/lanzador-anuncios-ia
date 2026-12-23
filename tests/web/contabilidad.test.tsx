@@ -56,6 +56,7 @@ const accounting = (
   days: 7,
   updatedAt: "2026-11-17T10:00:00.000Z",
   stale: false,
+  failedAccounts: [],
   ...overrides,
 });
 
@@ -147,6 +148,26 @@ afterEach(() => {
 afterAll(() => server.disable());
 
 describe("Contabilidad balance", () => {
+  it.each([
+    ["with a balance", [line()]],
+    ["with no balance at all", []],
+  ])("names the accounts Meta did not answer for %s", async (_name, lines) => {
+    useBackend({
+      response: accounting(lines, {
+        failedAccounts: [
+          {
+            adAccountId: "acc1",
+            name: "Cuenta Uruguay",
+            needsReconnect: false,
+          },
+        ],
+      }),
+    });
+    renderPage();
+
+    expect(await screen.findByText(/Cuenta Uruguay/)).toBeTruthy();
+  });
+
   it("shows a loading skeleton before the balance arrives", async () => {
     useBackend();
     renderPage();

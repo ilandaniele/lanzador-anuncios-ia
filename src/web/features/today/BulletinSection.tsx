@@ -1,4 +1,5 @@
 import { type ReactNode, useId } from "react";
+import { cardClass, cx } from "../../components/classes";
 
 type BulletinSectionProps = {
   title: string;
@@ -15,17 +16,14 @@ export function BulletinSection({
 }: BulletinSectionProps) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className={className}>
-      <div className="mb-1 flex items-baseline justify-between gap-3 border-b border-hairline pb-2">
-        <h2
-          id={titleId}
-          className="text-sm font-semibold uppercase tracking-wide text-ink"
-        >
+    <section aria-labelledby={titleId} className={cx(cardClass, className)}>
+      <div className="flex items-baseline justify-between gap-3 border-b border-hairline px-5 py-4">
+        <h2 id={titleId} className="text-lg font-bold">
           {title}
         </h2>
-        {aside && <div className="text-sm text-ink-muted">{aside}</div>}
+        {aside}
       </div>
-      <div className="pt-2">{children}</div>
+      <div className="px-5 py-3">{children}</div>
     </section>
   );
 }

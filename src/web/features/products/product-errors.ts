@@ -1,5 +1,5 @@
 import type { ErrorCode } from "../../../shared/errors";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 import type { ProductFormValues } from "./product-form-values";
 

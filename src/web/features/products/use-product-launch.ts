@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router";
 import type { ProductListItemDto } from "../../../shared/schemas/products";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { copyFromProduct } from "../launch/draft-copy";
 import { useCreateDraft } from "../launch/use-draft";

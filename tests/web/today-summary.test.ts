@@ -3,8 +3,8 @@ import type {
   TodayAccountDto,
   TodayAlertDto,
   TodayResponse,
-} from "../../../src/shared/schemas/today";
-import { bulletinSummary } from "../../../src/web/features/today/summary";
+} from "../../src/shared/schemas/today";
+import { bulletinSummary } from "../../src/web/features/today/summary";
 
 const account = (
   overrides: Partial<TodayAccountDto> = {},

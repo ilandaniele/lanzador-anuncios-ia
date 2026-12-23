@@ -17,7 +17,7 @@ import {
 } from "../../features/launch/schedule";
 import { SettingsGate } from "../../features/launch/SettingsGate";
 import type { StepProps } from "../../features/launch/step-types";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 
 type BudgetFormProps = StepProps & { settings: Settings };
@@ -52,7 +52,7 @@ function BudgetForm({
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-4">
+    <div className="flex flex-col gap-4">
       {isNewCbo ? (
         <div className="flex flex-col gap-3">
           <MoneyInput

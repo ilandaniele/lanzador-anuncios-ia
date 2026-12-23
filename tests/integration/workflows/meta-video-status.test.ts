@@ -113,7 +113,7 @@ describe("meta_video_status job", () => {
     });
     expect(saved.thumbnailRefreshedAt).toBeGreaterThan(0);
     const statusChecks = requests.filter(
-      ({ url }) => new URL(url).pathname === `/v24.0/${metaVideoId}`,
+      ({ url }) => new URL(url).pathname === `/v27.0/${metaVideoId}`,
     );
     expect(statusChecks).toHaveLength(3);
   });
@@ -160,7 +160,7 @@ describe("meta_video_status job", () => {
       error: "VIDEO_PROCESSING_TIMEOUT",
     });
     const statusChecks = requests.filter(
-      ({ url }) => new URL(url).pathname === `/v24.0/${metaVideoId}`,
+      ({ url }) => new URL(url).pathname === `/v27.0/${metaVideoId}`,
     );
     expect(statusChecks).toHaveLength(MAX_ATTEMPTS);
   });
@@ -198,7 +198,7 @@ describe("meta_video_status job", () => {
     await instance.waitForStatus("complete");
     expect((await findCreative(creative.id)).status).toBe("ready");
     const statusChecks = requests.filter(
-      ({ url }) => new URL(url).pathname === `/v24.0/${metaVideoId}`,
+      ({ url }) => new URL(url).pathname === `/v27.0/${metaVideoId}`,
     );
     expect(statusChecks).toHaveLength(1);
   });

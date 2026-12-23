@@ -1,7 +1,7 @@
 import { Button } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { GoogleConnectPrompt } from "./GoogleConnectPrompt";
 import { GoogleDisconnect } from "./GoogleDisconnect";
 import { useGoogleConnection } from "./use-google-connection";

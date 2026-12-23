@@ -34,6 +34,8 @@ import {
 } from "../helpers/msw/meta";
 import { FakeAiProvider } from "../helpers/fake-ai-provider";
 import { server } from "../helpers/msw/server";
+import permissionFixture from "../fixtures/meta/error-permission.json";
+import sessionFixture from "../fixtures/meta/error-session.json";
 import paramFixture from "../fixtures/meta/error-param.json";
 import { blockedLimiter, openLimiter } from "./pipeline/helpers";
 
@@ -411,6 +413,65 @@ describe("GET /api/w/:wid/metrics", () => {
 
     expect(body.stale).toBe(true);
     expect(body.data).toHaveLength(3);
+    expect(body.failedAccounts).toEqual([
+      {
+        adAccountId: context.asset.id,
+        name: context.asset.name,
+        needsReconnect: false,
+      },
+    ]);
+  });
+
+  it("reports no failed accounts when Meta answers", async () => {
+    const context = await setup();
+    mockMeta(context);
+
+    const body = await rowsOf(
+      await call(metricsPath(context.wid), { as: context.owner }),
+    );
+
+    expect(body.failedAccounts).toEqual([]);
+  });
+
+  it("names the account that never loaded and keeps the others", async () => {
+    const context = await setup();
+    mockMeta(context);
+    const blocked = await createMetaAsset(
+      context.wid,
+      context.asset.connectionId,
+      { name: "Cuenta bloqueada" },
+    );
+    server.use(metaFails(`${blocked.metaId}/insights`, permissionFixture, 403));
+
+    const body = await rowsOf(
+      await call(metricsPath(context.wid, "", "daily=true"), {
+        as: context.owner,
+      }),
+    );
+
+    expect(body.data).toHaveLength(3);
+    expect(body.failedAccounts).toEqual([
+      {
+        adAccountId: blocked.id,
+        name: "Cuenta bloqueada",
+        needsReconnect: false,
+      },
+    ]);
+  });
+
+  it("asks to reconnect when the Meta session expired", async () => {
+    const context = await setup();
+    server.use(
+      metaFails(`${context.asset.metaId}/insights`, sessionFixture, 401),
+    );
+
+    const body = await rowsOf(
+      await call(metricsPath(context.wid), { as: context.owner }),
+    );
+
+    expect(body.failedAccounts).toMatchObject([
+      { adAccountId: context.asset.id, needsReconnect: true },
+    ]);
   });
 
   it("adds product, protection and scale age to rows", async () => {

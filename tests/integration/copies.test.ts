@@ -125,7 +125,10 @@ describe("POST /products/:id/copies/generate", () => {
 
     const [call] = provider.callsTo("generateText");
     expect(call!.input).toMatchObject({
-      json: true,
+      jsonSchema: {
+        properties: { variants: { type: "array", minItems: 5 } },
+        required: ["variants"],
+      },
       system: expect.stringContaining("rioplatense"),
       prompt: expect.stringContaining("tono canchero"),
     });

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { AccountingLineDto } from "../../../shared/schemas/accounting";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 import {
   formatDeduction,

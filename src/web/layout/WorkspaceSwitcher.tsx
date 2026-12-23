@@ -2,7 +2,7 @@ import { useLocation, useNavigate, useParams } from "react-router";
 import { focusRing } from "../components/classes";
 import { Icon } from "../components/Icon";
 import { useMe } from "../features/auth/use-me";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { workspacePath } from "./nav-items";
 
 const DEFAULT_SECTION = "hoy";

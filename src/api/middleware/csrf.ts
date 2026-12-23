@@ -8,6 +8,8 @@ const SIGNED_CALLBACK_PATHS = new Set([
   "/api/meta/deauthorize",
   "/api/meta/data-deletion",
   "/api/billing/mercadopago/webhook",
+  "/api/billing/impultienda/webhook",
+  "/api/billing/impultienda/subscriptions",
 ]);
 
 export const csrf = createMiddleware<AppEnv>(async (c, next) => {

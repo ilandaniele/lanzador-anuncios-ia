@@ -3,7 +3,7 @@ import { useParams } from "react-router";
 import { Button } from "../../components/Button";
 import { useMe } from "../../features/auth/use-me";
 import { DeleteWorkspaceDialog } from "../../features/settings/DeleteWorkspaceDialog";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 export default function PeligroPage() {
   const { workspaceId = "" } = useParams();

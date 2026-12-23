@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 
 type UncostedNoteProps = { workspaceId: string; count: number };

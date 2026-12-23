@@ -1,6 +1,6 @@
 export const shellText = {
   metaStatus: {
-    label: "Estado de Meta",
+    labelLead: "Estado de",
     name: "Meta",
     connect: "Conectá Meta",
   },

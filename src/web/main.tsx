@@ -6,11 +6,15 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router";
 import { meQueryOptions } from "./features/auth/use-me";
 import { createQueryClient } from "./lib/query-client";
+import { language } from "./i18n/language";
+import { applyStoredTheme } from "./layout/use-theme";
 import { prefetchLanding } from "./lib/prefetch-landing";
 import { installGlobalErrorReporting } from "./lib/report-error";
 import { createAppRouter } from "./router";
 
 installGlobalErrorReporting();
+document.documentElement.lang = language;
+applyStoredTheme();
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

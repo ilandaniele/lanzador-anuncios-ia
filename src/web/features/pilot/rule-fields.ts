@@ -1,5 +1,5 @@
 import type { PilotRule } from "../../../shared/schemas/pilot";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 
 export type RuleType = PilotRule["ruleType"];
 

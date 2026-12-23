@@ -10,7 +10,7 @@ import { WorkspaceNameStep } from "../../features/onboarding/WorkspaceNameStep";
 import { AssetPicker } from "../../features/meta/AssetPicker";
 import { useConnections } from "../../features/meta/use-meta-connections";
 import { ProductForm } from "../../features/products/ProductForm";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 
 const CONNECT_STEP = 1;

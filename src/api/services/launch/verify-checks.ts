@@ -12,7 +12,7 @@ const OPT_IN = "OPT_IN";
 const VIDEO_READY = "ready";
 const BID_AMOUNT_STRATEGIES = new Set(["COST_CAP", "LOWEST_COST_WITH_BID_CAP"]);
 
-const CHECK_TEXTS = {
+export const CHECK_TEXTS = {
   CAMPAIGN_PAUSED: "La campaña está pausada",
   BUDGET_MATCH: "El presupuesto diario coincide con el borrador",
   ADSET_PAUSED: "El conjunto de anuncios está pausado",

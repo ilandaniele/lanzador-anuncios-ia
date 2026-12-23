@@ -1,6 +1,6 @@
 import type { GoogleLoginFailure } from "../../../shared/schemas/auth";
 import { buttonClass } from "../../components/Button";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { Strip } from "./AuthColumn";
 
 const GOOGLE_START_PATH = "/api/auth/google/start";

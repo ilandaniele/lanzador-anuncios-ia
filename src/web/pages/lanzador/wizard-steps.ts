@@ -6,7 +6,7 @@ import { isProductStepComplete } from "../../features/launch/product-completion"
 import { isAccountStepComplete } from "../../features/launch/step-completion";
 import type { StepProps } from "../../features/launch/step-types";
 import { isStructureStepComplete } from "../../features/launch/structure-completion";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 import { Step1Account } from "./Step1Account";
 import { Step2Structure } from "./Step2Structure";
 import { Step3Product } from "./Step3Product";

@@ -1,4 +1,5 @@
 import { Button } from "../../components/Button";
+import { cardClass, cx } from "../../components/classes";
 import { ToastProvider } from "../../components/Toast";
 import { filterCaption } from "../../features/metrics/filter-caption";
 import {
@@ -7,9 +8,10 @@ import {
 } from "../../features/metrics/metrics-filters";
 import { useMetrics } from "../../features/metrics/use-metrics";
 import { optionLabel } from "../../features/metrics/use-metrics-options";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 import { useMediaQuery } from "../../lib/use-media-query";
+import { FailedAccounts } from "../../features/metrics/FailedAccounts";
 import { KpiRow } from "./KpiRow";
 import { MetricsList, MetricsTable } from "./MetricsTable";
 import { SpendCharts } from "./SpendCharts";
@@ -54,6 +56,9 @@ export default function PerformanceTab({
 
   return (
     <ToastProvider>
+      {!view.error && first && (
+        <FailedAccounts accounts={first.failedAccounts} />
+      )}
       {!view.error &&
         totals.map((current, index) => (
           <KpiRow
@@ -78,15 +83,17 @@ export default function PerformanceTab({
           products={first?.products}
         />
       )}
-      {isMobile ? (
-        <MetricsList {...view} />
-      ) : (
-        <MetricsTable
-          {...view}
-          sort={filters.sort ?? DEFAULT_SORT}
-          onSortChange={(sort) => onFiltersChange({ sort })}
-        />
-      )}
+      <div className={cx(cardClass, "mt-6 px-5 py-3")}>
+        {isMobile ? (
+          <MetricsList {...view} />
+        ) : (
+          <MetricsTable
+            {...view}
+            sort={filters.sort ?? DEFAULT_SORT}
+            onSortChange={(sort) => onFiltersChange({ sort })}
+          />
+        )}
+      </div>
       {metrics.hasNextPage && (
         <div className="mt-4 flex justify-center">
           <Button

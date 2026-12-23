@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cx, labelClass } from "./classes";
 
 export type SegmentedOption<Value extends string> = {
   value: Value;
@@ -22,7 +23,7 @@ export function SegmentedControl<Value extends string>({
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-1">
-      <legend className="mb-1 font-medium text-ink">{legend}</legend>
+      <legend className={cx(labelClass, "mb-1")}>{legend}</legend>
       <div className="inline-flex max-w-full overflow-x-auto rounded-sm border border-rule-strong">
         {options.map((option) => (
           <label

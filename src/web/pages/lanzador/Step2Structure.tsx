@@ -19,7 +19,7 @@ import {
 } from "../../features/launch/use-campaigns";
 import { useProduct } from "../../features/products/use-products";
 import { useWorkspaceOverview } from "../../features/settings/use-workspace-settings";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 
 const MODE_TEXT = {
   new_cbo: {
@@ -85,7 +85,7 @@ function StructureForm({
   }
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <OptionCardGroup legend={t("launcher.step2.modeLabel")}>
         {LAUNCH_MODES.map((mode) => (
           <OptionCard
@@ -163,7 +163,7 @@ export function Step2Structure(props: StepProps) {
 
   if (overview.isPending)
     return (
-      <SkeletonRegion label={t("common.loading")} className="max-w-[720px]">
+      <SkeletonRegion label={t("common.loading")}>
         <Skeleton className="h-24" />
       </SkeletonRegion>
     );

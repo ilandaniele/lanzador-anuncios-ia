@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import type { CopyDto, CopyPatch } from "../../../shared/schemas/copies";
 import { Button, IconButton } from "../../components/Button";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { CopyContent } from "./CopyContent";
 import { CopyEditor } from "./CopyEditor";
 import { PolicyNotes } from "./PolicyNotes";

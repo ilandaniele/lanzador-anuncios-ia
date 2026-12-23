@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { Button } from "./Button";
 import { controlClass } from "./classes";
 import { Field } from "./Field";

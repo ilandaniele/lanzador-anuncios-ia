@@ -8,9 +8,10 @@ import {
   METRICS,
   NO_VALUE,
 } from "../../features/metrics/metric-format";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 
-const timeFormat = new Intl.DateTimeFormat("es-AR", {
+const timeFormat = new Intl.DateTimeFormat(locale, {
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,

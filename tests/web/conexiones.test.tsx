@@ -142,6 +142,20 @@ function useBackend(
     http.get("/api/w/w1/meta/assets", () =>
       HttpResponse.json({ data: assets, nextCursor: null }),
     ),
+    http.get("/api/w/w1/meta/connections/:id/businesses", () =>
+      HttpResponse.json({ data: [] }),
+    ),
+    http.get("/api/w/w1/meta/pages/:assetId/content", () =>
+      HttpResponse.json({
+        page: {
+          metaId: "meta_p1",
+          name: "Página Norte",
+          pictureUrl: null,
+          followersCount: null,
+        },
+        posts: [],
+      }),
+    ),
     http.post("/api/w/w1/meta/connect", () => {
       calls.connect();
       return HttpResponse.json({

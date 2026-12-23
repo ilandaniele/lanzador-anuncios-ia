@@ -3,7 +3,7 @@ import {
   type ProductDraft,
 } from "../../../shared/schemas/products";
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 import { budgetExhaustedReason } from "../ai/budget-reason";
 import { useCanEdit } from "./use-can-edit";

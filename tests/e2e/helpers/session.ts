@@ -24,7 +24,7 @@ const MAGIC_LINK_CAPPED =
   "Magic link not issued: 5 per email in 15 minutes. Wait or reset local login links.";
 const RATE_LIMIT_ATTEMPTS = 6;
 const RATE_LIMIT_BACKOFF_MS = 20_000;
-const PACE_MS = 2_000;
+const PACE_MS = 3_500;
 const SESSION_CACHE_DIR = resolve(".wrangler/e2e-sessions");
 
 export const csrfHeaders = (origin: string) => ({

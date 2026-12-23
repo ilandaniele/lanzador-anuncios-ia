@@ -3,7 +3,7 @@ import type { ProductCardDto } from "../../../shared/schemas/products";
 import { buttonClass, Button } from "../../components/Button";
 import { NeutralChip } from "../../components/Chip";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { formatMoney } from "../../lib/money";
 import { formatRoas } from "../../lib/format-roas";

@@ -2,8 +2,9 @@ import { useState } from "react";
 import { MAX_SCALE_PERCENT } from "../../../shared/constants";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Field } from "../../components/Field";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
+import { withPercentSign } from "../../lib/with-percent-sign";
 import type { ScalableRow } from "./row-actions-model";
 import { scaleErrorMessage } from "./scale-errors";
 import { previewScaledBudget } from "./scale-preview";
@@ -32,7 +33,7 @@ export function ScaleDialog({ workspaceId, row, onClose }: ScaleDialogProps) {
         { label: t("metrics.actions.scaleObject"), value: row.name },
         {
           label: t("metrics.actions.scaleChange"),
-          value: `${money(row.dailyBudgetMinor)} → ${money(next)}, +${percent} %`,
+          value: `${money(row.dailyBudgetMinor)} → ${money(next)}, +${withPercentSign(percent)}`,
         },
       ]}
       consequence={t("metrics.actions.scaleConsequence")}
@@ -53,7 +54,7 @@ export function ScaleDialog({ workspaceId, row, onClose }: ScaleDialogProps) {
               step={1}
               value={percent}
               disabled={scale.isPending}
-              aria-valuetext={`${percent} %`}
+              aria-valuetext={withPercentSign(percent)}
               onChange={(event) => setPercent(Number(event.target.value))}
               className="flex-1"
             />
@@ -61,7 +62,7 @@ export function ScaleDialog({ workspaceId, row, onClose }: ScaleDialogProps) {
               htmlFor={control.id}
               className="w-12 text-right tabular-nums"
             >
-              {percent} %
+              {withPercentSign(percent)}
             </output>
           </div>
         )}

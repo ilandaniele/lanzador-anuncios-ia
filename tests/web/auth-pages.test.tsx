@@ -285,6 +285,31 @@ describe("confirm", () => {
     expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
   });
 
+  it("keeps the new session when the first session check answers late", async () => {
+    let answerSessionCheck = () => {};
+    const sessionCheckHeld = new Promise<void>((resolve) => {
+      answerSessionCheck = resolve;
+    });
+    let sessionCheckAnswered = false;
+    server.use(
+      http.get("/api/me", async () => {
+        await sessionCheckHeld;
+        sessionCheckAnswered = true;
+        return errorBody("UNAUTHENTICATED", 401);
+      }),
+    );
+    respondTo("/api/auth/verify", () => HttpResponse.json(me));
+    const router = renderAt("/ingresar/confirmar#t=tok123");
+
+    fireEvent.click(await screen.findByRole("button", { name: "Entrar" }));
+    await screen.findByRole("heading", { name: "Hoy" });
+    answerSessionCheck();
+    await waitFor(() => expect(sessionCheckAnswered).toBe(true));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(router.state.location.pathname).toBe("/w/w1/hoy");
+  });
+
   it("ignores an unsafe next remembered from login", async () => {
     localStorage.setItem(
       "lanzador.login",

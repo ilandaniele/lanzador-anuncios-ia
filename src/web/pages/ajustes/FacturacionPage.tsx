@@ -1,6 +1,6 @@
 import { useParams } from "react-router";
 import { BillingPanel } from "../../features/billing/BillingPanel";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 export default function FacturacionPage() {
   const { workspaceId = "" } = useParams();

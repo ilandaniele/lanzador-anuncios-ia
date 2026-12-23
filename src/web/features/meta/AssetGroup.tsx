@@ -1,5 +1,5 @@
 import type { AssetDto } from "../../../shared/schemas/meta-connections";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { isEnabled, type AssetDraft } from "./asset-groups";
 
 type AssetGroupProps = {

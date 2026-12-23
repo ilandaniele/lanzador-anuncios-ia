@@ -1,5 +1,5 @@
 import type { CreativeDto } from "../../../shared/schemas/creatives";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { CreativeRow } from "./CreativeRow";
 import { itemKey, moveItem, type DraftItem } from "./draft-items";
 import type { ChangeItems } from "./use-draft-items";

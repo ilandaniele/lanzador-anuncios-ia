@@ -37,6 +37,7 @@ export async function findLaunchProgress(
         adName: launchItems.adName,
         metaAdId: launchItems.metaAdId,
         errorMessage: launchItems.errorMessage,
+        errorCode: launchItems.errorCode,
         updatedAt: launchItems.updatedAt,
       })
       .from(launchItems)

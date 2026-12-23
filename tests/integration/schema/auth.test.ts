@@ -51,7 +51,7 @@ describe("plans seed", () => {
     });
   });
 
-  it("has starter and pro active with their ARS prices and limits", async () => {
+  it("has starter and pro active with their USD prices and limits", async () => {
     const { results } = await env.DB.prepare(
       "SELECT id, is_active, price_monthly_minor, currency, max_members, max_ad_accounts FROM plans WHERE id IN ('starter', 'pro') ORDER BY id",
     ).all();
@@ -60,16 +60,16 @@ describe("plans seed", () => {
       {
         id: "pro",
         is_active: 1,
-        price_monthly_minor: 8000000,
-        currency: "ARS",
+        price_monthly_minor: 4900,
+        currency: "USD",
         max_members: 10,
         max_ad_accounts: 10,
       },
       {
         id: "starter",
         is_active: 1,
-        price_monthly_minor: 3000000,
-        currency: "ARS",
+        price_monthly_minor: 1900,
+        currency: "USD",
         max_members: 3,
         max_ad_accounts: 2,
       },

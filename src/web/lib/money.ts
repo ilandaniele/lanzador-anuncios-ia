@@ -1,13 +1,15 @@
+import { decimalSeparator, locale } from "../i18n/language";
+
 const MINOR_PER_MAJOR = 100;
 
 export function formatMoney(minor: number, currency = "USD"): string {
-  return new Intl.NumberFormat("es-AR", { style: "currency", currency }).format(
+  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(
     minor / MINOR_PER_MAJOR,
   );
 }
 
 export function currencySymbol(currency = "USD"): string {
-  const parts = new Intl.NumberFormat("es-AR", {
+  const parts = new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
   }).formatToParts(0);
@@ -16,7 +18,7 @@ export function currencySymbol(currency = "USD"): string {
 
 export function formatMinorForInput(minor: number | null): string {
   if (minor === null) return "";
-  return new Intl.NumberFormat("es-AR", {
+  return new Intl.NumberFormat(locale, {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
     useGrouping: false,
@@ -26,14 +28,9 @@ export function formatMinorForInput(minor: number | null): string {
 export function parseMoneyToMinor(text: string): number | null {
   const cleaned = text.replace(/[^\d.,]/g, "");
   if (!/\d/.test(cleaned)) return null;
-  const decimalSeparator = cleaned.includes(",")
-    ? ","
-    : /\.\d{1,2}$/.test(cleaned)
-      ? "."
-      : null;
-  const separatorIndex = decimalSeparator
+  const separatorIndex = cleaned.includes(decimalSeparator)
     ? cleaned.lastIndexOf(decimalSeparator)
-    : -1;
+    : cleaned.search(/[.,]\d{1,2}$/);
   const integerPart = (
     separatorIndex >= 0 ? cleaned.slice(0, separatorIndex) : cleaned
   ).replace(/\D/g, "");

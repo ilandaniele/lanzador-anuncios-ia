@@ -9,10 +9,11 @@ import {
 import { PageSkeleton } from "./components/PageSkeleton";
 import { RouteErrorFallback } from "./components/RouteErrorFallback";
 import AppShell from "./layout/AppShell";
+import { loadPage } from "./lib/page-load";
 import NotFoundPage from "./pages/not-found/NotFoundPage";
 
 const page = (load: () => Promise<{ default: ComponentType }>) => ({
-  lazy: async () => ({ Component: (await load()).default }),
+  lazy: async () => ({ Component: (await loadPage(load)).default }),
 });
 
 const workspaceRoutes: RouteObject[] = [

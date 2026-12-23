@@ -13,9 +13,14 @@ import { googleConnections, metaConnections } from "../../src/db/schema/meta";
 import { dataDeletionRequests } from "../../src/db/schema/ops";
 import { invitations, oauthStates } from "../../src/db/schema/workspaces";
 import { leakedSecrets, parseJson, sensitiveKeys } from "../helpers/dto-scan";
-import { createChatMessage, createUser, loginAs } from "../helpers/factory";
+import {
+  createChatMessage,
+  createMetaAsset,
+  createUser,
+  loginAs,
+} from "../helpers/factory";
 import { googleAccessToken } from "../helpers/msw/google";
-import { GRAPH_BASE_URL } from "../helpers/msw/meta";
+import { GRAPH_BASE_URL, metaReplies } from "../helpers/msw/meta";
 import { server } from "../helpers/msw/server";
 import { fillPath, routeKeys, splitRouteKey } from "../helpers/route-walk";
 import { seedTenantPair, type TenantPair } from "../helpers/tenant-pair";
@@ -30,6 +35,9 @@ type RouteRequest = {
 const META_TOKEN = "tenant-seed-token";
 const GOOGLE_REFRESH_TOKEN = "1//dto-leak-google-refresh-token";
 const GOOGLE_ACCESS_TOKEN = "ya29.dto-leak-picker-access-token";
+const PAGE_TOKEN = "EAABdto-leak-page-access-token";
+const PAGE_META_ID = "9001";
+const BUSINESS_ID = "5001";
 const CAMPAIGN_ID = "120200000000000001";
 const AD_ID = "120200000000000002";
 const DELETION_CODE = newId().slice(0, 16);
@@ -91,6 +99,17 @@ const ROUTE_REQUESTS: Record<string, (tenant: Tenant) => RouteRequest> = {
   "GET /api/w/:wid/products/:id/copies": ({ product }) => ({
     params: { id: product.id },
   }),
+  "GET /api/w/:wid/meta/connections/:id/businesses": ({ connection }) => ({
+    params: { id: connection.id },
+  }),
+  "GET /api/w/:wid/meta/connections/:id/businesses/:businessId/assets": ({
+    connection,
+  }) => ({
+    params: { id: connection.id, businessId: BUSINESS_ID },
+  }),
+  "GET /api/w/:wid/meta/pages/:assetId/content": () => ({
+    params: { assetId: pageAssetId },
+  }),
   "GET /api/w/:wid/meta/ad-accounts/:assetId/campaigns": ({ adAccount }) => ({
     params: { assetId: adAccount.id },
   }),
@@ -107,6 +126,8 @@ const ROUTE_REQUESTS: Record<string, (tenant: Tenant) => RouteRequest> = {
     params: { adId: AD_ID },
   }),
 };
+
+let pageAssetId: string;
 
 const app = createApp();
 const db = drizzle(env.DB);
@@ -170,6 +191,36 @@ const graphObject = ({ adAccount }: Tenant) => ({
   data: [],
 });
 
+const businessEdges = [
+  { edge: "owned_ad_accounts", id: "act_1001" },
+  { edge: "owned_pages", id: PAGE_META_ID },
+].map(({ edge, id }) =>
+  metaReplies(`${BUSINESS_ID}/${edge}`, { data: [{ id, name: edge }] }),
+);
+
+const graphHandlers = (tenant: Tenant) => [
+  metaReplies(PAGE_META_ID, {
+    id: PAGE_META_ID,
+    name: "Pagina Tienda",
+    followers_count: 10,
+    access_token: PAGE_TOKEN,
+  }),
+  metaReplies(`${PAGE_META_ID}/posts`, {
+    data: [
+      {
+        id: `${PAGE_META_ID}_1`,
+        message: "Hola",
+        created_time: "2026-01-21T10:00:00+0000",
+      },
+    ],
+  }),
+  metaReplies("me/businesses", {
+    data: [{ id: BUSINESS_ID, name: "Negocio Uno" }],
+  }),
+  ...businessEdges,
+  http.all(`${GRAPH_BASE_URL}/*`, () => HttpResponse.json(graphObject(tenant))),
+];
+
 async function storedSecrets() {
   const [meta, google, sessionRows, linkRows, invitationRows, stateRows] =
     await db.batch([
@@ -214,11 +265,16 @@ describe("DTO leaks", { timeout: 60_000 }, () => {
       createUser({ isSuperadmin: 1 }),
     ]);
     tenant = A;
-    await Promise.all([
+    const [page] = await Promise.all([
+      createMetaAsset(A.workspace.id, A.connection.id, {
+        kind: "page",
+        metaId: PAGE_META_ID,
+      }),
       seedGoogleConnection(A),
       seedDeletionRequest(),
       createChatMessage(A.workspace.id, A.chatSession.id, "user"),
     ]);
+    pageAssetId = page.id;
     const [owner, admin] = await Promise.all([
       loginAs(A.users.owner),
       loginAs(superadmin),
@@ -229,6 +285,7 @@ describe("DTO leaks", { timeout: 60_000 }, () => {
     );
     secrets = [
       META_TOKEN,
+      PAGE_TOKEN,
       GOOGLE_REFRESH_TOKEN,
       ...ENV_SECRETS,
       ...sessionTokens,
@@ -239,9 +296,7 @@ describe("DTO leaks", { timeout: 60_000 }, () => {
   beforeEach(() => {
     server.use(
       googleAccessToken(GOOGLE_ACCESS_TOKEN),
-      http.all(`${GRAPH_BASE_URL}/*`, () =>
-        HttpResponse.json(graphObject(tenant)),
-      ),
+      ...graphHandlers(tenant),
     );
   });
 

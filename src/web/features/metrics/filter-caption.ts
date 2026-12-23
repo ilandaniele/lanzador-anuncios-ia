@@ -1,4 +1,4 @@
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { MetricsFilters } from "./metrics-filters";
 
 const dayMonthYear = (day: string) => day.split("-").reverse().join("/");

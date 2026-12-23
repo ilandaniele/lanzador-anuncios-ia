@@ -20,6 +20,7 @@ export const subscriptions = sqliteTable(
     planId: text("plan_id")
       .notNull()
       .references(() => plans.id, { onDelete: "restrict" }),
+    provider: text("provider").notNull().default("mercadopago"),
     providerSubscriptionId: text("provider_subscription_id"),
     status: text("status").notNull(),
     amountMinor: integer("amount_minor").notNull(),
@@ -37,6 +38,10 @@ export const subscriptions = sqliteTable(
       "subscriptions_status_check",
       sql`${t.status} IN ('pending','authorized','paused','cancelled')`,
     ),
+    check(
+      "subscriptions_provider_check",
+      sql`${t.provider} IN ('mercadopago','impultienda')`,
+    ),
     check("subscriptions_plan_check", sql`${t.planId} IN ('starter','pro')`),
     uniqueIndex("subscriptions_provider_id_unique").on(
       t.providerSubscriptionId,
@@ -46,4 +51,13 @@ export const subscriptions = sqliteTable(
       .where(sql`${t.status} IN ('pending','authorized','paused')`),
     index("subscriptions_ws_status_idx").on(t.workspaceId, t.status),
   ],
+);
+
+export const billingWebhookDeliveries = sqliteTable(
+  "billing_webhook_deliveries",
+  {
+    id: text("id").primaryKey(),
+    provider: text("provider").notNull(),
+    receivedAt: integer("received_at").notNull(),
+  },
 );

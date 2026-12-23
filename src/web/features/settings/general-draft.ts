@@ -3,7 +3,7 @@ import type {
   SettingsPatch,
   WorkspaceOverview,
 } from "../../../shared/schemas/workspaces";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { GeneralChanges } from "./use-workspace-settings";
 
 const SETTING_KEYS = [

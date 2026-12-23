@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { NavLink, useParams } from "react-router";
 import { focusRing } from "../components/classes";
 import { todayQueryOptions } from "../features/today/use-today";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { navItems, workspacePath } from "./nav-items";
 
 const BADGE_CAP = 9;
@@ -32,16 +32,19 @@ export function TopNav() {
   const pending = usePendingCount(workspaceId);
 
   return (
-    <nav aria-label={t("nav.primaryLabel")} className="hidden md:block">
-      <ul className="-mb-px flex gap-1 overflow-x-auto px-4 md:px-6">
+    <nav
+      aria-label={t("nav.primaryLabel")}
+      className="order-last hidden w-full min-w-0 md:block @min-[1650px]:order-none @min-[1650px]:w-auto"
+    >
+      <ul className="-mb-px flex overflow-x-auto">
         {navItems.map(({ section, label }) => (
           <li key={section} className="shrink-0">
             <NavLink
               to={workspacePath(workspaceId, section)}
               className={({ isActive }) =>
-                `flex h-11 items-center border-b-2 px-3 text-sm whitespace-nowrap transition-colors duration-fast ease-out ${focusRing} ${
+                `flex h-12 items-center border-b-[3px] px-3 text-sm font-semibold whitespace-nowrap lg:text-base @min-[1650px]:h-16 transition-colors duration-fast ease-out ${focusRing} ${
                   isActive
-                    ? "border-primary text-primary font-semibold"
+                    ? "border-primary text-primary"
                     : "text-ink-muted hover-fine:text-ink hover-fine:border-rule-strong border-transparent"
                 }`
               }

@@ -4,7 +4,7 @@ import {
   type AccountingSettingsDto,
   type FixedCost,
 } from "../../../shared/schemas/accounting";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMinorForInput, parseMoneyToMinor } from "../../lib/money";
 
 export interface FixedCostDraft {

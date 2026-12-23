@@ -31,6 +31,18 @@ export default defineConfig(
     ],
   },
   {
+    files: ["public/**/*.js"],
+    languageOptions: {
+      globals: {
+        HTMLScriptElement: "readonly",
+        navigator: "readonly",
+        sessionStorage: "readonly",
+        setTimeout: "readonly",
+        window: "readonly",
+      },
+    },
+  },
+  {
     files: ["tests/perf/**/*.{js,mjs}"],
     languageOptions: {
       globals: {

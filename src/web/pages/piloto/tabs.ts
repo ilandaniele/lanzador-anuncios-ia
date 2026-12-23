@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { ROLE_RANK, type Role } from "../../../shared/constants";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 import HistoryTab from "./HistoryTab";
 import PendingTab from "./PendingTab";
 import RulesTab from "./RulesTab";

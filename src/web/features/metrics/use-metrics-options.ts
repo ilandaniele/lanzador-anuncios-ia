@@ -1,5 +1,5 @@
 import { useProducts } from "../products/use-products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { ComboboxOption } from "../../components/Combobox";
 import { assetOptions } from "../launch/asset-options";
 import { useMetaAssets } from "../launch/use-meta-assets";

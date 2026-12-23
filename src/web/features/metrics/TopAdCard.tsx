@@ -1,6 +1,6 @@
 import type { TopAdDto } from "../../../shared/schemas/metrics";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatRoas } from "../../lib/format-roas";
 import { formatMoney } from "../../lib/money";
 import { Thumbnail } from "../launch/Thumbnail";

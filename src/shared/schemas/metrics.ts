@@ -203,6 +203,13 @@ export const productSpendSchema = z.object({
 });
 export type ProductSpendDto = z.infer<typeof productSpendSchema>;
 
+export const failedAccountSchema = z.object({
+  adAccountId: z.string(),
+  name: z.string(),
+  needsReconnect: z.boolean(),
+});
+export type FailedAccountDto = z.infer<typeof failedAccountSchema>;
+
 export const metricsResponseSchema = z.object({
   data: z.array(metricsRowSchema),
   totals: z.array(metricsTotalsSchema),
@@ -211,6 +218,7 @@ export const metricsResponseSchema = z.object({
   products: z.array(productSpendSchema).optional(),
   updatedAt: z.iso.datetime().nullable(),
   stale: z.boolean(),
+  failedAccounts: z.array(failedAccountSchema),
   nextCursor: z.string().nullable(),
 });
 export type MetricsResponse = z.infer<typeof metricsResponseSchema>;

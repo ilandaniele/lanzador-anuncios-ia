@@ -4,7 +4,7 @@ import type { AcceptInvitationResponse } from "../../../shared/schemas/invitatio
 import { Button } from "../../components/Button";
 import { AuthColumn, Strip } from "../../features/auth/AuthColumn";
 import { readFragmentToken } from "../../features/auth/link-params";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError, apiFetch } from "../../lib/api";
 import { qk } from "../../lib/query-keys";
 

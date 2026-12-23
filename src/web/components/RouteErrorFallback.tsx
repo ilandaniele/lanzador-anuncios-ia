@@ -1,18 +1,29 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouteError } from "react-router";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
+import {
+  reloadForNewVersion,
+  shouldReloadForNewVersion,
+} from "../lib/page-load";
 import { reportError } from "../lib/report-error";
+import { FullPageError } from "./FullPageError";
+import { PageSkeleton } from "./PageSkeleton";
 
 export function RouteErrorFallback() {
   const error = useRouteError();
-  useEffect(() => reportError(error), [error]);
+  const [reloading] = useState(() => shouldReloadForNewVersion(error));
+
+  useEffect(() => {
+    if (reloading) reloadForNewVersion();
+    else reportError(error);
+  }, [error, reloading]);
+
+  if (reloading) return <PageSkeleton />;
 
   return (
-    <main role="alert">
-      <p>{t("errors.generic")}</p>
-      <button type="button" onClick={() => window.location.reload()}>
-        {t("errors.reload")}
-      </button>
-    </main>
+    <FullPageError
+      actionLabel={t("errors.reload")}
+      onAction={() => window.location.reload()}
+    />
   );
 }

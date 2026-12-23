@@ -48,12 +48,8 @@ export async function getAccounting(
   { range }: { range: InsightRange },
   at: number = now(),
 ): Promise<AccountingResponse> {
-  const { rows, totals, updatedAt, stale } = await computeMetrics(
-    env,
-    scope,
-    { range, level: "campaign" },
-    at,
-  );
+  const { rows, totals, updatedAt, stale, failedAccounts } =
+    await computeMetrics(env, scope, { range, level: "campaign" }, at);
   const rollups = rollupByProduct(rows);
   const productIds = [
     ...new Set(rollups.flatMap(({ productId }) => productId ?? [])),
@@ -80,6 +76,7 @@ export async function getAccounting(
     days,
     updatedAt,
     stale,
+    failedAccounts,
   };
 }
 

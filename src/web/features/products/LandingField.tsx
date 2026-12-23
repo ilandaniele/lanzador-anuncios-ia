@@ -2,7 +2,7 @@ import type { ChangeEvent } from "react";
 import type { ProductDto } from "../../../shared/schemas/products";
 import { Button } from "../../components/Button";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { LandingStatusChip } from "./LandingStatusChip";
 import { useCheckLanding } from "./use-products";
 

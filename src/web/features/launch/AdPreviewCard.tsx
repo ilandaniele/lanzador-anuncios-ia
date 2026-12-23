@@ -1,6 +1,6 @@
 import type { Cta } from "../../../shared/constants";
 import type { CreativeDto } from "../../../shared/schemas/creatives";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 export type AdPreviewCopy = {
   primaryText?: string;

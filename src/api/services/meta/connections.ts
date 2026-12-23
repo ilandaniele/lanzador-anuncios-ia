@@ -23,7 +23,11 @@ export async function listConnections(db: D1Database, scope: Scope) {
   return { data: rows.map(toConnectionDto) };
 }
 
-async function findConnectionOrThrow(db: D1Database, scope: Scope, id: string) {
+export async function findConnectionOrThrow(
+  db: D1Database,
+  scope: Scope,
+  id: string,
+) {
   const connection = await findConnectionSecret(db, scope, id);
   if (!connection) throw notFound();
   return connection;

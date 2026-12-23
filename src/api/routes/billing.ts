@@ -4,6 +4,8 @@ import { parseJson } from "../lib/validate";
 import { member } from "../middleware/member";
 import { expensiveRateLimit } from "../middleware/rate-limit";
 import { cancelSubscriptions } from "../services/billing/cancel";
+import { handleImpultiendaWebhook } from "../services/billing/impultienda-webhook";
+import { handleImpultiendaSubscriptionWebhook } from "../services/billing/impultienda-subscription";
 import { getBillingOverview } from "../services/billing/overview";
 import { subscribeToPlan } from "../services/billing/subscribe";
 import { handleMercadoPagoWebhook } from "../services/billing/webhook";
@@ -51,6 +53,31 @@ export const billingRoutes = new Hono<AppEnv>()
           providerRequestId: c.req.header("x-request-id"),
           dataId: c.req.query("data.id"),
           topic: c.req.query("type") ?? c.req.query("topic"),
+        },
+        c.get("requestId"),
+      ),
+    ),
+  )
+  .post("/billing/impultienda/webhook", async (c) =>
+    c.json(
+      await handleImpultiendaWebhook(
+        c.env,
+        {
+          rawBody: await c.req.text(),
+          timestamp: c.req.header("x-impultienda-timestamp"),
+          signature: c.req.header("x-impultienda-signature"),
+        },
+        c.get("requestId"),
+      ),
+    ),
+  )
+  .post("/billing/impultienda/subscriptions", async (c) =>
+    c.json(
+      await handleImpultiendaSubscriptionWebhook(
+        c.env,
+        {
+          rawBody: await c.req.text(),
+          signature: c.req.header("x-impultienda-signature"),
         },
         c.get("requestId"),
       ),

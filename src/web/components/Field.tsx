@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
+import { labelClass } from "./classes";
 import { Icon } from "./Icon";
 
 export type FieldControlProps = {
@@ -34,10 +35,10 @@ export function Field({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={id} className="font-medium text-ink">
+        <label htmlFor={id} className={labelClass}>
           {label}
           {required && (
-            <span className="ml-1 font-normal text-ink-muted">
+            <span className="ml-1 font-normal normal-case tracking-normal">
               {t("common.required")}
             </span>
           )}

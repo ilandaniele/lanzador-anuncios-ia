@@ -52,6 +52,15 @@ export const TENANCY_PARAMS: TenancyParams = {
     ...foreignConnection(pair),
     body: { confirm: true },
   }),
+  "GET /api/w/:wid/meta/pages/:assetId/content": ({ B }) => ({
+    params: { assetId: B.adAccount.id },
+  }),
+  "GET /api/w/:wid/meta/connections/:id/businesses": foreignConnection,
+  "GET /api/w/:wid/meta/connections/:id/businesses/:businessId/assets": (
+    pair,
+  ) => ({
+    params: { ...foreignConnection(pair).params, businessId: "5001" },
+  }),
   "GET /api/w/:wid/meta/ad-accounts/:assetId/campaigns": ({ B }) => ({
     params: { assetId: B.adAccount.id },
   }),

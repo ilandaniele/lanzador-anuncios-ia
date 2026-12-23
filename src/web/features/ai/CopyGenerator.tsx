@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { cx, labelClass } from "../../components/classes";
 import {
   COPY_GENERATE_ANGLES,
   COPY_VARIANTS_PER_GENERATION,
@@ -9,7 +10,7 @@ import { Button } from "../../components/Button";
 import { ToggleChip } from "../../components/Chip";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { budgetExhaustedReason } from "./budget-reason";
 import { SuggestionCard } from "./SuggestionCard";
 import { useGenerateCopies } from "./use-copies";
@@ -59,7 +60,7 @@ export function CopyGenerator({ workspaceId, productId }: CopyGeneratorProps) {
       {open && (
         <>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1 font-medium">
+            <legend className={cx(labelClass, "mb-1")}>
               {t("copys.generator.angleLegend")}
             </legend>
             <div className="flex flex-wrap gap-2">

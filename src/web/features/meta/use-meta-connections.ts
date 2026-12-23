@@ -15,7 +15,7 @@ import { redirectToExternal } from "./external-redirect";
 
 type AssetsPage = z.infer<typeof assetsListResponseSchema>;
 
-const metaApi = (workspaceId: string) => `/api/w/${workspaceId}/meta`;
+export const metaApi = (workspaceId: string) => `/api/w/${workspaceId}/meta`;
 
 async function fetchAllAssets(workspaceId: string): Promise<AssetDto[]> {
   const assets: AssetDto[] = [];
@@ -82,13 +82,21 @@ export function usePatchAssets(workspaceId: string) {
 }
 
 export function useRefreshAssets(workspaceId: string) {
+  const queryClient = useQueryClient();
+  const invalidateMeta = useInvalidateMeta(workspaceId);
   return useMutation({
     mutationFn: (connectionId: string) =>
       apiFetch(
         `${metaApi(workspaceId)}/connections/${connectionId}/refresh-assets`,
         { method: "POST" },
       ),
-    onSuccess: useInvalidateMeta(workspaceId),
+    onSuccess: () =>
+      Promise.all([
+        invalidateMeta(),
+        queryClient.invalidateQueries({
+          queryKey: qk.metaBusinessAssetsAll(workspaceId),
+        }),
+      ]),
   });
 }
 

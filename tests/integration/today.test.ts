@@ -30,6 +30,7 @@ const db = drizzle(env.DB);
 const TOKEN = "EAABtodayRouteToken456";
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/;
 const PROPOSALS_PER_INSERT = 5;
 
 const keyEnv = {
@@ -314,6 +315,23 @@ describe("GET /api/w/:wid/today", () => {
     expect(alerts.find(({ kind }) => kind === "ads_rejected")?.text).toContain(
       "2",
     );
+    expect(alerts.map(({ code, params }) => ({ code, params }))).toEqual([
+      {
+        code: "reconnect_required",
+        params: { name: lapsed.businessName },
+      },
+      { code: "account_problem", params: { name: asset.name, status: 3 } },
+      { code: "ads_rejected_many", params: { count: 2, name: asset.name } },
+      { code: "launch_failed", params: { name: failed.id } },
+      { code: "launch_with_errors", params: { name: partial.id } },
+      {
+        code: "token_expiring",
+        params: {
+          name: expiring.businessName,
+          date: expect.stringMatching(ISO_INSTANT),
+        },
+      },
+    ]);
   });
 
   it("caps the pending count at 51 when there are more than 50", async () => {

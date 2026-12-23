@@ -1,0 +1,2 @@
+UPDATE `plans` SET `currency` = 'USD', `price_monthly_minor` = 1900, `impultienda_product_id` = 'd8d51b28-7a07-4540-96a7-1a7085d75ac5', `impultienda_checkout_url` = 'https://lanzador-starter.impultienda.ar/checkout?p=d8d51b28-7a07-4540-96a7-1a7085d75ac5' WHERE `id` = 'starter';--> statement-breakpoint
+UPDATE `plans` SET `currency` = 'USD', `price_monthly_minor` = 4900, `impultienda_product_id` = '489896a0-0153-4b74-9e91-c2a7459b31ab', `impultienda_checkout_url` = 'https://lanzador-starter.impultienda.ar/checkout?p=489896a0-0153-4b74-9e91-c2a7459b31ab' WHERE `id` = 'pro';

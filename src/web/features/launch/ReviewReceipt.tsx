@@ -1,5 +1,5 @@
 import type { ReceiptRow } from "../../components/ConfirmDialog";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 export function ReviewReceipt({ rows }: { rows: ReceiptRow[] }) {
   return (

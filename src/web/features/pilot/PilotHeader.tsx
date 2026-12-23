@@ -1,11 +1,13 @@
+import { pageTitleClass } from "../../components/classes";
 import { Skeleton } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { RunNowButton } from "./RunNowButton";
 import { useCanDecide } from "./use-can-decide";
 import { useLastPilotRun } from "./use-pilot-run";
 
 const formatRunTime = (startedAt: string) =>
-  new Date(startedAt).toLocaleString("es-AR", {
+  new Date(startedAt).toLocaleString(locale, {
     dateStyle: "short",
     timeStyle: "short",
   });
@@ -18,7 +20,7 @@ export function PilotHeader({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1 id="piloto-titulo" className="text-xl font-semibold">
+        <h1 id="piloto-titulo" className={pageTitleClass}>
           {t("pilot.title")}
         </h1>
         {lastRun.isSuccess && (

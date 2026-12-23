@@ -1,6 +1,7 @@
 import type { LaunchProgress } from "../../../shared/schemas/launch";
 import { StatusChip } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { itemErrorText } from "../../i18n/server-text";
+import { t } from "../../i18n/text";
 import { itemLabel, itemTone } from "./progress-model";
 
 type ProgressItem = LaunchProgress["items"][number];
@@ -16,7 +17,7 @@ function ProgressRow({ item }: { item: ProgressItem }) {
       </div>
       {item.status === "failed" && (
         <div className="text-loss">
-          <p>{item.error ?? t("launchProgress.errorFallback")}</p>
+          <p>{itemErrorText(item) ?? t("launchProgress.errorFallback")}</p>
           <p className="text-ink-muted">{t("launchProgress.errorHint")}</p>
         </div>
       )}

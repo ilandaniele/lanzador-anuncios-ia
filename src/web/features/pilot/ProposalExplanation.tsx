@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const LONG_TEXT_CHARS = 180;
 

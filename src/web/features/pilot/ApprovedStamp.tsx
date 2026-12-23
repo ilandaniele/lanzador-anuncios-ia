@@ -1,5 +1,5 @@
 import type { PilotProposalDto } from "../../../shared/schemas/pilot";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useMe } from "../auth/use-me";
 import { decidedTime } from "./proposal-model";
 import { Icon } from "../../components/Icon";

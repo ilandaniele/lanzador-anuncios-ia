@@ -23,7 +23,7 @@ import {
   type UploadEnvironment,
 } from "../../features/uploads/upload-environment";
 import { useCreativeStatuses } from "../../features/uploads/use-creative-statuses";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 type Step4Props = StepProps & { environment?: UploadEnvironment };
 
@@ -83,7 +83,7 @@ function CreativesForm({
     );
 
   return (
-    <div className="flex max-w-[720px] flex-col gap-4">
+    <div className="flex flex-col gap-4">
       <CreativeTabs
         panels={{
           upload: (
@@ -144,7 +144,7 @@ export function Step4Creatives({
 
   if (overview.isPending)
     return (
-      <SkeletonRegion label={t("common.loading")} className="max-w-[720px]">
+      <SkeletonRegion label={t("common.loading")}>
         <Skeleton className="h-24" />
       </SkeletonRegion>
     );

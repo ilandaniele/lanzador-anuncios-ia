@@ -10,7 +10,7 @@ import {
 } from "../../features/auth/AuthColumn";
 import { readFragmentToken, safeNext } from "../../features/auth/link-params";
 import { forgetLogin, recallLogin } from "../../features/auth/login-memory";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError, apiFetch } from "../../lib/api";
 import { qk } from "../../lib/query-keys";
 
@@ -32,7 +32,8 @@ export default function ConfirmPage() {
 
   const verify = useMutation({
     mutationFn: verifyToken,
-    onSuccess: (me) => {
+    onSuccess: async (me) => {
+      await queryClient.cancelQueries({ queryKey: qk.me() });
       forgetLogin();
       queryClient.setQueryData(qk.me(), me);
     },

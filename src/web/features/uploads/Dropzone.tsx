@@ -2,7 +2,7 @@ import { useId, useState, type DragEvent } from "react";
 import { UPLOAD_CONTENT_TYPES } from "../../../shared/schemas/uploads";
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import {
   browserEnvironment,
   type UploadEnvironment,

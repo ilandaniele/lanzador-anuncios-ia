@@ -1,7 +1,7 @@
 import type { PaidPlanId } from "../../../shared/billing";
 import type { BillingPlan } from "../../../shared/schemas/billing";
 import { Button } from "../../components/Button";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
 import { fillText } from "./billing-text";
 

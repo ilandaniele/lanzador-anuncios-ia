@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { DriveImporter } from "./DriveImporter";
 import type { ImportedFile } from "./drive-files";
 import { GoogleConnectPrompt } from "./GoogleConnectPrompt";

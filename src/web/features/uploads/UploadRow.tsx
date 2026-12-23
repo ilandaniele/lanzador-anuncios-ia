@@ -1,6 +1,6 @@
 import { Button, Spinner } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import { formatMegabytes, truncateMiddle } from "./format-file";
 import { ProgressBar } from "./ProgressBar";
 import { rowStatus, type RowStatus, type UploadItem } from "./upload-item";

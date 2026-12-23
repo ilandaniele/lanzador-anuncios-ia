@@ -1,6 +1,6 @@
 import type { LandingStatus } from "../../../shared/constants";
 import { StatusChip, type StatusTone } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 
 const TONES: Record<LandingStatus, StatusTone> = {
   unchecked: "paused",

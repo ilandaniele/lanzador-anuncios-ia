@@ -1,3 +1,4 @@
+import { pageTitleClass } from "../../components/classes";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Button } from "../../components/Button";
@@ -6,7 +7,7 @@ import { ProductGrid } from "../../features/products/ProductGrid";
 import { useCanEdit } from "../../features/products/use-can-edit";
 import { useProductLaunch } from "../../features/products/use-product-launch";
 import { useProducts } from "../../features/products/use-products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 
 function ProductosContent({ workspaceId }: { workspaceId: string }) {
@@ -19,7 +20,7 @@ function ProductosContent({ workspaceId }: { workspaceId: string }) {
   return (
     <section aria-labelledby="productos-titulo">
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h1 id="productos-titulo" className="text-xl font-semibold">
+        <h1 id="productos-titulo" className={pageTitleClass}>
           {t("products.title")}
         </h1>
         {canEdit && (

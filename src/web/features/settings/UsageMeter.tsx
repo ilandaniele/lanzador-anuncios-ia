@@ -1,9 +1,10 @@
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { ProgressBar } from "../uploads/ProgressBar";
 
 const WARN_PERCENT = 80;
 
-const amount = new Intl.NumberFormat("es-AR");
+const amount = new Intl.NumberFormat(locale);
 
 type UsageMeterProps = {
   used: number;

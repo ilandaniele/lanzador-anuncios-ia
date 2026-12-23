@@ -1,4 +1,4 @@
-import type { TextKey } from "../i18n/es-AR";
+import type { TextKey } from "../i18n/text";
 
 export interface NavItem {
   section: string;

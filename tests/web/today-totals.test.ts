@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { TodayAccountDto } from "../../../src/shared/schemas/today";
-import { groupStations } from "../../../src/web/features/today/group-stations";
+import type { TodayAccountDto } from "../../src/shared/schemas/today";
+import { groupStations } from "../../src/web/features/today/group-stations";
 import {
   kpiValues,
   totalsByCurrency,
-} from "../../../src/web/features/today/totals";
+} from "../../src/web/features/today/totals";
 
 const account = (overrides: Partial<TodayAccountDto>): TodayAccountDto => ({
   id: "a1",

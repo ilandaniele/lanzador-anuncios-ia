@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { currencySchema } from "./common";
-import { rangeShape, resolveRange } from "./metrics";
+import { failedAccountSchema, rangeShape, resolveRange } from "./metrics";
 
 export const COMMISSION_BPS_MAX = 10_000;
 export const FIXED_COSTS_MAX = 20;
@@ -57,5 +57,6 @@ export const accountingResponseSchema = z.object({
   days: z.int().min(1),
   updatedAt: z.iso.datetime().nullable(),
   stale: z.boolean(),
+  failedAccounts: z.array(failedAccountSchema),
 });
 export type AccountingResponse = z.infer<typeof accountingResponseSchema>;

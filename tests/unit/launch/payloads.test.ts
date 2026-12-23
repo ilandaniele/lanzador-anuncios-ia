@@ -140,6 +140,30 @@ describe("cleanTargeting", () => {
       cleanTargeting({ age_min: 18, targeting_automation: { other: 1 } }),
     ).toEqual({ age_min: 18 });
   });
+
+  it("drops the placements Meta retired and keeps the others", () => {
+    expect(
+      cleanTargeting({
+        instagram_positions: ["stream", "explore", "explore_home"],
+        messenger_positions: ["story"],
+      }),
+    ).toEqual({ instagram_positions: ["stream", "explore_home"] });
+  });
+
+  it("keeps delivery on the chosen operating systems", () => {
+    expect(
+      cleanTargeting({
+        user_os: ["iOS"],
+        targeting_automation: { advantage_audience: 1 },
+      }),
+    ).toEqual({
+      user_os: ["iOS"],
+      targeting_automation: {
+        advantage_audience: 1,
+        individual_setting: { device: 0 },
+      },
+    });
+  });
 });
 
 describe("buildAdsetPayload", () => {

@@ -3,6 +3,7 @@ import { auditEntrySchema } from "./audit";
 import { currencySchema } from "./common";
 import { launchListItemSchema } from "./launch";
 import { pilotProposalDtoSchema } from "./pilot";
+import { textParamsSchema } from "./text-params";
 
 export const TODAY_ALERT_SEVERITIES = ["error", "warn"] as const;
 export const TODAY_ALERT_KINDS = [
@@ -11,6 +12,16 @@ export const TODAY_ALERT_KINDS = [
   "ads_rejected",
   "launch_failed",
   "token_expiring",
+] as const;
+export const TODAY_ALERT_CODES = [
+  "reconnect_required",
+  "token_expiring",
+  "token_expired",
+  "account_problem",
+  "ads_rejected_one",
+  "ads_rejected_many",
+  "launch_failed",
+  "launch_with_errors",
 ] as const;
 export const PENDING_COUNT_CAP = 51;
 export const TODAY_TOP_PROPOSALS = 5;
@@ -41,6 +52,8 @@ export const todayAlertSchema = z.object({
   kind: z.enum(TODAY_ALERT_KINDS),
   severity: z.enum(TODAY_ALERT_SEVERITIES),
   text: z.string(),
+  code: z.enum(TODAY_ALERT_CODES).optional(),
+  params: textParamsSchema.optional(),
   objectId: z.string(),
 });
 export type TodayAlertDto = z.infer<typeof todayAlertSchema>;

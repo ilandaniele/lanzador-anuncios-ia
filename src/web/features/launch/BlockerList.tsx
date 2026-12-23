@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { cx, focusRing } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { Blocker } from "./blocker-steps";
 
 export function BlockerList({ blockers }: { blockers: Blocker[] }) {

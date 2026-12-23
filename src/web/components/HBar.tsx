@@ -1,7 +1,7 @@
 import type { Grade } from "./AlertGrade";
 import { cx } from "./classes";
 
-export type HBarTone = "neutral" | "primary" | Grade;
+export type HBarTone = "neutral" | "primary" | "accent" | Grade;
 
 export interface HBarProps {
   value: number;
@@ -14,6 +14,7 @@ export interface HBarProps {
 const toneClass: Record<HBarTone, string> = {
   neutral: "bg-ink-subtle",
   primary: "bg-primary",
+  accent: "bg-accent",
   ok: "bg-grade-ok",
   watch: "bg-grade-watch",
   warn: "bg-grade-warn",
@@ -34,10 +35,13 @@ export function HBar({
     <div
       role="img"
       aria-label={label}
-      className={cx("h-2 w-full overflow-hidden bg-surface-sunken", className)}
+      className={cx(
+        "h-2 w-full overflow-hidden rounded-full bg-surface-sunken",
+        className,
+      )}
     >
       <div
-        className={cx("h-full", toneClass[tone])}
+        className={cx("h-full rounded-full", toneClass[tone])}
         style={{ width: `${barWidthPercent(value, max)}%` }}
       />
     </div>

@@ -3,7 +3,8 @@ import type { PilotProposalDto } from "../../../shared/schemas/pilot";
 import { StatusChip } from "../../components/Chip";
 import { cx } from "../../components/classes";
 import { DataTable, type Column } from "../../components/DataTable";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { proposalStatusTone, proposalTitle } from "./proposal-model";
 
 type ProposalHistoryTableProps = {
@@ -62,7 +63,7 @@ export function ProposalHistoryTable({
       header: t("pilot.history.colWhen"),
       rowHeader: true,
       render: ({ decidedAt, createdAt }) =>
-        new Date(decidedAt ?? createdAt).toLocaleString("es-AR"),
+        new Date(decidedAt ?? createdAt).toLocaleString(locale),
     },
     {
       key: "proposal",

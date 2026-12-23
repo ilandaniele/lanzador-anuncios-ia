@@ -2,7 +2,7 @@ import { Button } from "../../components/Button";
 import { MoneyInput } from "../../components/MoneyInput";
 import { Select } from "../../components/Select";
 import { Input } from "../../components/TextField";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { currencyOptions } from "../settings/general-options";
 import type { FixedCostDraft, SettingsErrors } from "./settings-draft";
 

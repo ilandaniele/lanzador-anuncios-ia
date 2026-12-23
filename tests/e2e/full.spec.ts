@@ -18,8 +18,12 @@ owner.describe("owner tour across the milestones", () => {
     await page.goto("/");
 
     await expect(page).toHaveURL(new RegExp(`/w/${WORKSPACE_ID}/hoy$`));
-    await expect(page.getByText("Gasto de hoy")).toBeVisible();
-    await expect(page.getByText("Alertas")).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Estado general" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Qué hacer ahora" }),
+    ).toBeVisible();
   });
 
   owner(

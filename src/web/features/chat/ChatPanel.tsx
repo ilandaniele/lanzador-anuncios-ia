@@ -2,7 +2,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useNavigate } from "react-router";
 import { Button, IconButton } from "../../components/Button";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useMediaQuery } from "../../lib/use-media-query";
 import { workspacePath } from "../../layout/nav-items";
 import { aiUsageReason, budgetExhaustedReason } from "../ai/budget-reason";
@@ -92,7 +92,7 @@ export function ChatPanel({ workspaceId, open, onClose }: ChatPanelProps) {
       >
         <header className="border-rule flex flex-col gap-1 border-b p-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{t("chat.open")}</h2>
+            <h2 className="text-lg font-semibold">{`${t("chat.openLead")} ${t("chat.openShort")}`}</h2>
             <div className="flex items-center gap-1">
               <Button variant="ghost" disabled={send.isPending} onClick={reset}>
                 {t("chat.newConversation")}

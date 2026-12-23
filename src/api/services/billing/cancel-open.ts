@@ -17,9 +17,13 @@ type OpenSubscription = Awaited<
 
 const cancelAtProvider = async (
   env: Env,
-  { providerSubscriptionId }: Pick<OpenSubscription, "providerSubscriptionId">,
+  {
+    provider,
+    providerSubscriptionId,
+  }: Pick<OpenSubscription, "providerSubscriptionId"> &
+    Partial<Pick<OpenSubscription, "provider">>,
 ) => {
-  if (providerSubscriptionId === null) return;
+  if (provider === "impultienda" || providerSubscriptionId === null) return;
   try {
     await cancelPreapproval(env, providerSubscriptionId);
   } catch (error) {
@@ -34,7 +38,8 @@ export async function cancelOpenSubscriptions(
   env: Env,
   scope: Scope,
   requestId: string,
-  open: Pick<OpenSubscription, "id" | "providerSubscriptionId" | "planId">[],
+  open: (Pick<OpenSubscription, "id" | "providerSubscriptionId" | "planId"> &
+    Partial<Pick<OpenSubscription, "provider">>)[],
 ): Promise<void> {
   if (open.length === 0) return;
   const outcomes = await Promise.allSettled(

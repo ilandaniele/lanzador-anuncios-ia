@@ -2,7 +2,7 @@ import { delay, http, HttpResponse, type JsonBodyType } from "msw";
 import batchFixture from "../../fixtures/meta/batch.json";
 import meFixture from "../../fixtures/meta/me.json";
 
-export const GRAPH_VERSION = "v24.0";
+export const GRAPH_VERSION = "v27.0";
 export const GRAPH_BASE_URL = `https://graph.facebook.com/${GRAPH_VERSION}`;
 
 export const graphUrl = (path: string) => `${GRAPH_BASE_URL}/${path}`;

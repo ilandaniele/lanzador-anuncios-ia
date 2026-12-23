@@ -17,10 +17,11 @@ export const bulletinText = {
   kpi: {
     title: "Estado general",
     empty: "Todavía no hay gasto hoy. Cuando Meta reporte, lo ves acá.",
-    vsYesterday: "vs ayer",
+    yesterday: "Ayer:",
   },
   actions: {
     title: "Qué hacer ahora",
+    configure: "Configurar reglas",
     empty: "Sin alertas ni recomendaciones: el Piloto corre cada mañana.",
     viewInMeta: "Ver en Meta",
     morePending: "Ver todas en Piloto",
@@ -31,7 +32,9 @@ export const bulletinText = {
     title: "Estaciones",
     empty: "Conectá una cuenta publicitaria para ver sus estaciones.",
     noBusiness: "Sin Business Manager",
-    name: "Cuenta",
+    accountOne: "cuenta publicitaria",
+    accountMany: "cuentas publicitarias",
+    shareOf: "del gasto total en",
     spend: "Gasto",
     purchases: "Compras",
     cpa: "CPA",

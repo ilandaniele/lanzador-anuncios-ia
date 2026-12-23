@@ -4,7 +4,7 @@ import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { LoadMoreButton } from "../../features/admin/LoadMoreButton";
 import { ProposalCardList } from "../../features/pilot/ProposalCardList";
 import { usePendingProposals } from "../../features/pilot/use-proposals";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import type { PilotTabProps } from "./tabs";
 
 export default function PendingTab({

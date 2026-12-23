@@ -5,7 +5,8 @@ import type {
   LaunchStatus,
 } from "../../../shared/schemas/launch";
 import type { StatusTone } from "../../components/Chip";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 
 type ProgressItem = LaunchProgress["items"][number];
 
@@ -85,7 +86,7 @@ export const plannedStart = (startAt: string | null) =>
 export const formatStart = (startAt: string | undefined) =>
   startAt === undefined
     ? t("launchProgress.startNow")
-    : new Date(startAt).toLocaleString("es-AR");
+    : new Date(startAt).toLocaleString(locale);
 
 export const statusLine = (
   { status }: LaunchProgress,

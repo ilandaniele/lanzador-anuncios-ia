@@ -21,6 +21,8 @@ export const plans = sqliteTable(
     aiMonthlyNeurons: integer("ai_monthly_neurons").notNull().default(30000),
     priceMonthlyMinor: integer("price_monthly_minor").notNull().default(0),
     currency: text("currency").notNull().default("USD"),
+    impultiendaProductId: text("impultienda_product_id"),
+    impultiendaCheckoutUrl: text("impultienda_checkout_url"),
     isActive: integer("is_active").notNull().default(1),
     createdAt: integer("created_at").notNull(),
   },

@@ -16,7 +16,7 @@ import {
 import { safeNext } from "../../features/auth/link-params";
 import { rememberLogin } from "../../features/auth/login-memory";
 import { useCountdown } from "../../features/auth/use-countdown";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError, apiFetch } from "../../lib/api";
 
 const RESEND_SECONDS = 60;

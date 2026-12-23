@@ -1,6 +1,6 @@
 import type { CreativeDto } from "../../../shared/schemas/creatives";
 import { cx } from "../../components/classes";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { displayTags, isUnconfirmed } from "./creative-filters";
 
 export function TagList({ creative }: { creative: CreativeDto }) {

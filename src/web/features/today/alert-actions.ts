@@ -1,5 +1,5 @@
 import type { TodayAlertDto } from "../../../shared/schemas/today";
-import type { TextKey } from "../../i18n/es-AR";
+import type { TextKey } from "../../i18n/text";
 
 type AlertAction = { label: TextKey; section: (objectId: string) => string };
 

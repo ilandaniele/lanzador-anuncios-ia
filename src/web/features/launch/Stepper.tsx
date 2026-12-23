@@ -1,6 +1,6 @@
 import { cx, focusRing } from "../../components/classes";
-import { t, type TextKey } from "../../i18n/es-AR";
-import { Icon } from "../../components/Icon";
+import { t, type TextKey } from "../../i18n/text";
+import { StepBadge, type StepBadgeState } from "./StepBadge";
 
 export type StepperStep = {
   label: TextKey;
@@ -14,10 +14,9 @@ type StepperProps = {
   onSelect: (index: number) => void;
 };
 
-function circleClass(current: boolean, complete: boolean) {
-  if (current) return "bg-primary text-on-primary";
-  if (complete) return "border border-primary bg-primary-soft text-primary";
-  return "border border-rule-strong text-ink-subtle";
+function badgeState(current: boolean, complete: boolean): StepBadgeState {
+  if (current) return "current";
+  return complete ? "complete" : "pending";
 }
 
 export function Stepper({ steps, currentIndex, onSelect }: StepperProps) {
@@ -43,19 +42,10 @@ export function Stepper({ steps, currentIndex, onSelect }: StepperProps) {
                   focusRing,
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className={cx(
-                    "flex size-6 items-center justify-center rounded-full text-sm",
-                    circleClass(current, step.complete),
-                  )}
-                >
-                  {step.complete && !current ? (
-                    <Icon name="check" />
-                  ) : (
-                    index + 1
-                  )}
-                </span>
+                <StepBadge
+                  number={index + 1}
+                  state={badgeState(current, step.complete)}
+                />
                 {t(step.label)}
               </button>
               {index < steps.length - 1 && (

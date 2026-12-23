@@ -1,5 +1,5 @@
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useAssets } from "./use-meta-connections";
 
 export function EnabledAccounts({ workspaceId }: { workspaceId: string }) {

@@ -1,4 +1,4 @@
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { FIELD_LABELS } from "./product-errors";
 import type { ProductFormValues } from "./product-form-values";
 

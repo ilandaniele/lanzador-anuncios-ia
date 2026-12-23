@@ -1,7 +1,7 @@
 import type { ConnectionDto } from "../../../shared/schemas/meta-connections";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { metaErrorMessage } from "./meta-errors";
 import { useDisconnect } from "./use-meta-connections";
 

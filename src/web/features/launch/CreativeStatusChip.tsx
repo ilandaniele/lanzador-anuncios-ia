@@ -1,6 +1,6 @@
 import { Spinner } from "../../components/Button";
 import { StatusChip } from "../../components/Chip";
-import { t, type TextKey } from "../../i18n/es-AR";
+import { t, type TextKey } from "../../i18n/text";
 import type { CreativeState } from "./creative-state";
 
 const STATE_TEXT = {

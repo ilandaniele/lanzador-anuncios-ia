@@ -1,4 +1,4 @@
-import { t } from "../i18n/es-AR";
+import { t } from "../i18n/text";
 import { Skeleton, SkeletonRegion } from "./Skeleton";
 
 export function PageSkeleton() {

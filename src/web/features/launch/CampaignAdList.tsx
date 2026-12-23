@@ -1,5 +1,5 @@
 import type { CampaignAdDto } from "../../../shared/schemas/meta-campaigns";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { formatRoas } from "../../lib/format-roas";
 import { formatMoney } from "../../lib/money";
 import { Thumbnail } from "./Thumbnail";

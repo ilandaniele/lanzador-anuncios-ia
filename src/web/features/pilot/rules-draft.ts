@@ -1,6 +1,7 @@
 import { MAX_SCALE_PERCENT, PILOT_RULE_TYPES } from "../../../shared/constants";
 import { pilotRuleSchema, type PilotRule } from "../../../shared/schemas/pilot";
-import { t } from "../../i18n/es-AR";
+import { decimalSeparator } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { formatMinorForInput, parseMoneyToMinor } from "../../lib/money";
 import { RULE_FIELDS, type FieldSpec, type RuleType } from "./rule-fields";
 
@@ -14,18 +15,18 @@ export type FieldErrors = Record<string, string>;
 
 export type RuleCheck = { rule: PilotRule | null; errors: FieldErrors };
 
-const DECIMAL_COMMA = ",";
-
 const toText = (spec: FieldSpec, value: unknown) => {
   if (spec.kind === "money") return formatMinorForInput(value as number);
   const text = String(value);
-  return spec.kind === "number" ? text.replace(".", DECIMAL_COMMA) : text;
+  return spec.kind === "number" ? text.replace(".", decimalSeparator) : text;
 };
 
 const parseText = (spec: FieldSpec, text: string) => {
   if (spec.kind === "choice") return text;
   if (spec.kind === "money") return parseMoneyToMinor(text);
-  return text.trim() === "" ? null : Number(text.replace(DECIMAL_COMMA, "."));
+  return text.trim() === ""
+    ? null
+    : Number(text.replace(decimalSeparator, "."));
 };
 
 const toRuleDraft = ({ ruleType, enabled, params }: PilotRule): RuleDraft => ({

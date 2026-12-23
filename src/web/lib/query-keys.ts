@@ -43,6 +43,17 @@ export const qk = {
   metaAssets: (workspaceId: string) => ["meta-assets", workspaceId] as const,
   metaAssetsAll: (workspaceId: string) =>
     ["meta-assets", workspaceId, "all"] as const,
+  metaBusinesses: (workspaceId: string, connectionId: string) =>
+    ["meta-businesses", workspaceId, connectionId] as const,
+  metaBusinessAssetsAll: (workspaceId: string) =>
+    ["meta-business-assets", workspaceId] as const,
+  metaBusinessAssets: (
+    workspaceId: string,
+    connectionId: string,
+    businessId: string,
+  ) => ["meta-business-assets", workspaceId, connectionId, businessId] as const,
+  metaPageContent: (workspaceId: string, assetId: string) =>
+    ["meta-page-content", workspaceId, assetId] as const,
   metaConnections: (workspaceId: string) =>
     ["meta-connections", workspaceId] as const,
   googleConnection: (workspaceId: string) =>

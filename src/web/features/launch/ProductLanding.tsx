@@ -1,5 +1,5 @@
 import type { ProductDto } from "../../../shared/schemas/products";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { LandingStatusChip } from "../products/LandingStatusChip";
 
 export function ProductLanding({ product }: { product: ProductDto }) {

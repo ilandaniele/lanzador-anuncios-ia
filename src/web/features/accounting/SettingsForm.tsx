@@ -6,7 +6,7 @@ import {
 import { Button } from "../../components/Button";
 import { Input } from "../../components/TextField";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { FixedCostFields } from "./FixedCostFields";
 import {
   emptyFixedCost,

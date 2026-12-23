@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Settings } from "../../../shared/schemas/workspaces";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { useWorkspaceOverview } from "../settings/use-workspace-settings";
 
 type SettingsGateProps = {
@@ -20,7 +20,7 @@ export function SettingsGate({
 
   if (overview.isPending)
     return (
-      <SkeletonRegion label={t("common.loading")} className="max-w-[720px]">
+      <SkeletonRegion label={t("common.loading")}>
         <Skeleton className="h-24" />
       </SkeletonRegion>
     );

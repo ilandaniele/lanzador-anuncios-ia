@@ -1,4 +1,4 @@
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
 
 export function approveErrorMessage(error: unknown): string {

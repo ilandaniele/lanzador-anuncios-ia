@@ -12,6 +12,7 @@ import {
   FIXED_COSTS_MAX,
 } from "../../src/shared/schemas/accounting";
 import campaignFixture from "../fixtures/insights/campaign.json";
+import permissionFixture from "../fixtures/meta/error-permission.json";
 import {
   api,
   createLaunch,
@@ -21,7 +22,12 @@ import {
   createWorkspace,
   expectError,
 } from "../helpers/factory";
-import { GRAPH_VERSION, graphUrl, metaReplies } from "../helpers/msw/meta";
+import {
+  GRAPH_VERSION,
+  graphUrl,
+  metaFails,
+  metaReplies,
+} from "../helpers/msw/meta";
 import { server } from "../helpers/msw/server";
 import { seedTenantPair } from "../helpers/tenant-pair";
 import { openLimiter } from "./pipeline/helpers";
@@ -92,7 +98,7 @@ async function setupWithMeta() {
       HttpResponse.json(campaignFixture),
     ),
   );
-  return { wid: workspace.id, owner };
+  return { wid: workspace.id, owner, connection };
 }
 
 afterEach(() => {
@@ -411,5 +417,36 @@ describe("GET /api/w/:wid/accounting", () => {
       404,
       "NOT_FOUND",
     );
+  });
+});
+
+describe("GET /api/w/:wid/accounting failed accounts", () => {
+  it("reports none when Meta answers", async () => {
+    const { wid, owner } = await setupWithMeta();
+
+    const response = await call(accountingPath(wid), { as: owner });
+
+    const body = accountingResponseSchema.parse(await response.json());
+    expect(body.failedAccounts).toEqual([]);
+  });
+
+  it("names the account missing from the balance", async () => {
+    const { wid, owner, connection } = await setupWithMeta();
+    const blocked = await createMetaAsset(wid, connection.id, {
+      name: "Cuenta bloqueada",
+    });
+    server.use(metaFails(`${blocked.metaId}/insights`, permissionFixture, 403));
+
+    const response = await call(accountingPath(wid), { as: owner });
+
+    const body = accountingResponseSchema.parse(await response.json());
+    expect(body.lines).not.toHaveLength(0);
+    expect(body.failedAccounts).toEqual([
+      {
+        adAccountId: blocked.id,
+        name: "Cuenta bloqueada",
+        needsReconnect: false,
+      },
+    ]);
   });
 });

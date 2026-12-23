@@ -1,7 +1,8 @@
 import type { AdminWorkspaceDto } from "../../../shared/schemas/admin";
 import { Button } from "../../components/Button";
 import { DataTable, type Column } from "../../components/DataTable";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 import { formatLastActivity } from "./format-last-activity";
 import type { StatusActionKind } from "./StatusActionDialog";
 import { MetaStatusChip, WorkspaceStatusChip } from "./StatusChips";
@@ -92,7 +93,7 @@ export function WorkspacesTable({
     {
       key: "aiMonth",
       header: t("admin.colAiMonth"),
-      render: ({ aiNeuronsMonth }) => aiNeuronsMonth.toLocaleString("es-AR"),
+      render: ({ aiNeuronsMonth }) => aiNeuronsMonth.toLocaleString(locale),
       numeric: true,
     },
     {

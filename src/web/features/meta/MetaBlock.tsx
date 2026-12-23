@@ -3,8 +3,8 @@ import type { ConnectionDto } from "../../../shared/schemas/meta-connections";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
-import { AssetPicker } from "./AssetPicker";
+import { t } from "../../i18n/text";
+import { AssetChooser } from "./AssetChooser";
 import { ConnectionCard } from "./ConnectionCard";
 import { DisconnectDialog } from "./DisconnectDialog";
 import { EnabledAccounts } from "./EnabledAccounts";
@@ -85,6 +85,10 @@ export function MetaBlock({ workspaceId, initialChoosing }: MetaBlockProps) {
       </div>
     );
 
+  const activeConnection = connections.data.find(
+    ({ status }) => status === "active",
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <ul className="flex flex-col gap-4">
@@ -116,7 +120,10 @@ export function MetaBlock({ workspaceId, initialChoosing }: MetaBlockProps) {
           <h3 id="elegir-activos-titulo" className="mb-4 text-lg font-semibold">
             {t("connections.picker.title")}
           </h3>
-          <AssetPicker workspaceId={workspaceId} />
+          <AssetChooser
+            workspaceId={workspaceId}
+            connectionId={activeConnection?.id ?? null}
+          />
         </section>
       )}
       {disconnecting && (

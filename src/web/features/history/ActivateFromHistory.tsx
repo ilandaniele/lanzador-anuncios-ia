@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import type { LaunchListItemDto } from "../../../shared/schemas/launch";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { qk } from "../../lib/query-keys";
 import { ActivateDialog } from "../launch/ActivateDialog";
 import { useLaunch } from "../launch/use-draft";

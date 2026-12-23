@@ -9,7 +9,7 @@ import type {
   PilotProposalDto,
 } from "../../../shared/schemas/pilot";
 import { useToast } from "../../components/Toast";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { apiFetch } from "../../lib/api";
 import { qk } from "../../lib/query-keys";

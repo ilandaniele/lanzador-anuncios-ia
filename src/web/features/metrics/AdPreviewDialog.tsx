@@ -4,7 +4,7 @@ import type { TopAdDto } from "../../../shared/schemas/metrics";
 import { Button } from "../../components/Button";
 import { Dialog } from "../../components/Dialog";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { isTrustedPreviewSrc, useAdPreview } from "./use-ad-preview";
 
 type AdPreviewDialogProps = {

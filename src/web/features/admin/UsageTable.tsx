@@ -1,6 +1,7 @@
 import type { AdminUsageDto } from "../../../shared/schemas/admin";
 import { DataTable, type Column } from "../../components/DataTable";
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 
 type UsageRow = AdminUsageDto["workspaces"][number];
 
@@ -11,7 +12,7 @@ type UsageTableProps = {
   onRetry: () => void;
 };
 
-const formatCount = (count: number) => count.toLocaleString("es-AR");
+const formatCount = (count: number) => count.toLocaleString(locale);
 
 const COLUMNS: Column<UsageRow>[] = [
   {

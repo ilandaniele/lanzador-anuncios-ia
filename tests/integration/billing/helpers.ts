@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { and, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { buildSubscription } from "../../../src/db/fixtures/builders";
+import { plans } from "../../../src/db/schema/auth";
 import { subscriptions } from "../../../src/db/schema/billing";
 import { auditLog } from "../../../src/db/schema/ops";
 import { workspaces } from "../../../src/db/schema/workspaces";
@@ -74,3 +75,15 @@ export const auditActions = async (workspaceId: string, action: string) =>
     .where(
       and(eq(auditLog.workspaceId, workspaceId), eq(auditLog.action, action)),
     );
+
+const ARS_PRICES = { starter: 3000000, pro: 8000000 } as const;
+
+export const priceInArs = () =>
+  Promise.all(
+    Object.entries(ARS_PRICES).map(([id, priceMonthlyMinor]) =>
+      db
+        .update(plans)
+        .set({ currency: "ARS", priceMonthlyMinor })
+        .where(eq(plans.id, id)),
+    ),
+  );

@@ -1,6 +1,7 @@
-import { t } from "../../i18n/es-AR";
+import { locale } from "../../i18n/language";
+import { t } from "../../i18n/text";
 
-const formatter = new Intl.DateTimeFormat("es-AR", {
+const formatter = new Intl.DateTimeFormat(locale, {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",

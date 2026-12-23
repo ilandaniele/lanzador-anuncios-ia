@@ -1,3 +1,4 @@
+import { cx, pageTitleClass } from "../../components/classes";
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router";
@@ -17,7 +18,7 @@ import { useMetaAssets } from "../../features/launch/use-meta-assets";
 import { useCanEdit } from "../../features/products/use-can-edit";
 import { Dropzone } from "../../features/uploads/Dropzone";
 import type { UploadEnvironment } from "../../features/uploads/upload-environment";
-import { t } from "../../i18n/es-AR";
+import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { qk } from "../../lib/query-keys";
 import { CreativeDetail } from "./CreativeDetail";
@@ -144,7 +145,7 @@ export default function CreativosPage({
 
   return (
     <section aria-labelledby="creativos-titulo">
-      <h1 id="creativos-titulo" className="mb-4 text-xl font-semibold">
+      <h1 id="creativos-titulo" className={cx(pageTitleClass, "mb-4")}>
         {t("nav.creativos")}
       </h1>
       {assets.isError && (
