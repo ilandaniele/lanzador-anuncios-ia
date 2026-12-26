@@ -5,6 +5,8 @@ import type {
 import { toIsoOrNull } from "../../lib/time";
 import type { PilotProposalRow, PilotRunRow } from "../../repositories/pilot";
 
+export const INSIGHTS_TRUNCATED = "INSIGHTS_TRUNCATED";
+
 const iso = (at: number) => new Date(at).toISOString();
 
 export const toPilotRunDto = (row: PilotRunRow): PilotRunDto => ({
@@ -12,6 +14,7 @@ export const toPilotRunDto = (row: PilotRunRow): PilotRunDto => ({
   trigger: row.trigger as PilotRunDto["trigger"],
   status: row.status as PilotRunDto["status"],
   proposalsCreated: row.proposalsCreated,
+  accountsSkipped: row.error === INSIGHTS_TRUNCATED,
   startedAt: iso(row.startedAt),
   finishedAt: toIsoOrNull(row.finishedAt),
 });

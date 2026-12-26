@@ -10,6 +10,8 @@ export const pilotEn: Translated<(typeof esAR)["pilot"]> = {
   emptyPending: "No pending proposals. Autopilot runs every 6 hours.",
   lastRun: "Last run",
   noRuns: "No runs yet",
+  accountsSkipped:
+    "Autopilot skipped at least one account: it has more data than it can read in full. Check it in Metrics.",
   runNow: "Run now",
   runNowIn: "Run now in",
   runDone: "Run finished. New proposals:",

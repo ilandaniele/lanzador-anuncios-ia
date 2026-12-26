@@ -386,7 +386,11 @@ describe("POST /api/w/:wid/pilot/run", () => {
     const { run: created, proposals } = pilotRunResponseSchema.parse(
       await response.json(),
     );
-    expect(created).toMatchObject({ status: "done", proposalsCreated: 0 });
+    expect(created).toMatchObject({
+      status: "done",
+      proposalsCreated: 0,
+      accountsSkipped: true,
+    });
     expect(proposals).toEqual([]);
     expect(await runsOf(workspace.id)).toMatchObject([
       { error: "INSIGHTS_TRUNCATED" },

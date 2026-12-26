@@ -84,6 +84,7 @@ export const pilotRunDtoSchema = z.object({
   trigger: z.enum(PILOT_RUN_TRIGGERS),
   status: z.enum(PILOT_RUN_STATUSES),
   proposalsCreated: z.int().min(0),
+  accountsSkipped: z.boolean(),
   startedAt: z.string(),
   finishedAt: z.string().nullable(),
 });

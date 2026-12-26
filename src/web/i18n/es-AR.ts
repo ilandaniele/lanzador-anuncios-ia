@@ -1267,6 +1267,8 @@ export const esAR = {
     emptyPending: "No hay propuestas pendientes. El piloto corre cada 6 horas.",
     lastRun: "Última corrida",
     noRuns: "Todavía no hubo corridas",
+    accountsSkipped:
+      "El piloto salteó al menos una cuenta: tiene más datos de los que puede leer completos. Revisala en Métricas.",
     runNow: "Correr ahora",
     runNowIn: "Correr ahora en",
     runDone: "Corrida lista. Propuestas nuevas:",

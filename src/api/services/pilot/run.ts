@@ -15,7 +15,7 @@ import {
 import { findPilotRules } from "../../repositories/pilot-rules";
 import type { Scope } from "../../repositories/scope";
 import { findSettings } from "../../repositories/settings";
-import { toPilotProposalDto, toPilotRunDto } from "./dto";
+import { INSIGHTS_TRUNCATED, toPilotProposalDto, toPilotRunDto } from "./dto";
 import { explainProposals } from "./explain";
 import {
   type DraftEntry,
@@ -80,7 +80,7 @@ async function evaluateDrafts(env: Env, scope: Scope, at: number) {
   }).slice(0, MAX_PROPOSALS_PER_RUN);
   return {
     drafts,
-    skipReason: skippedTruncated ? "INSIGHTS_TRUNCATED" : null,
+    skipReason: skippedTruncated ? INSIGHTS_TRUNCATED : null,
   };
 }
 

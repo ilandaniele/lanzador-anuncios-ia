@@ -26,6 +26,7 @@ const runColumns = {
   trigger: pilotRuns.trigger,
   status: pilotRuns.status,
   proposalsCreated: pilotRuns.proposalsCreated,
+  error: pilotRuns.error,
   startedAt: pilotRuns.startedAt,
   finishedAt: pilotRuns.finishedAt,
 };

@@ -30,6 +30,14 @@ export function PilotHeader({ workspaceId }: { workspaceId: string }) {
               : t("pilot.noRuns")}
           </p>
         )}
+        {run?.accountsSkipped && (
+          <p
+            role="status"
+            className="mt-2 max-w-prose rounded-sm bg-warn-soft px-3 py-2 text-warn"
+          >
+            {t("pilot.accountsSkipped")}
+          </p>
+        )}
       </div>
       {canRun &&
         (lastRun.isPending ? (

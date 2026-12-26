@@ -42,6 +42,7 @@ const runDto = (startedAt: string): PilotRunDto => ({
   trigger: "cron",
   status: "done",
   proposalsCreated: 2,
+  accountsSkipped: false,
   startedAt,
   finishedAt: startedAt,
 });
@@ -332,6 +333,22 @@ describe("PilotoPage > Correr ahora", () => {
 
     expect((waiting as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it.each([true, false])(
+    "tells whether the last run skipped accounts: %s",
+    async (accountsSkipped) => {
+      useBackend({
+        lastRun: { ...runDto("2026-01-01T10:00:00.000Z"), accountsSkipped },
+      });
+      renderPiloto();
+
+      await screen.findByText(/Última corrida/);
+
+      expect(screen.queryByText(/salteó al menos una cuenta/) !== null).toBe(
+        accountsSkipped,
+      );
+    },
+  );
 
   it("explains the limit when the server answers RATE_LIMITED", async () => {
     useBackend();
