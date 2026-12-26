@@ -174,6 +174,21 @@ afterEach(() => {
 afterAll(() => server.disable());
 
 describe("Chat panel", () => {
+  it("gives the text back when sending fails", async () => {
+    useBackend({ reply: () => errorReply(500, "INTERNAL") });
+    await renderShell();
+    await openPanel();
+
+    send("Subí el presupuesto");
+
+    await screen.findByRole("alert");
+    await waitFor(() =>
+      expect((composer() as HTMLTextAreaElement).value).toBe(
+        "Subí el presupuesto",
+      ),
+    );
+  });
+
   it("shows the draft card and opens step 6 of the draft", async () => {
     const calls = useBackend();
     const router = await renderShell();

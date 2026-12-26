@@ -52,6 +52,7 @@ function adOf(edges: FakeEdges, form: URLSearchParams): Json {
   const creative = findPost(edges.adcreatives, "adcreatives", creativeId);
   const storyId = creative?.get("object_story_id");
   return {
+    name: form.get("name"),
     status: form.get("status"),
     creative: {
       object_story_spec: json(creative, "object_story_spec"),

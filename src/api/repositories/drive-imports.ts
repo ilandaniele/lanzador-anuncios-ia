@@ -7,11 +7,10 @@ import type {
   CreativeKind,
   CreativeStatus,
 } from "../../shared/schemas/creatives";
-import { chunk } from "../lib/chunk";
+import { chunk, D1_MAX_BOUND_PARAMS } from "../lib/chunk";
 import type { NewCreative } from "./creatives";
 import { inWorkspace, type Scope } from "./scope";
 
-const D1_MAX_BOUND_PARAMS = 100;
 const ROWS_PER_INSERT = Math.floor(
   D1_MAX_BOUND_PARAMS / Object.keys(getTableColumns(creatives)).length,
 );

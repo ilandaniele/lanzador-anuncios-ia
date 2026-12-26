@@ -124,7 +124,7 @@ export function ChatPanel({ workspaceId, open, onClose }: ChatPanelProps) {
         <ChatComposer
           pending={send.isPending}
           disabledReason={composerReason}
-          onSend={send.mutate}
+          onSend={send.mutateAsync}
         />
       </aside>
     </>

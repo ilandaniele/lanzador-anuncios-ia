@@ -11,7 +11,7 @@ import {
 } from "../../repositories/launch-run";
 import type { Scope } from "../../repositories/scope";
 import {
-  createLaunchInstance,
+  createQueuedLaunchInstance,
   firstSegmentParams,
   launchInstanceId,
 } from "./launch-instance";
@@ -63,6 +63,6 @@ export async function startLaunch(
     items: parseCompleteDraft(launch.draft).items.map(toLaunchItem),
   });
   if (!queued) throw conflict("PLAN_CHANGED");
-  await createLaunchInstance(env, params);
+  await createQueuedLaunchInstance(env, scope, params);
   return { status: "queued" as const };
 }

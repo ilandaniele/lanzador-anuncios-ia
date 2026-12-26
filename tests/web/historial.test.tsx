@@ -402,8 +402,9 @@ describe("Historial > Acciones", () => {
     const detail = document.getElementById(
       toggle.getAttribute("aria-controls")!,
     )!;
-    expect(detail.textContent).toContain("Presupuesto diario (centavos)");
-    expect(detail.textContent).toContain("Antes 1000 → Después 1200");
+    expect(detail.textContent).toContain("Presupuesto diario");
+    expect(detail.textContent).not.toContain("centavos");
+    expect(detail.textContent).toContain("Antes 10,00 → Después 12,00");
   });
 
   it("links pilot actions to their proposal and not manual ones", async () => {

@@ -3,6 +3,7 @@ import type {
   VerifyAd,
 } from "../../integrations/meta/launch-read";
 import { parseMetaTime } from "../../integrations/meta/lookup";
+import { copyForPosition } from "../../../shared/launch-copies";
 import type { LaunchCheck, LaunchDraft } from "../../../shared/schemas/launch";
 
 const PAUSED = "PAUSED";
@@ -131,11 +132,14 @@ function adChecks({ ads }: LaunchObjects, expected: VerifyExpectations) {
   const clones = ads.filter(isClone);
   const expectedInstagram = draft.instagramUserId;
   const textsMatch = (ad: VerifyAd) => {
+    const position = draft.items.findIndex(({ adName }) => adName === ad.name);
+    if (position < 0) return false;
+    const copy = copyForPosition(draft, position);
     const texts = adTexts(ad);
     return (
-      texts.headline === draft.copy.headline &&
-      texts.primaryText === draft.copy.primaryText &&
-      texts.description === draft.copy.description
+      texts.headline === copy.headline &&
+      texts.primaryText === copy.primaryText &&
+      texts.description === copy.description
     );
   };
   const enhancementsOff = (ad: VerifyAd) =>

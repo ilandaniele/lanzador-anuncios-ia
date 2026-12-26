@@ -15,6 +15,7 @@ export async function findLaunchItem(
     .select({
       id: launchItems.id,
       adName: launchItems.adName,
+      position: launchItems.position,
       cloneStoryId: launchItems.cloneStoryId,
       metaCreativeId: launchItems.metaCreativeId,
       ...launchMediaColumns,

@@ -12,9 +12,11 @@ export const isBudgetStepComplete = ({
   countries,
   optimizationEvent,
 }: PartialLaunchDraft) =>
-  Boolean(bidStrategy && optimizationEvent && countries?.length) &&
-  (mode === "existing_cbo" || Boolean(dailyBudgetMinor)) &&
-  (bidStrategy !== "COST_CAP" || Boolean(bidAmountMinor));
+  mode === "existing_cbo"
+    ? Boolean(optimizationEvent)
+    : Boolean(bidStrategy && optimizationEvent && countries?.length) &&
+      Boolean(dailyBudgetMinor) &&
+      (bidStrategy !== "COST_CAP" || Boolean(bidAmountMinor));
 
 export const budgetDefaults = (
   draft: PartialLaunchDraft,

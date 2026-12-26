@@ -263,6 +263,7 @@ export const selectCreativeFacts = (
       status: sql<CreativeStatus>`${creatives.status}`,
       adAccountAssetId: creatives.adAccountAssetId,
       formatWarning: sql<"horizontal" | null>`${creatives.formatWarning}`,
+      thumbnailUrl: creatives.thumbnailUrl,
     })
     .from(creatives)
     .where(and(inWorkspace(creatives, scope), inIdList(ids)));

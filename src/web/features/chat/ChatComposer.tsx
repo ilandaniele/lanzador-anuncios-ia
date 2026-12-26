@@ -9,7 +9,7 @@ const MAX_ROWS = 6;
 type ChatComposerProps = {
   pending: boolean;
   disabledReason?: string;
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<unknown>;
 };
 
 export function ChatComposer({
@@ -24,8 +24,8 @@ export function ChatComposer({
 
   function submit() {
     if (blocked || !trimmed) return;
-    onSend(trimmed);
     setText("");
+    onSend(trimmed).catch(() => setText((typed) => typed || trimmed));
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {

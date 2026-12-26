@@ -8,6 +8,7 @@ import type { ReceiptRow } from "../../components/ConfirmDialog";
 import { locale } from "../../i18n/language";
 import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
+import { draftCopies } from "./draft-copy";
 
 export type ReviewNames = {
   account?: string;
@@ -54,7 +55,11 @@ export function reviewRows({
   plan,
 }: ReviewRowsInput): ReceiptRow[] {
   const { budgetCurrency } = settings;
+  const isExisting = draft.mode === "existing_cbo";
   const isCostCap = draft.bidStrategy === "COST_CAP";
+  const countries = isExisting
+    ? plan?.adset.countries
+    : (draft.countries ?? []);
   const rows: (ReceiptRow | false | undefined)[] = [
     {
       label: t("launcher.review.rowAccount"),
@@ -88,6 +93,12 @@ export function reviewRows({
       label: t("launcher.review.rowAds"),
       value: String(draft.items?.length ?? 0),
     },
+    draft.extraCopies !== undefined && {
+      label: t("launcher.review.rowCopies"),
+      value: draftCopies(draft)
+        .map(({ headline }) => headline)
+        .join(" · "),
+    },
     {
       label: t("launcher.review.rowBudget"),
       value:
@@ -95,20 +106,21 @@ export function reviewRows({
           ? formatMoney(draft.dailyBudgetMinor, budgetCurrency)
           : t("launcher.review.rowBudgetExisting"),
     },
-    {
+    !isExisting && {
       label: t("launcher.review.rowStrategy"),
       value: t(
         isCostCap ? "launcher.step5.costCap" : "launcher.step5.lowestCost",
       ),
     },
-    isCostCap &&
+    !isExisting &&
+      isCostCap &&
       draft.bidAmountMinor !== undefined && {
         label: t("launcher.review.rowBidAmount"),
         value: formatMoney(draft.bidAmountMinor, budgetCurrency),
       },
-    {
+    countries && {
       label: t("launcher.review.rowCountries"),
-      value: (draft.countries ?? []).join(", "),
+      value: countries.join(", "),
     },
     {
       label: t("launcher.review.rowEvent"),

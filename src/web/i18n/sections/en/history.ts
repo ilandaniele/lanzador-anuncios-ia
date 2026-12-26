@@ -55,7 +55,7 @@ export const historyEn: Translated<(typeof esAR)["history"]> = {
     result: { ok: "Ok", error: "Error" },
     field: {
       status: "Status",
-      dailyBudgetMinor: "Daily budget (cents)",
+      dailyBudgetMinor: "Daily budget",
       protected: "Protected",
     },
     action: {

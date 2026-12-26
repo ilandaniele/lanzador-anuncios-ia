@@ -1,4 +1,5 @@
 import type { Env } from "../../env";
+import { failLaunch } from "../../repositories/launch-run";
 import type { Scope } from "../../repositories/scope";
 
 export interface LaunchParams {
@@ -48,3 +49,18 @@ export const createLaunchInstance = (
     launchInstanceId(params),
     params,
   );
+
+const INSTANCE_FAILURE = { errorCode: "INTERNAL", errorMessage: "INTERNAL" };
+
+export async function createQueuedLaunchInstance(
+  env: Pick<Env, "DB" | "LAUNCH_WF">,
+  scope: Scope,
+  params: LaunchParams,
+) {
+  try {
+    await createLaunchInstance(env, params);
+  } catch (error) {
+    await failLaunch(env.DB, scope, params.launchId, INSTANCE_FAILURE);
+    throw error;
+  }
+}

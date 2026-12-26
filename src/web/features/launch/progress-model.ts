@@ -1,5 +1,6 @@
 import { RETRYABLE_LAUNCH_STATUSES } from "../../../shared/launch-status";
 import type {
+  LaunchDto,
   LaunchItemStatus,
   LaunchProgress,
   LaunchStatus,
@@ -42,7 +43,8 @@ export const isDecisionStage = ({ status }: LaunchProgress) =>
   DECISION_STATUSES.includes(status);
 
 export const canRetry = ({ status, counts }: LaunchProgress) =>
-  counts.failed > 0 && RETRYABLE_LAUNCH_STATUSES.includes(status);
+  (counts.failed > 0 || (status === "failed" && counts.done < counts.total)) &&
+  RETRYABLE_LAUNCH_STATUSES.includes(status);
 
 export const isFinished = ({ nextPollMs }: LaunchProgress) =>
   nextPollMs === null;
@@ -82,6 +84,9 @@ export function barSegments({ counts, items }: LaunchProgress): BarSegment[] {
 
 export const plannedStart = (startAt: string | null) =>
   startAt !== null && Date.parse(startAt) > Date.now() ? startAt : undefined;
+
+export const chosenStart = ({ startAt, draft }: LaunchDto) =>
+  plannedStart(startAt ?? draft.startAt ?? null);
 
 export const formatStart = (startAt: string | undefined) =>
   startAt === undefined

@@ -24,7 +24,11 @@ const draft: LaunchDraft = {
     description: "Envio gratis",
     cta: "SHOP_NOW",
   },
-  items: [{ source: "upload", creativeId: "c1", adName: "Anuncio 1" }],
+  items: [
+    { source: "upload", creativeId: "c1", adName: "Anuncio 1" },
+    { source: "upload", creativeId: "c2", adName: "Anuncio 2" },
+    { source: "clone", cloneStoryId: STORY_ID, adName: "Anuncio 3" },
+  ],
   dailyBudgetMinor: 2000,
   bidStrategy: "LOWEST_COST_WITHOUT_CAP",
   countries: ["AR", "UY"],
@@ -41,6 +45,7 @@ const featuresOff = {
 };
 
 const imageAd = () => ({
+  name: "Anuncio 1",
   status: "PAUSED",
   creative: {
     effective_object_story_id: "page-1_111",
@@ -59,6 +64,7 @@ const imageAd = () => ({
 });
 
 const videoAd = () => ({
+  name: "Anuncio 2",
   status: "PAUSED",
   issues_info: [],
   creative: {
@@ -78,6 +84,7 @@ const videoAd = () => ({
 });
 
 const cloneAd = () => ({
+  name: "Anuncio 3",
   status: "PAUSED",
   creative: {
     effective_object_story_id: STORY_ID,
@@ -297,6 +304,30 @@ describe("buildLaunchChecks", () => {
     expect(resultOf("BID", capped, expectations)).toMatchObject({ ok: false });
     capped.adset.bid_amount = 400;
     expect(resultOf("BID", capped, expectations)).toMatchObject({ ok: true });
+  });
+
+  it("compares each ad with the copy of its draft item", () => {
+    const rotated = {
+      ...expected(),
+      draft: {
+        ...draft,
+        extraCopies: [{ ...draft.copy, headline: "Otro titular" }],
+      },
+    };
+    const read = withObjects(
+      (r) =>
+        (r.ads[1]!.creative!.object_story_spec!.video_data!.title =
+          "Otro titular"),
+    );
+
+    expect(resultOf("TEXTS", read, rotated)).toMatchObject({ ok: true });
+    expect(resultOf("TEXTS", objects(), rotated)).toMatchObject({ ok: false });
+  });
+
+  it("fails TEXTS when an ad matches no draft item", () => {
+    const read = withObjects((r) => (r.ads[0]!.name = "Desconocido"));
+
+    expect(resultOf("TEXTS", read)).toMatchObject({ ok: false });
   });
 
   it("skips campaign checks for existing_cbo", () => {

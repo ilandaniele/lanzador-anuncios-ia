@@ -10,7 +10,7 @@ import {
 } from "../../repositories/launch-retry";
 import type { Scope } from "../../repositories/scope";
 import {
-  createLaunchInstance,
+  createQueuedLaunchInstance,
   firstSegmentParams,
   launchInstanceId,
 } from "./launch-instance";
@@ -19,9 +19,10 @@ export async function retryFailedItems(env: Env, scope: Scope, id: string) {
   const launch = await findLaunchForRetry(env.DB, scope, id);
   if (!launch) throw notFound();
   if (isLaunchInFlight(launch.status)) throw conflict("LAUNCH_RUNNING");
+  const stoppedEarly = launch.status === "failed" && launch.hasPendingItems;
   if (
     !RETRYABLE_LAUNCH_STATUSES.includes(launch.status) ||
-    launch.itemsFailed === 0
+    (launch.itemsFailed === 0 && !stoppedEarly)
   ) {
     throw conflict("NOTHING_TO_RETRY");
   }
@@ -31,6 +32,6 @@ export async function retryFailedItems(env: Env, scope: Scope, id: string) {
     workflowInstanceId: launchInstanceId(params),
   });
   if (!requeued) throw conflict("LAUNCH_RUNNING");
-  await createLaunchInstance(env, params);
+  await createQueuedLaunchInstance(env, scope, params);
   return { status: "queued" as const };
 }

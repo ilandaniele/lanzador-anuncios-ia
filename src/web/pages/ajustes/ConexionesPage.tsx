@@ -1,4 +1,5 @@
 import { useParams, useSearchParams } from "react-router";
+import { ResultBanner } from "../../components/ResultBanner";
 import { ToastProvider } from "../../components/Toast";
 import { googleConnectFailureMessage } from "../../features/google/google-errors";
 import { GoogleBlock } from "../../features/google/GoogleBlock";
@@ -7,28 +8,6 @@ import { MetaBlock } from "../../features/meta/MetaBlock";
 import { PageContentSection } from "../../features/meta/PageContentSection";
 import { connectFailureMessage } from "../../features/meta/meta-errors";
 import { t } from "../../i18n/text";
-
-function ResultBanner({
-  result,
-  okText,
-  errorText,
-}: {
-  result: string;
-  okText: string;
-  errorText: string;
-}) {
-  if (result === "ok")
-    return (
-      <p role="status" className="rounded-sm bg-gain-soft p-3 text-gain">
-        {okText}
-      </p>
-    );
-  return (
-    <p role="alert" className="rounded-sm bg-loss-soft p-3 text-loss">
-      {errorText}
-    </p>
-  );
-}
 
 export default function ConexionesPage() {
   const { workspaceId = "" } = useParams();

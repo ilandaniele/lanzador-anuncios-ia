@@ -921,6 +921,7 @@ export const esAR = {
       countries: "Países",
       empty: "Sin elegir",
       newCbo: "CBO nueva",
+      fromCampaign: "Los de la campaña",
       existingCbo: "Conjunto en CBO existente",
     },
     account: {
@@ -997,9 +998,9 @@ export const esAR = {
         "Sin elegir ninguno, se usa el texto que cargaste en el producto.",
       copiesEmpty: "Este producto todavía no tiene copys guardados.",
       copiesFailed: "No pudimos cargar los copys guardados.",
-      rotation: "Rotar los copys entre los anuncios",
-      rotationHint:
-        "Si lo apagás, cada anuncio usa un solo copy en lugar de repartirlos.",
+      copiesAlternate:
+        "Los anuncios alternan los textos elegidos, en el orden en que los tildaste.",
+      copiesLimit: "Podés elegir hasta 5 textos. Destildá uno para cambiarlo.",
       generate: "Generar con IA",
       generateSoon: "Disponible muy pronto",
     },
@@ -1058,7 +1059,8 @@ export const esAR = {
       capHint: "Tope del workspace:",
       presetsLegend: "Montos rápidos",
       overCap: "El presupuesto supera el tope del workspace.",
-      existingBudget: "El presupuesto lo define la campaña que elegiste.",
+      existingBudget:
+        "El presupuesto, la puja y los países salen de la campaña que elegiste.",
       strategyLegend: "Estrategia de puja",
       lowestCost: "Mayor volumen",
       costCap: "Límite de costo",
@@ -1095,6 +1097,7 @@ export const esAR = {
       rowBudgetExisting: "Lo define la campaña elegida",
       rowStrategy: "Estrategia",
       rowBidAmount: "Costo objetivo",
+      rowCopies: "Textos",
       rowCountries: "Países",
       rowEvent: "Evento",
       rowSchedule: "Inicio programado",
@@ -1108,6 +1111,8 @@ export const esAR = {
       simulating: "Simulando…",
       launch: "Lanzar en pausa",
       launching: "Lanzando…",
+      saveFailed:
+        "No pudimos guardar los últimos cambios, así que no simulamos. Probá de nuevo.",
       needsSimulation: "Simulá el plan antes de lanzar.",
       launchBlocked: "Resolvé los bloqueos para lanzar.",
       planValid: "Plan válido: se crean",
@@ -1187,7 +1192,7 @@ export const esAR = {
       result: { ok: "Ok", error: "Error" },
       field: {
         status: "Estado",
-        dailyBudgetMinor: "Presupuesto diario (centavos)",
+        dailyBudgetMinor: "Presupuesto diario",
         protected: "Protegida",
       },
       action: {
@@ -1412,6 +1417,7 @@ export const esAR = {
     errorFallback: "Meta no dio detalle del error.",
     errorHint: "Reintentá los fallidos. Si sigue, revisá el creativo en Meta.",
     retry: "Reintentar fallidos",
+    retryLaunch: "Reintentar",
     retrying: "Reintentando…",
     retryFailed: "No pudimos reintentar. Probá de nuevo.",
     viewInMeta: "Ver en Meta",
@@ -1433,6 +1439,8 @@ export const esAR = {
     rowBudget: "Presupuesto diario",
     rowStart: "Inicio",
     startNow: "Ahora",
+    startPassed: "La fecha programada ya pasó:",
+    startsNowInstead: "Se activa ahora.",
     activateFailed: "No pudimos activar. Probá de nuevo.",
     indicator: "Lanzando",
     itemStatus: {

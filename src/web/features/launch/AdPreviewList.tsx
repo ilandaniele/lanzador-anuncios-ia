@@ -1,5 +1,7 @@
 import { useMemo } from "react";
+import { copyForPosition } from "../../../shared/launch-copies";
 import type {
+  LaunchDraft,
   LaunchPlan,
   PartialLaunchDraft,
 } from "../../../shared/schemas/launch";
@@ -24,6 +26,7 @@ export function AdPreviewList({
   pageName,
 }: AdPreviewListProps) {
   const items = draft.items ?? [];
+  const copies = draft as Pick<LaunchDraft, "copy" | "extraCopies">;
   const creatives = useCreativeStatuses(
     workspaceId,
     items.flatMap(({ creativeId }) => creativeId ?? []),
@@ -45,7 +48,11 @@ export function AdPreviewList({
             key={`${item.creativeId ?? item.cloneAdId}-${position}`}
             adName={item.adName}
             pageName={pageName}
-            copy={item.source === "clone" ? undefined : draft.copy}
+            copy={
+              item.source === "clone"
+                ? undefined
+                : copyForPosition(copies, position)
+            }
             creative={
               item.creativeId ? creativeById.get(item.creativeId) : undefined
             }

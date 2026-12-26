@@ -43,6 +43,8 @@ export type LaunchItemStatus = (typeof LAUNCH_ITEM_STATUSES)[number];
 const text = (max: number) => z.string().trim().min(1).max(max);
 const id = text(ID_MAX);
 
+export const EXTRA_COPIES_MAX = 4;
+
 const copyFields = {
   copyId: id.optional(),
   primaryText: text(PRIMARY_TEXT_MAX),
@@ -70,6 +72,7 @@ const draftFields = {
   existingCampaignId: id.optional(),
   productId: id,
   copy: z.object(copyFields),
+  extraCopies: z.array(z.object(copyFields)).max(EXTRA_COPIES_MAX).optional(),
   items: z.array(itemSchema).min(1).max(ITEMS_MAX),
   dailyBudgetMinor: z.int().positive().optional(),
   bidStrategy: z.enum(BID_STRATEGIES),
@@ -143,12 +146,14 @@ export const PLAN_LINE_CODES = [
   "BID_AMOUNT_REQUIRED",
   "BUDGET_CAP",
   "BUDGET_REQUIRED",
+  "CAMPAIGN_NOT_ACTIVE",
   "CAMPAIGN_REQUIRED",
   "CLONE_OTHER_PAGE",
   "CLONE_SOURCE_REQUIRED",
   "CREATIVE_NOT_FOUND",
   "CREATIVE_NOT_READY",
   "CREATIVE_REQUIRED",
+  "DUPLICATE_AD_NAME",
   "HORIZONTAL_VIDEO",
   "LANDING_ERROR",
   "MEDIA_KIND_REQUIRED",
@@ -158,6 +163,7 @@ export const PLAN_LINE_CODES = [
   "NO_REFERENCE_ADSET",
   "TOO_MANY_ITEMS",
   "TOO_MANY_PER_ADSET",
+  "VIDEO_THUMBNAIL_MISSING",
 ] as const;
 export type PlanLineCode = (typeof PLAN_LINE_CODES)[number];
 

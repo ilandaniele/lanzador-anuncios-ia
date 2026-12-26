@@ -6,7 +6,12 @@ import { serverText } from "../../i18n/server-text";
 import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { ActivateDialog } from "./ActivateDialog";
-import { checksAreGreen, failedChecks, plannedStart } from "./progress-model";
+import {
+  checksAreGreen,
+  chosenStart,
+  failedChecks,
+  plannedStart,
+} from "./progress-model";
 
 type ProgressDecisionProps = {
   workspaceId: string;
@@ -39,6 +44,7 @@ export function ProgressDecision({
 }: ProgressDecisionProps) {
   const navigate = useNavigate();
   const [mode, setMode] = useState<DialogMode | null>(null);
+  const hasStart = chosenStart(launch) !== undefined;
   const alreadyScheduled = plannedStart(launch.startAt) !== undefined;
 
   return (
@@ -52,7 +58,7 @@ export function ProgressDecision({
       {checksAreGreen(progress) ? (
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => setMode("now")}>
-            {alreadyScheduled
+            {hasStart
               ? t("launchProgress.activate")
               : t("launchProgress.activateNow")}
           </Button>

@@ -16,6 +16,7 @@ export const launchProgressEn: Translated<(typeof esAR)["launchProgress"]> = {
   errorHint:
     "Retry the failed ones. If it keeps failing, check the creative in Meta.",
   retry: "Retry failed",
+  retryLaunch: "Retry",
   retrying: "Retrying…",
   retryFailed: "We couldn't retry. Try again.",
   viewInMeta: "View in Meta",
@@ -37,6 +38,8 @@ export const launchProgressEn: Translated<(typeof esAR)["launchProgress"]> = {
   rowBudget: "Daily budget",
   rowStart: "Start",
   startNow: "Now",
+  startPassed: "The scheduled date has passed:",
+  startsNowInstead: "It activates now.",
   activateFailed: "We couldn't activate. Try again.",
   indicator: "Launching",
   itemStatus: {

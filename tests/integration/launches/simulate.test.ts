@@ -68,6 +68,7 @@ const videoCreative = {
   contentType: "video/mp4",
   metaVideoId: "video-1",
   metaImageHash: null,
+  thumbnailUrl: "https://scontent.example.com/thumb.jpg",
 };
 
 const healthyAccount = (overrides: Draft = {}) =>
@@ -543,6 +544,38 @@ describe("simulate blockers", () => {
   });
 });
 
+describe("simulate duplicate names and videos", () => {
+  it("blocks two items with the same ad name", async () => {
+    const context = await setup({
+      items: [cloneItem(1), cloneItem(2, { adName: " Clon 1 " })],
+    });
+
+    expect((await planOf(await simulate(context))).blockers).toEqual([
+      {
+        code: "DUPLICATE_AD_NAME",
+        text: "Clon 1: Hay más de un anuncio con este nombre",
+        params: { adName: "Clon 1" },
+      },
+    ]);
+  });
+
+  it("blocks a ready video without a thumbnail", async () => {
+    const context = await setup();
+    await db
+      .update(creatives)
+      .set({ thumbnailUrl: null })
+      .where(eq(creatives.id, context.creative.id));
+
+    expect((await planOf(await simulate(context))).blockers).toEqual([
+      {
+        code: "VIDEO_THUMBNAIL_MISSING",
+        text: "Anuncio 1: El video todavía no tiene miniatura",
+        params: { adName: "Anuncio 1" },
+      },
+    ]);
+  });
+});
+
 describe("simulate with an existing campaign", () => {
   const existing = { mode: "existing_cbo", existingCampaignId: CAMPAIGN_ID };
 
@@ -557,6 +590,52 @@ describe("simulate with an existing campaign", () => {
     expect(plan.campaign).toBeUndefined();
     expect(plan.adset.name).toBe("CONJ 3");
     expect(plan.blockers).toEqual([]);
+  });
+
+  it("warns that a paused campaign will not show the ads", async () => {
+    const context = await setup(existing);
+    server.use(
+      campaignReference([adset("120200000000000201")], {
+        effective_status: "PAUSED",
+      }),
+    );
+
+    const plan = await planOf(await simulate(context));
+
+    expect(plan.blockers).toEqual([]);
+    expect(plan.warnings).toEqual([
+      {
+        code: "CAMPAIGN_NOT_ACTIVE",
+        text: "La campaña elegida está pausada: los anuncios no se van a mostrar hasta que la actives en Meta",
+      },
+    ]);
+  });
+
+  it("does not warn about an active campaign", async () => {
+    const context = await setup(existing);
+    server.use(
+      campaignReference([adset("120200000000000201")], {
+        effective_status: "ACTIVE",
+      }),
+    );
+
+    expect((await planOf(await simulate(context))).warnings).toEqual([]);
+  });
+
+  it("plans the countries of the reference ad set", async () => {
+    const context = await setup({ ...existing, countries: ["UY"] });
+    server.use(campaignReference([adset("120200000000000201")]));
+
+    expect((await planOf(await simulate(context))).adset.countries).toEqual([
+      "AR",
+    ]);
+  });
+
+  it("ignores the bid of the draft", async () => {
+    const context = await setup({ ...existing, bidStrategy: "COST_CAP" });
+    server.use(campaignReference([adset("120200000000000201")]));
+
+    expect(await blockerCodes(context)).toEqual([]);
   });
 
   it("blocks without a campaign id", async () => {

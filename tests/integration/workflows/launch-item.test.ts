@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { creatives } from "../../../src/db/schema/creatives";
+import { launches } from "../../../src/db/schema/launches";
 import { createMetaAsset } from "../../helpers/factory";
 import { graphUrl } from "../../helpers/msw/meta";
 import { server } from "../../helpers/msw/server";
@@ -162,5 +163,42 @@ describe("LaunchItemWorkflow", () => {
     ).toEqual({ ok: true, value: "adcreatives-1" });
     expect(meta.adcreatives).toHaveLength(1);
     expect(item).toMatchObject({ status: "done", metaAdId: "ads-1" });
+  });
+});
+
+describe("copy rotation", () => {
+  it("gives each ad the copy of its position", async () => {
+    const context = await setup(3);
+    const copy = { ...context.draft.copy, headline: "Segundo titular" };
+    await db
+      .update(launches)
+      .set({
+        draft: JSON.stringify({ ...context.draft, extraCopies: [copy] }),
+      })
+      .where(eq(launches.id, context.launch.id));
+    const meta = fakeMeta();
+    await using instance = await introspect(context);
+
+    await startLaunch(context, instance);
+    await instance.waitForStatus("complete");
+
+    const headlines = Object.fromEntries(
+      meta.ads.map((form) => {
+        const { creative_id } = JSON.parse(form.get("creative")!);
+        const creative =
+          meta.adcreatives[Number(creative_id.split("-")[1]) - 1];
+        const spec = JSON.parse(creative!.get("object_story_spec")!);
+        return [form.get("name"), spec.link_data.name];
+      }),
+    );
+    expect(headlines).toEqual({
+      "Anuncio 1": "Zapatillas urbanas",
+      "Anuncio 2": "Segundo titular",
+      "Anuncio 3": "Zapatillas urbanas",
+    });
+    expect(await launchRow(context.launch.id)).toMatchObject({
+      status: "paused_verified",
+      checksOk: 1,
+    });
   });
 });

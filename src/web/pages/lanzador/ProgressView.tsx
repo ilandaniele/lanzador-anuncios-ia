@@ -82,7 +82,11 @@ export function ProgressView({ workspaceId, launchId }: ProgressViewProps) {
             loadingLabel={t("launchProgress.retrying")}
             onClick={() => retry.mutate()}
           >
-            {t("launchProgress.retry")}
+            {t(
+              data.counts.failed > 0
+                ? "launchProgress.retry"
+                : "launchProgress.retryLaunch",
+            )}
           </Button>
         )}
         {launch?.metaCampaignUrl && (

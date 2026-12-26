@@ -1,9 +1,10 @@
-import { and, eq, exists, gt, inArray } from "drizzle-orm";
+import { and, eq, exists, gt, inArray, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { launchItems, launches } from "../../db/schema/launches";
 import { RETRYABLE_LAUNCH_STATUSES } from "../../shared/launch-status";
 import type { LaunchStatus } from "../../shared/schemas/launch";
 import { now } from "../lib/time";
+import { selectPendingItems } from "./launch-run";
 import { inWorkspace, type Scope } from "./scope";
 
 export interface RetryAttempt {
@@ -21,11 +22,18 @@ export async function findLaunchForRetry(
       status: launches.status,
       attempt: launches.attempt,
       itemsFailed: launches.itemsFailed,
+      hasPendingItems: sql<number>`${exists(selectPendingItems(db, scope, id, 1))}`,
     })
     .from(launches)
     .where(and(inWorkspace(launches, scope), eq(launches.id, id)))
     .limit(1);
-  return row ? { ...row, status: row.status as LaunchStatus } : null;
+  return row
+    ? {
+        ...row,
+        status: row.status as LaunchStatus,
+        hasPendingItems: row.hasPendingItems === 1,
+      }
+    : null;
 }
 
 export async function requeueFailedItems(
@@ -41,7 +49,13 @@ export async function requeueFailedItems(
     eq(launches.id, id),
     eq(launches.attempt, fromAttempt),
     inArray(launches.status, RETRYABLE_LAUNCH_STATUSES),
-    gt(launches.itemsFailed, 0),
+    or(
+      gt(launches.itemsFailed, 0),
+      and(
+        eq(launches.status, "failed"),
+        exists(selectPendingItems(db, scope, id, 1)),
+      ),
+    ),
   );
   const [, requeued] = await orm.batch([
     orm

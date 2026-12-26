@@ -43,6 +43,8 @@ export interface PlanInput {
 
 const LANDING_ERROR_TEXT = "La landing del producto no responde";
 const NOT_CBO_TEXT = "La campaña elegida no tiene presupuesto de campaña";
+const CAMPAIGN_NOT_ACTIVE_TEXT =
+  "La campaña elegida está pausada: los anuncios no se van a mostrar hasta que la actives en Meta";
 
 function campaignLines(
   draft: LaunchDraft,
@@ -82,6 +84,11 @@ function adsetLines(
   return [...notCbo, ...payload];
 }
 
+const campaignWarnings = (reference: CampaignReference | undefined) =>
+  reference?.status === "PAUSED"
+    ? [line("CAMPAIGN_NOT_ACTIVE", CAMPAIGN_NOT_ACTIVE_TEXT)]
+    : [];
+
 export async function buildLaunchPlan({
   draft,
   settings,
@@ -97,9 +104,10 @@ export async function buildLaunchPlan({
   const campaignName = renderNameTemplate(draft.campaignName, names);
   const adsetName = renderNameTemplate(draft.adsetName, names);
   const context = { draft, product, settings };
-  const assessed = draft.items.map((item) =>
+  const assessed = draft.items.map((item, position) =>
     assessItem(
       item,
+      position,
       context,
       item.creativeId ? creatives.get(item.creativeId) : undefined,
     ),
@@ -131,11 +139,15 @@ export async function buildLaunchPlan({
         : undefined,
     adset: {
       name: adsetName,
-      countries: draft.countries,
+      countries:
+        draft.mode === "existing_cbo"
+          ? (reference?.adsets[0]?.countries ?? [])
+          : draft.countries,
       optimizationEvent: draft.optimizationEvent,
     },
     ads,
     warnings: [
+      ...campaignWarnings(reference),
       ...itemsWarnings(draft.items.length),
       ...assessed.flatMap(({ warnings }) => warnings),
     ],

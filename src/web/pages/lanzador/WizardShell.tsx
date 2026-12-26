@@ -1,7 +1,9 @@
 import { cx, pageTitleClass } from "../../components/classes";
+import { ResultBanner } from "../../components/ResultBanner";
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import type { PartialLaunchDraft } from "../../../shared/schemas/launch";
+import { googleConnectFailureMessage } from "../../features/google/google-errors";
 import { reachableStepCount } from "../../features/launch/step-completion";
 import { Stepper } from "../../features/launch/Stepper";
 import { useDraftAutosave } from "../../features/launch/use-draft";
@@ -18,6 +20,8 @@ type WizardShellProps = {
 };
 
 const STEP_PARAM = "paso";
+const GOOGLE_PARAMS = ["google", "motivo"];
+const DRIVE_STEP = "4";
 
 function clampStep(requested: string | null, lastReachable: number) {
   const index = Number(requested ?? 1) - 1;
@@ -31,7 +35,7 @@ export function WizardShell({
   launchId,
   initialDraft,
 }: WizardShellProps) {
-  const { draft, update, saveState } = useDraftAutosave(
+  const { draft, update, saveNow, saveState } = useDraftAutosave(
     workspaceId,
     launchId,
     initialDraft,
@@ -40,7 +44,12 @@ export function WizardShell({
   const [blockReason, setBlockReason] = useState<string | null>(null);
 
   const reachable = reachableStepCount(WIZARD_STEPS, draft);
-  const current = clampStep(params.get(STEP_PARAM), reachable - 1);
+  const returnsFromGoogle = params.has("google");
+  const current = clampStep(
+    params.get(STEP_PARAM) ?? (returnsFromGoogle ? DRIVE_STEP : null),
+    reachable - 1,
+  );
+  const googleFailed = params.get("google") === "error";
   const step = WIZARD_STEPS[current]!;
   const Step = step.Component;
   const isLast = current === WIZARD_STEPS.length - 1;
@@ -53,6 +62,7 @@ export function WizardShell({
     setParams((previous) => {
       const next = new URLSearchParams(previous);
       next.set(STEP_PARAM, String(index + 1));
+      GOOGLE_PARAMS.forEach((param) => next.delete(param));
       return next;
     });
   }
@@ -81,12 +91,19 @@ export function WizardShell({
             title={t(step.label)}
             complete={step.isComplete(draft)}
           >
+            {googleFailed && (
+              <ResultBanner
+                result="error"
+                errorText={googleConnectFailureMessage(params.get("motivo"))}
+              />
+            )}
             {Step ? (
               <Step
                 key={current}
                 workspaceId={workspaceId}
                 draft={draft}
                 update={update}
+                saveNow={saveNow}
                 setBlockReason={setBlockReason}
               />
             ) : (

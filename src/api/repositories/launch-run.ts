@@ -1,13 +1,25 @@
-import { and, eq, notInArray, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  getTableColumns,
+  isNotNull,
+  notExists,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { launchItems, launches } from "../../db/schema/launches";
 import type { LaunchPhase, LaunchStatus } from "../../shared/schemas/launch";
+import { chunk, D1_MAX_BOUND_PARAMS } from "../lib/chunk";
 import { newId } from "../lib/ids";
 import { now } from "../lib/time";
 import { type AuditEntry, auditStatement } from "./audit";
 import { inWorkspace, type Scope } from "./scope";
 
 const FINISHED_ITEM_STATUSES = ["done", "failed"];
+const ITEM_ROWS_PER_INSERT = Math.floor(
+  D1_MAX_BOUND_PARAMS / Object.keys(getTableColumns(launchItems)).length,
+);
 
 export interface QueuedLaunch {
   planHash: string;
@@ -69,6 +81,53 @@ export async function findLaunchForStart(
   return row ?? null;
 }
 
+function insertItemStatements(
+  db: D1Database,
+  scope: Scope,
+  launchId: string,
+  items: NewLaunchItem[],
+  at: number,
+) {
+  const orm = drizzle(db);
+  const rows = items.map((item, position) => ({
+    ...item,
+    id: newId(),
+    workspaceId: scope.workspaceId,
+    launchId,
+    position,
+    createdAt: at,
+    updatedAt: at,
+  }));
+  return chunk(rows, ITEM_ROWS_PER_INSERT).map((group) =>
+    orm.insert(launchItems).values(group).onConflictDoNothing(),
+  );
+}
+
+const discardNeverQueuedItems = (
+  db: D1Database,
+  scope: Scope,
+  launchId: string,
+) => {
+  const orm = drizzle(db);
+  return orm.delete(launchItems).where(
+    and(
+      inWorkspace(launchItems, scope),
+      eq(launchItems.launchId, launchId),
+      notExists(
+        orm
+          .select({ id: launches.id })
+          .from(launches)
+          .where(
+            and(
+              launchById(scope, launchId),
+              isNotNull(launches.workflowInstanceId),
+            ),
+          ),
+      ),
+    ),
+  );
+};
+
 export async function queueLaunch(
   db: D1Database,
   scope: Scope,
@@ -76,7 +135,8 @@ export async function queueLaunch(
   queued: QueuedLaunch,
 ) {
   const at = now();
-  const rows = await drizzle(db)
+  const orm = drizzle(db);
+  const claim = orm
     .update(launches)
     .set({
       status: "queued",
@@ -101,22 +161,12 @@ export async function queueLaunch(
       ),
     )
     .returning({ id: launches.id });
-  if (rows.length !== 1) return false;
-  await drizzle(db)
-    .insert(launchItems)
-    .values(
-      queued.items.map((item, position) => ({
-        ...item,
-        id: newId(),
-        workspaceId: scope.workspaceId,
-        launchId: id,
-        position,
-        createdAt: at,
-        updatedAt: at,
-      })),
-    )
-    .onConflictDoNothing();
-  return true;
+  const [claimed] = await orm.batch([
+    claim,
+    ...insertItemStatements(db, scope, id, queued.items, at),
+    discardNeverQueuedItems(db, scope, id),
+  ]);
+  return claimed.length === 1;
 }
 
 export async function findLaunchRun(db: D1Database, scope: Scope, id: string) {

@@ -37,6 +37,16 @@ export function Step1Account({
     return () => setBlockReason(null);
   }, [blockReason, setBlockReason]);
 
+  function chooseAccount(adAccountAssetId: string) {
+    if (adAccountAssetId === draft.adAccountAssetId) return;
+    update({
+      adAccountAssetId,
+      pixelId: undefined,
+      existingCampaignId: undefined,
+      ...(draft.mode === "existing_cbo" && { campaignName: undefined }),
+    });
+  }
+
   const comboboxState = {
     loading: assets.isPending,
     loadError: assets.isError ? t("combobox.error") : undefined,
@@ -67,9 +77,7 @@ export function Step1Account({
         required
         options={accountOptions}
         value={draft.adAccountAssetId ?? null}
-        onChange={(adAccountAssetId) =>
-          update({ adAccountAssetId, pixelId: undefined })
-        }
+        onChange={chooseAccount}
       />
       <Combobox
         {...comboboxState}

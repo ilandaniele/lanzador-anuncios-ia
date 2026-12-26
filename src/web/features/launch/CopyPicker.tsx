@@ -1,41 +1,47 @@
-import { useState } from "react";
 import { cx, labelClass } from "../../components/classes";
+import { EXTRA_COPIES_MAX } from "../../../shared/schemas/launch";
+import type { CopyDto } from "../../../shared/schemas/copies";
 import type { ProductDto } from "../../../shared/schemas/products";
 import { Button } from "../../components/Button";
 import { Skeleton, SkeletonRegion } from "../../components/Skeleton";
 import { t } from "../../i18n/text";
 import { CopyGenerator } from "../ai/CopyGenerator";
-import { copyFromProduct, copyFromSaved } from "./draft-copy";
+import {
+  copyFromProduct,
+  copyFromSaved,
+  draftCopies,
+  type SavedCopy,
+} from "./draft-copy";
 import type { StepProps } from "./step-types";
 import { useSavedCopies } from "./use-product-copies";
 
-type CopyPickerProps = Pick<StepProps, "workspaceId" | "update"> & {
+const COPIES_MAX = 1 + EXTRA_COPIES_MAX;
+
+type CopyPickerProps = Pick<StepProps, "workspaceId" | "draft" | "update"> & {
   product: ProductDto;
-  initialCopyId?: string;
 };
+
+const isSaved = (copy: object): copy is SavedCopy =>
+  "copyId" in copy && Boolean(copy.copyId);
 
 export function CopyPicker({
   workspaceId,
+  draft,
   update,
   product,
-  initialCopyId,
 }: CopyPickerProps) {
   const copies = useSavedCopies(workspaceId, product.id);
-  const [selectedIds, setSelectedIds] = useState(
-    initialCopyId ? [initialCopyId] : [],
-  );
-  const [rotate, setRotate] = useState(true);
+  const selected = draftCopies(draft).filter(isSaved);
+  const selectedIds = selected.map(({ copyId }) => copyId);
+  const isFull = selected.length >= COPIES_MAX;
 
-  function toggle(copyId: string) {
-    const next = selectedIds.includes(copyId)
-      ? selectedIds.filter((id) => id !== copyId)
-      : [...selectedIds, copyId];
-    const first = copies.data?.find((copy) => copy.id === next[0]);
-    setSelectedIds(next);
+  function toggle(copy: CopyDto) {
+    const [first, ...extra] = selectedIds.includes(copy.id)
+      ? selected.filter(({ copyId }) => copyId !== copy.id)
+      : [...selected, copyFromSaved(copy, product.cta)];
     update({
-      copy: first
-        ? copyFromSaved(first, product.cta)
-        : copyFromProduct(product),
+      copy: first ?? copyFromProduct(product),
+      extraCopies: extra.length > 0 ? extra : undefined,
     });
   }
 
@@ -64,32 +70,24 @@ export function CopyPicker({
       {copies.data?.map((copy) => (
         <label
           key={copy.id}
-          className="grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-sm border border-rule-strong bg-surface p-3 has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
+          className="grid cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-sm border border-rule-strong bg-surface p-3 has-[:checked]:border-primary has-[:checked]:bg-primary-soft has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-surface-sunken"
         >
           <input
             type="checkbox"
             className="mt-1"
             checked={selectedIds.includes(copy.id)}
-            onChange={() => toggle(copy.id)}
+            disabled={isFull && !selectedIds.includes(copy.id)}
+            onChange={() => toggle(copy)}
           />
           <span className="font-medium">{copy.headline}</span>
           <span className="col-start-2 text-ink-muted">{copy.primaryText}</span>
         </label>
       ))}
-      {selectedIds.length > 1 && (
-        <label className="grid grid-cols-[auto_1fr] items-start gap-x-3">
-          <input
-            type="checkbox"
-            role="switch"
-            className="mt-1"
-            checked={rotate}
-            onChange={(event) => setRotate(event.target.checked)}
-          />
-          <span className="font-medium">{t("launcher.step3.rotation")}</span>
-          <span className="col-start-2 text-ink-muted">
-            {t("launcher.step3.rotationHint")}
-          </span>
-        </label>
+      {selected.length > 1 && (
+        <p className="text-ink-muted">{t("launcher.step3.copiesAlternate")}</p>
+      )}
+      {isFull && (
+        <p className="text-ink-muted">{t("launcher.step3.copiesLimit")}</p>
       )}
       <CopyGenerator workspaceId={workspaceId} productId={product.id} />
     </fieldset>

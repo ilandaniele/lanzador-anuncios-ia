@@ -75,7 +75,10 @@ export function useSummaryRows(
     {
       key: "countries",
       label: t("launcher.summary.countries"),
-      value: draft.countries?.join(", "),
+      value:
+        draft.mode === "existing_cbo"
+          ? t("launcher.summary.fromCampaign")
+          : draft.countries?.join(", "),
       step: 4,
     },
   ];

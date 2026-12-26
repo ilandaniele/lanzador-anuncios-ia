@@ -17,13 +17,24 @@ function useRefreshLaunch(workspaceId: string, launchId: string) {
     });
 }
 
-export function useSimulateLaunch(workspaceId: string, launchId: string) {
+export class DraftNotSavedError extends Error {}
+
+export function useSimulateLaunch(
+  workspaceId: string,
+  launchId: string,
+  saveNow?: () => Promise<void>,
+) {
   const refresh = useRefreshLaunch(workspaceId, launchId);
   return useMutation({
-    mutationFn: () =>
-      apiFetch<LaunchPlan>(`${launchApi(workspaceId, launchId)}/simulate`, {
-        method: "POST",
-      }),
+    mutationFn: async () => {
+      await saveNow?.().catch(() => {
+        throw new DraftNotSavedError();
+      });
+      return apiFetch<LaunchPlan>(
+        `${launchApi(workspaceId, launchId)}/simulate`,
+        { method: "POST" },
+      );
+    },
     onSettled: refresh,
   });
 }

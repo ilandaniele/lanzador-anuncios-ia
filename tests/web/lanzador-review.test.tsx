@@ -26,6 +26,7 @@ import type {
   PartialLaunchDraft,
 } from "../../src/shared/schemas/launch";
 import type { AssetDto } from "../../src/shared/schemas/meta-connections";
+import { isBudgetStepComplete } from "../../src/web/features/launch/budget-completion";
 import { WizardFooter } from "../../src/web/features/launch/WizardFooter";
 import { createQueryClient } from "../../src/web/lib/query-client";
 import LanzadorPage from "../../src/web/pages/lanzador/LanzadorPage";
@@ -395,10 +396,30 @@ describe("Lanzador > paso 5", () => {
 
     expect(
       await screen.findByText(
-        "El presupuesto lo define la campaña que elegiste.",
+        "El presupuesto, la puja y los países salen de la campaña que elegiste.",
       ),
     ).toBeTruthy();
     expect(screen.queryByLabelText(/Presupuesto diario/)).toBeNull();
+  });
+
+  it("existing campaign: hides bid and countries but still fills them", async () => {
+    useBackend();
+    const { lastDraft } = renderBudget({
+      mode: "existing_cbo",
+      bidStrategy: "COST_CAP",
+    });
+
+    await waitFor(() => expect(lastDraft().countries).toEqual(["AR"]));
+    expect(screen.queryByRole("radio", { name: "Límite de costo" })).toBeNull();
+    expect(screen.queryByLabelText(/Costo objetivo por compra/)).toBeNull();
+    expect(screen.queryByLabelText(/Agregar país/)).toBeNull();
+    expect(
+      isBudgetStepComplete({
+        mode: "existing_cbo",
+        bidStrategy: "COST_CAP",
+        optimizationEvent: "PURCHASE",
+      }),
+    ).toBe(true);
   });
 
   it("stores Programar inicio as an ISO date and blocks a past date", async () => {
@@ -447,6 +468,50 @@ describe("Lanzador > paso 6", () => {
     expect(screen.getByText("Cuenta sana")).toBeTruthy();
     expect(screen.getByText("Mi página")).toBeTruthy();
     expect(screen.getByText("Desactivado")).toBeTruthy();
+  });
+
+  it("alternates the chosen copies across previews and lists them", async () => {
+    useBackend();
+    renderReview({
+      ...completeDraft,
+      extraCopies: [
+        {
+          primaryText: "Envío en 24 horas",
+          headline: "Llega mañana",
+          cta: "SHOP_NOW",
+        },
+      ],
+    });
+
+    const [first, second] = await screen.findAllByRole("article");
+    expect(within(first!).getByText("Combo con 20% off")).toBeTruthy();
+    expect(within(second!).getByText("Llega mañana")).toBeTruthy();
+    expect(screen.getByText("Combo con 20% off · Llega mañana")).toBeTruthy();
+  });
+
+  it("existing campaign: the receipt shows the plan's countries, never the draft's bid", async () => {
+    const draft: PartialLaunchDraft = {
+      ...completeDraft,
+      mode: "existing_cbo",
+      bidStrategy: "COST_CAP",
+      bidAmountMinor: 500,
+    };
+    useBackend({
+      draft,
+      saved: plan({
+        adset: {
+          name: "Conjunto 1",
+          countries: ["UY", "CL"],
+          optimizationEvent: "PURCHASE",
+        },
+      }),
+    });
+    renderReview(draft);
+
+    expect(await screen.findByText("UY, CL")).toBeTruthy();
+    expect(screen.queryByText("AR")).toBeNull();
+    expect(screen.queryByText("Estrategia")).toBeNull();
+    expect(screen.queryByText("Costo objetivo")).toBeNull();
   });
 
   it("BLOCKERS: lists each plan blocker with a link to its step", async () => {

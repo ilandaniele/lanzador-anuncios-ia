@@ -5,6 +5,7 @@ import {
 } from "../../../shared/schemas/launch";
 import { t } from "../../i18n/text";
 import { ApiError } from "../../lib/api";
+import { DraftNotSavedError } from "./use-launch-review";
 import {
   blockersFromFields,
   blockersFromPlan,
@@ -26,6 +27,8 @@ function blockersOf({ details, fields }: ApiError): Blocker[] {
 }
 
 export function outcomeFromError(error: unknown): ReviewOutcome | null {
+  if (error instanceof DraftNotSavedError)
+    return { kind: "message", text: t("launcher.review.saveFailed") };
   if (!(error instanceof ApiError)) return null;
   switch (error.code) {
     case "BLOCKERS":

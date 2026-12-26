@@ -202,7 +202,7 @@ describe("Lanzador > paso 3", () => {
     expect(await screen.findByText("Verificada")).toBeTruthy();
   });
 
-  it("uses the first checked saved copy and offers rotation from two copies", async () => {
+  it("keeps the first ticked copy in copy and the others in extraCopies", async () => {
     useBackend();
     const { lastDraft } = renderStep(draftFor(products[0]!));
 
@@ -214,22 +214,79 @@ describe("Lanzador > paso 3", () => {
       description: "Envío gratis",
       cta: "SHOP_NOW",
     });
-    expect(screen.queryByRole("switch")).toBeNull();
+    expect(lastDraft().extraCopies).toBeUndefined();
+    expect(screen.queryByText(/alternan los textos/)).toBeNull();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /Comodidad/ }));
-    const rotation = screen.getByRole("switch", { name: /Rotar los copys/ });
-    expect((rotation as HTMLInputElement).checked).toBe(true);
-    fireEvent.click(rotation);
-    expect((rotation as HTMLInputElement).checked).toBe(false);
+    expect(lastDraft().copy?.copyId).toBe("c1");
+    expect(lastDraft().extraCopies?.map(({ copyId }) => copyId)).toEqual([
+      "c2",
+    ]);
+    expect(screen.getByText(/alternan los textos/)).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
 
     fireEvent.click(screen.getByRole("checkbox", { name: /Livianas/ }));
     expect(lastDraft().copy?.copyId).toBe("c2");
+    expect(lastDraft().extraCopies).toBeUndefined();
     fireEvent.click(screen.getByRole("checkbox", { name: /Comodidad/ }));
     expect(lastDraft().copy).toEqual({
       primaryText: "Texto Zapatillas",
       headline: "Título Zapatillas",
       cta: "SHOP_NOW",
     });
+  });
+
+  it("restores every tick from the draft and clears them on product change", async () => {
+    useBackend();
+    const { lastDraft } = renderStep({
+      ...draftFor(products[0]!),
+      copy: { ...draftFor(products[0]!).copy, copyId: "c2" },
+      extraCopies: [
+        {
+          copyId: "c1",
+          primaryText: "Corré sin límites",
+          headline: "Livianas de verdad",
+          cta: "SHOP_NOW",
+        },
+      ],
+    });
+
+    for (const name of [/Livianas/, /Comodidad/]) {
+      const box = await screen.findByRole("checkbox", { name });
+      expect((box as HTMLInputElement).checked).toBe(true);
+    }
+
+    fireEvent.click(screen.getByRole("combobox", { name: /^Producto/ }));
+    fireEvent.click(await screen.findByRole("option", { name: "Gorra" }));
+    expect(lastDraft().productId).toBe("p3");
+    expect(lastDraft().extraCopies).toBeUndefined();
+  });
+
+  it("stops at five copies and says why", async () => {
+    useBackend();
+    server.use(
+      http.get("/api/w/w1/products/:productId/copies", () =>
+        HttpResponse.json({
+          data: [1, 2, 3, 4, 5, 6].map((n) =>
+            copyDto({ id: `c${n}`, headline: `Variante ${n}` }),
+          ),
+        }),
+      ),
+    );
+    const { lastDraft } = renderStep(draftFor(products[0]!));
+
+    for (const n of [1, 2, 3, 4, 5]) {
+      fireEvent.click(
+        await screen.findByRole("checkbox", {
+          name: new RegExp(`Variante ${n}`),
+        }),
+      );
+    }
+
+    const sixth = screen.getByRole("checkbox", { name: /Variante 6/ });
+    expect((sixth as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/hasta 5/)).toBeTruthy();
+    expect(lastDraft().extraCopies).toHaveLength(4);
   });
 
   it("opens the Generar con IA panel inline", async () => {

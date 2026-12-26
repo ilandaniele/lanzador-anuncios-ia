@@ -22,6 +22,7 @@ import {
   buildCreativePayload,
   type CreativeMedia,
 } from "../../api/services/launch/payloads";
+import { copyForPosition } from "../../shared/launch-copies";
 import {
   type LaunchContext,
   launchAudit,
@@ -51,7 +52,7 @@ function createCreative(
           instagramUserId: draft.instagramUserId,
         },
         product,
-        draft.copy,
+        copyForPosition(draft, item.position),
         media,
         context.settings,
       );

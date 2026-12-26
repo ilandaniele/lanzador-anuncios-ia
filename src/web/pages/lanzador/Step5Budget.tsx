@@ -80,26 +80,28 @@ function BudgetForm({
       ) : (
         <p className="text-ink-muted">{t("launcher.step5.existingBudget")}</p>
       )}
-      <SegmentedControl
-        legend={t("launcher.step5.strategyLegend")}
-        value={values.bidStrategy ?? "LOWEST_COST_WITHOUT_CAP"}
-        options={[
-          {
-            value: "LOWEST_COST_WITHOUT_CAP",
-            label: t("launcher.step5.lowestCost"),
-          },
-          { value: "COST_CAP", label: t("launcher.step5.costCap") },
-        ]}
-        onChange={(bidStrategy) =>
-          update({
-            bidStrategy,
-            ...(bidStrategy === "COST_CAP"
-              ? {}
-              : { bidAmountMinor: undefined }),
-          })
-        }
-      />
-      {values.bidStrategy === "COST_CAP" && (
+      {isNewCbo && (
+        <SegmentedControl
+          legend={t("launcher.step5.strategyLegend")}
+          value={values.bidStrategy ?? "LOWEST_COST_WITHOUT_CAP"}
+          options={[
+            {
+              value: "LOWEST_COST_WITHOUT_CAP",
+              label: t("launcher.step5.lowestCost"),
+            },
+            { value: "COST_CAP", label: t("launcher.step5.costCap") },
+          ]}
+          onChange={(bidStrategy) =>
+            update({
+              bidStrategy,
+              ...(bidStrategy === "COST_CAP"
+                ? {}
+                : { bidAmountMinor: undefined }),
+            })
+          }
+        />
+      )}
+      {isNewCbo && values.bidStrategy === "COST_CAP" && (
         <MoneyInput
           label={t("launcher.step5.bidAmountLabel")}
           required
@@ -108,10 +110,12 @@ function BudgetForm({
           onChange={(minor) => update({ bidAmountMinor: minor || undefined })}
         />
       )}
-      <CountryChips
-        countries={values.countries ?? []}
-        onChange={(countries) => update({ countries })}
-      />
+      {isNewCbo && (
+        <CountryChips
+          countries={values.countries ?? []}
+          onChange={(countries) => update({ countries })}
+        />
+      )}
       <p>
         <span className="font-medium">{t("launcher.step5.eventLabel")}: </span>
         {t("launcher.step5.eventPurchase")}

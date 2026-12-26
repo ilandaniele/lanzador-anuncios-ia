@@ -224,3 +224,57 @@ describe("LaunchIndicator", () => {
     expect(screen.queryByText(/Lanzando/)).toBeNull();
   });
 });
+
+describe("ProgressView > inicio elegido y reintento", () => {
+  it("activates on the date chosen in the draft when it is still ahead", async () => {
+    const startAt = "2099-01-01T13:00:00.000Z";
+    useLaunchBackend(() => progressDto(), launchDto({ draft: { startAt } }));
+    const activate = useLaunchPost("activate");
+    renderProgress();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Activar" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByText("Ahora")).toBeNull();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Activar" }));
+
+    await waitFor(() =>
+      expect(activate).toHaveBeenCalledWith({ confirm: true, startAt }),
+    );
+  });
+
+  it("says the chosen date has passed and activates now", async () => {
+    useLaunchBackend(
+      () => progressDto(),
+      launchDto({ draft: { startAt: "2020-01-01T13:00:00.000Z" } }),
+    );
+    const activate = useLaunchPost("activate");
+    renderProgress();
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Activar ahora" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/ya pasó/)).toBeTruthy();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Activar" }));
+
+    await waitFor(() =>
+      expect(activate).toHaveBeenCalledWith({ confirm: true }),
+    );
+  });
+
+  it("offers a retry for a failed launch with no failed ads", async () => {
+    useLaunchBackend(() =>
+      progressDto({
+        status: "failed",
+        counts: { total: 2, done: 0, failed: 0 },
+        items: [],
+        checks: undefined,
+      }),
+    );
+    renderProgress();
+
+    expect(
+      await screen.findByRole("button", { name: "Reintentar" }),
+    ).toBeTruthy();
+  });
+});

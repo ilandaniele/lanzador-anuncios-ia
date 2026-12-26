@@ -23,16 +23,21 @@ import { t } from "../../i18n/text";
 import { workspacePath } from "../../layout/nav-items";
 import { formatMoney } from "../../lib/money";
 
-type ReviewFormProps = Pick<StepProps, "workspaceId" | "draft"> & {
+type ReviewFormProps = Pick<StepProps, "workspaceId" | "draft" | "saveNow"> & {
   settings: Settings;
 };
 
-function ReviewForm({ workspaceId, draft, settings }: ReviewFormProps) {
+function ReviewForm({
+  workspaceId,
+  draft,
+  saveNow,
+  settings,
+}: ReviewFormProps) {
   const { launchId = "" } = useParams();
   const navigate = useNavigate();
   const launch = useLaunch(workspaceId, launchId);
   const assets = useMetaAssets(workspaceId);
-  const simulate = useSimulateLaunch(workspaceId, launchId);
+  const simulate = useSimulateLaunch(workspaceId, launchId, saveNow);
   const start = useStartLaunch(workspaceId, launchId);
   const [override, setOverride] = useState<ReviewOutcome | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -139,7 +144,7 @@ function ReviewForm({ workspaceId, draft, settings }: ReviewFormProps) {
   );
 }
 
-export function Step6Review({ workspaceId, draft }: StepProps) {
+export function Step6Review({ workspaceId, draft, saveNow }: StepProps) {
   return (
     <SettingsGate
       workspaceId={workspaceId}
@@ -149,6 +154,7 @@ export function Step6Review({ workspaceId, draft }: StepProps) {
         <ReviewForm
           workspaceId={workspaceId}
           draft={draft}
+          saveNow={saveNow}
           settings={settings}
         />
       )}

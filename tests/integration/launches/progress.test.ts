@@ -485,6 +485,61 @@ describe("POST /api/w/:wid/launches/:id/retry-failed", () => {
     expect((await retry(seeded)).status).toBe(202);
   });
 
+  it("retries a launch that failed before creating any ad", async () => {
+    const seeded = await seedFailedLaunch({
+      status: "failed",
+      itemsDone: 0,
+      itemsFailed: 0,
+    });
+    await db
+      .update(launchItems)
+      .set({ status: "pending", metaAdId: null })
+      .where(eq(launchItems.launchId, seeded.launch.id));
+
+    expect((await retry(seeded)).status).toBe(202);
+    expect(await launchRow(seeded.launch.id)).toMatchObject({
+      status: "queued",
+      attempt: 2,
+    });
+  });
+
+  it("returns 409 NOTHING_TO_RETRY for a failed launch with every ad done", async () => {
+    const seeded = await seedFailedLaunch({ status: "failed", itemsFailed: 0 });
+    await db
+      .update(launchItems)
+      .set({ status: "done" })
+      .where(eq(launchItems.launchId, seeded.launch.id));
+
+    await expectError(await retry(seeded), 409, "NOTHING_TO_RETRY");
+  });
+
+  it("marks the launch as failed when the workflow cannot be created", async () => {
+    const seeded = await seedFailedLaunch();
+    const brokenWorkflow = {
+      create: async () => {
+        throw new Error("workflows down");
+      },
+      get: async () => {
+        throw new Error("not found");
+      },
+    } as unknown as Workflow;
+
+    const response = await api(
+      app,
+      retryPath(seeded.workspace.id, seeded.launch.id),
+      {
+        env: { ...openLimits, LAUNCH_WF: brokenWorkflow },
+        method: "POST",
+        as: seeded.users.editor,
+        body: { confirm: true },
+      },
+    );
+
+    await expectError(response, 500, "INTERNAL");
+    expect((await launchRow(seeded.launch.id)).status).toBe("failed");
+    expect((await retry(seeded)).status).toBe(202);
+  });
+
   it("answers 409 LAUNCH_RUNNING to a second retry", async () => {
     const seeded = await seedFailedLaunch();
 

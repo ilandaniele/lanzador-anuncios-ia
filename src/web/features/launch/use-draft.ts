@@ -54,6 +54,7 @@ export function useDraftAutosave(
   const [pending, setPending] = useState(false);
   const latest = useRef(initial);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const unsaved = useRef(false);
 
   const send = useCallback(
     async (body: PartialLaunchDraft) => {
@@ -61,6 +62,7 @@ export function useDraftAutosave(
         method: "PATCH",
         body: { draft: body },
       });
+      if (body === latest.current) unsaved.current = false;
       void queryClient.invalidateQueries({
         queryKey: qk.launch(workspaceId, launchId),
       });
@@ -68,7 +70,7 @@ export function useDraftAutosave(
     [queryClient, workspaceId, launchId],
   );
   const save = useMutation({ mutationFn: send });
-  const { mutate } = save;
+  const { mutate, mutateAsync } = save;
 
   const flush = useCallback(() => {
     timer.current = undefined;
@@ -76,9 +78,18 @@ export function useDraftAutosave(
     mutate(latest.current);
   }, [mutate]);
 
+  const saveNow = useCallback(async () => {
+    if (!unsaved.current) return;
+    clearTimeout(timer.current);
+    timer.current = undefined;
+    setPending(false);
+    await mutateAsync(latest.current);
+  }, [mutateAsync]);
+
   const update = useCallback(
     (changes: PartialLaunchDraft) => {
       latest.current = { ...latest.current, ...changes };
+      unsaved.current = true;
       setDraft(latest.current);
       setPending(true);
       clearTimeout(timer.current);
@@ -104,5 +115,5 @@ export function useDraftAutosave(
     [send],
   );
 
-  return { draft, update, saveState: toSaveState(pending, save) };
+  return { draft, update, saveNow, saveState: toSaveState(pending, save) };
 }

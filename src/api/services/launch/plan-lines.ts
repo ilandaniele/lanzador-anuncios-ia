@@ -4,6 +4,7 @@ import type {
   LaunchPlan,
   PlanLineCode,
 } from "../../../shared/schemas/launch";
+import { copyForPosition } from "../../../shared/launch-copies";
 import type { TextParams } from "../../../shared/schemas/text-params";
 import { AppError } from "../../lib/errors";
 import type { CreativeFacts } from "../../repositories/creatives";
@@ -78,6 +79,19 @@ function assessCreative(
       itemLine("CREATIVE_NOT_READY", item, "El creativo no terminó"),
     );
   }
+  if (
+    creative.kind === "video" &&
+    creative.status === "ready" &&
+    !creative.thumbnailUrl
+  ) {
+    blockers.push(
+      itemLine(
+        "VIDEO_THUMBNAIL_MISSING",
+        item,
+        "El video todavía no tiene miniatura",
+      ),
+    );
+  }
   if (creative.adAccountAssetId !== draft.adAccountAssetId) {
     blockers.push(
       itemLine("MEDIA_NOT_IN_ACCOUNT", item, MEDIA_NOT_IN_ACCOUNT_TEXT),
@@ -98,6 +112,7 @@ function assessCreative(
 
 function assessClone(
   item: DraftItem,
+  position: number,
   { draft, product, settings }: ItemContext,
 ): ItemAssessment {
   const { cloneStoryId } = item;
@@ -116,7 +131,7 @@ function assessClone(
       buildCreativePayload(
         { adName: item.adName, pageId: draft.pageId },
         product,
-        draft.copy,
+        copyForPosition(draft, position),
         { kind: "story", storyId: cloneStoryId },
         settings,
       ),
@@ -127,14 +142,29 @@ function assessClone(
 
 export function assessItem(
   item: DraftItem,
+  position: number,
   context: ItemContext,
   creative: CreativeFacts | undefined,
 ): ItemAssessment {
-  if (item.source === "clone") return assessClone(item, context);
+  if (item.source === "clone") return assessClone(item, position, context);
   if (!item.creativeId) {
     return blocked("CREATIVE_REQUIRED", item, "Falta el creativo");
   }
   return assessCreative(item, context.draft, creative);
+}
+
+function duplicateNameBlockers(items: DraftItem[]) {
+  const names = items.map(({ adName }) => adName.trim());
+  const repeated = new Set(
+    names.filter((name, index) => names.indexOf(name) !== index),
+  );
+  return [...repeated].map((adName) =>
+    line(
+      "DUPLICATE_AD_NAME",
+      `${adName}: Hay más de un anuncio con este nombre`,
+      { adName },
+    ),
+  );
 }
 
 export function structureBlockers(draft: LaunchDraft, maxItems: number) {
@@ -145,7 +175,9 @@ export function structureBlockers(draft: LaunchDraft, maxItems: number) {
     ...(draft.mode === "new_cbo" && draft.dailyBudgetMinor === undefined
       ? [line("BUDGET_REQUIRED", "Falta el presupuesto diario")]
       : []),
-    ...(draft.bidStrategy === "COST_CAP" && draft.bidAmountMinor === undefined
+    ...(draft.mode === "new_cbo" &&
+    draft.bidStrategy === "COST_CAP" &&
+    draft.bidAmountMinor === undefined
       ? [line("BID_AMOUNT_REQUIRED", "Falta el monto del costo objetivo")]
       : []),
     ...(draft.items.length > maxItems
@@ -157,6 +189,7 @@ export function structureBlockers(draft: LaunchDraft, maxItems: number) {
           ),
         ]
       : []),
+    ...duplicateNameBlockers(draft.items),
   ];
 }
 

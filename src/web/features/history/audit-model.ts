@@ -1,5 +1,6 @@
 import type { AuditEntryDto } from "../../../shared/schemas/audit";
 import { t } from "../../i18n/text";
+import { formatMinorForInput } from "../../lib/money";
 
 const KNOWN_ACTIONS = [
   "meta.campaign.create",
@@ -50,9 +51,13 @@ export const actionLabel = (action: string) =>
 const fieldLabel = (field: string) =>
   isKnown(KNOWN_FIELDS, field) ? t(`history.audit.field.${field}`) : field;
 
-function valueLabel(value: unknown): string {
+const MONEY_FIELDS: readonly string[] = ["dailyBudgetMinor"];
+
+function valueLabel(field: string, value: unknown): string {
   if (value === undefined || value === null)
     return t("history.audit.emptyValue");
+  if (typeof value === "number" && MONEY_FIELDS.includes(field))
+    return formatMinorForInput(value);
   if (typeof value === "boolean")
     return t(value ? "history.audit.yes" : "history.audit.no");
   return typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -71,8 +76,8 @@ export function detailChanges({ detail }: AuditEntryDto): FieldChange[] {
   const fields = [...new Set([...Object.keys(before), ...Object.keys(after)])];
   return fields.map((field) => ({
     field: fieldLabel(field),
-    before: valueLabel(before[field]),
-    after: valueLabel(after[field]),
+    before: valueLabel(field, before[field]),
+    after: valueLabel(field, after[field]),
   }));
 }
 

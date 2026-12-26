@@ -249,3 +249,136 @@ describe("Lanzador > paso 1", () => {
     expect(nextButton().getAttribute("aria-disabled")).toBeNull();
   });
 });
+
+const readyDraft: LaunchDto["draft"] = {
+  adAccountAssetId: "a1",
+  pageId: "page_1",
+  pixelId: "pixel_1",
+  mode: "existing_cbo",
+  existingCampaignId: "camp_1",
+  campaignName: "Campaña vieja",
+  adsetName: "Conjunto",
+  productId: "p1",
+  copy: { primaryText: "Texto", headline: "Título", cta: "SHOP_NOW" },
+  items: [{ source: "upload", creativeId: "c1", adName: "Uno" }],
+  bidStrategy: "LOWEST_COST_WITHOUT_CAP",
+  countries: ["AR"],
+  optimizationEvent: "PURCHASE",
+};
+
+describe("Lanzador > cambio de cuenta", () => {
+  it("drops the campaign chosen for the previous account", async () => {
+    const calls = useBackend();
+    server.use(
+      http.get("/api/w/w1/launches/l1", () =>
+        HttpResponse.json({
+          launch: launch(readyDraft),
+          items: [],
+          checks: null,
+          plan: null,
+        }),
+      ),
+    );
+    renderAt("/w/w1/lanzador/l1?paso=1");
+
+    await choose(/^Cuenta publicitaria/, "Cuenta sin pago");
+
+    const savedDraft = () => calls.patch.mock.lastCall?.[0].draft;
+    await waitFor(() => expect(savedDraft()?.adAccountAssetId).toBe("a2"), {
+      timeout: AUTOSAVE_WAIT_MS,
+    });
+    const draft = savedDraft();
+    expect(draft).not.toHaveProperty("existingCampaignId");
+    expect(draft).not.toHaveProperty("campaignName");
+    expect(draft).not.toHaveProperty("pixelId");
+  });
+});
+
+describe("Lanzador > vuelta de Google Drive", () => {
+  it("shows the connection error on step 4", async () => {
+    useBackend();
+    server.use(
+      http.get("/api/w/w1/launches/l1", () =>
+        HttpResponse.json({
+          launch: launch(readyDraft),
+          items: [],
+          checks: null,
+          plan: null,
+        }),
+      ),
+    );
+    renderAt("/w/w1/lanzador/l1?google=error&motivo=GOOGLE_DENIED");
+
+    expect(
+      await screen.findByRole("heading", { name: /Creativos/ }),
+    ).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("Google");
+  });
+});
+
+describe("Lanzador > simular", () => {
+  async function simulateRightAfterEditing(patchResponse?: () => Response) {
+    const calls = useBackend(patchResponse);
+    const order: string[] = [];
+    server.use(
+      http.get("/api/w/w1/launches/l1", () =>
+        HttpResponse.json({
+          launch: launch({ ...readyDraft, mode: "new_cbo" }),
+          items: [],
+          checks: null,
+          plan: null,
+        }),
+      ),
+      http.get("/api/w/w1", () =>
+        HttpResponse.json({
+          settings: {
+            maxCampaignBudgetMinor: 30000,
+            budgetCurrency: "USD",
+            defaultCountries: ["AR"],
+            advantageCreativeEnabled: false,
+          },
+          plan: { limits: { maxCreativesPerLaunch: 30 } },
+          aiUsage: {},
+        }),
+      ),
+      http.get("/api/w/w1/creatives", () =>
+        HttpResponse.json({ data: [], nextCursor: null }),
+      ),
+      http.post("/api/w/w1/launches/l1/simulate", () => {
+        order.push(`simulate after ${calls.patch.mock.calls.length} saves`);
+        return HttpResponse.json(
+          { error: { code: "INTERNAL", message: "x", requestId: "r" } },
+          { status: 500 },
+        );
+      }),
+    );
+    renderAt("/w/w1/lanzador/l1?paso=5");
+
+    fireEvent.change(await screen.findByLabelText(/Presupuesto diario/), {
+      target: { value: "20" },
+    });
+    fireEvent.click(nextButton());
+    fireEvent.click(await screen.findByRole("button", { name: "Simular" }));
+    return order;
+  }
+
+  it("saves the pending change before simulating", async () => {
+    const order = await simulateRightAfterEditing();
+
+    await waitFor(() => expect(order).toEqual(["simulate after 1 saves"]));
+  });
+
+  it("does not simulate when the save fails", async () => {
+    const order = await simulateRightAfterEditing(() =>
+      HttpResponse.json(
+        { error: { code: "INTERNAL", message: "x", requestId: "r" } },
+        { status: 500 },
+      ),
+    );
+
+    expect(
+      await screen.findByText(/No pudimos guardar los últimos cambios/),
+    ).toBeTruthy();
+    expect(order).toEqual([]);
+  });
+});

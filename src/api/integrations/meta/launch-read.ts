@@ -65,6 +65,7 @@ const storySpecSchema = z.object({
 });
 
 const adSchema = z.object({
+  name: z.string(),
   status: z.string(),
   issues_info: z.array(z.unknown()).optional(),
   creative: z

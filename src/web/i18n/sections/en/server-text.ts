@@ -9,12 +9,15 @@ const planLines: Record<PlanLineCode, string> = {
   BID_AMOUNT_REQUIRED: "The target cost amount is missing",
   BUDGET_CAP: "The budget exceeds the workspace cap",
   BUDGET_REQUIRED: "The daily budget is missing",
+  CAMPAIGN_NOT_ACTIVE:
+    "The chosen campaign is paused: the ads will not run until you activate it in Meta",
   CAMPAIGN_REQUIRED: "Choose the existing campaign",
   CLONE_OTHER_PAGE: "Uses a post from another page",
   CLONE_SOURCE_REQUIRED: "{adName}: The source post is missing",
   CREATIVE_NOT_FOUND: "{adName}: The creative does not exist",
   CREATIVE_NOT_READY: "{adName}: The creative is not finished",
   CREATIVE_REQUIRED: "{adName}: The creative is missing",
+  DUPLICATE_AD_NAME: "{adName}: Two ads can't share the same name",
   HORIZONTAL_VIDEO:
     "{adName}: The video is horizontal and will show with borders",
   LANDING_ERROR: "The product landing page is not responding",
@@ -26,6 +29,7 @@ const planLines: Record<PlanLineCode, string> = {
   TOO_MANY_ITEMS: "The plan allows up to {max} ads per launch",
   TOO_MANY_PER_ADSET:
     "More than {max} ads in one ad set can slow down learning",
+  VIDEO_THUMBNAIL_MISSING: "{adName}: The video has no thumbnail yet",
 };
 
 const alerts: Record<AlertCode, string> = {

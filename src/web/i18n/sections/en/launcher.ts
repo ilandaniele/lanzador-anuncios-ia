@@ -40,6 +40,7 @@ export const launcherEn: Translated<(typeof esAR)["launcher"]> = {
     countries: "Countries",
     empty: "Not chosen",
     newCbo: "New CBO",
+    fromCampaign: "From the campaign",
     existingCbo: "Ad set in existing CBO",
   },
   account: {
@@ -115,9 +116,9 @@ export const launcherEn: Translated<(typeof esAR)["launcher"]> = {
     copiesHint: "If you choose none, the text you set on the product is used.",
     copiesEmpty: "This product has no saved ad copy yet.",
     copiesFailed: "We couldn't load the saved ad copy.",
-    rotation: "Rotate the ad copy across ads",
-    rotationHint:
-      "If you turn it off, each ad uses a single copy instead of spreading them.",
+    copiesAlternate:
+      "Ads alternate the chosen texts, in the order you ticked them.",
+    copiesLimit: "You can choose up to 5 texts. Untick one to swap it.",
     generate: "Generate with AI",
     generateSoon: "Coming very soon",
   },
@@ -177,7 +178,8 @@ export const launcherEn: Translated<(typeof esAR)["launcher"]> = {
     capHint: "Workspace cap:",
     presetsLegend: "Quick amounts",
     overCap: "The budget exceeds the workspace cap.",
-    existingBudget: "The budget is set by the campaign you chose.",
+    existingBudget:
+      "Budget, bidding and countries come from the campaign you chose.",
     strategyLegend: "Bid strategy",
     lowestCost: "Highest volume",
     costCap: "Cost cap",
@@ -214,6 +216,7 @@ export const launcherEn: Translated<(typeof esAR)["launcher"]> = {
     rowBudgetExisting: "Set by the chosen campaign",
     rowStrategy: "Strategy",
     rowBidAmount: "Target cost",
+    rowCopies: "Ad texts",
     rowCountries: "Countries",
     rowEvent: "Event",
     rowSchedule: "Scheduled start",
@@ -227,6 +230,8 @@ export const launcherEn: Translated<(typeof esAR)["launcher"]> = {
     simulating: "Simulating…",
     launch: "Launch paused",
     launching: "Launching…",
+    saveFailed:
+      "We couldn't save your latest changes, so we didn't simulate. Try again.",
     needsSimulation: "Simulate the plan before launching.",
     launchBlocked: "Resolve the blockers to launch.",
     planValid: "Valid plan: creates",

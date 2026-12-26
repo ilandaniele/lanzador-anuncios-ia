@@ -4,7 +4,7 @@ import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { Input } from "../../components/TextField";
 import { t } from "../../i18n/text";
 import { formatMoney } from "../../lib/money";
-import { formatStart, plannedStart } from "./progress-model";
+import { chosenStart, formatStart } from "./progress-model";
 import { fromLocalInputValue } from "./schedule";
 import { useActivateLaunch } from "./use-launch-progress";
 
@@ -26,7 +26,8 @@ export function ActivateDialog({
   const activate = useActivateLaunch(workspaceId, launch.id);
   const [picked, setPicked] = useState<string>();
   const [showPastError, setShowPastError] = useState(false);
-  const startAt = askStart ? picked : plannedStart(launch.startAt);
+  const startAt = askStart ? picked : chosenStart(launch);
+  const passedStart = !askStart && !startAt ? launch.draft.startAt : undefined;
 
   function confirm() {
     const startIsInvalid =
@@ -70,6 +71,11 @@ export function ActivateDialog({
       onConfirm={confirm}
       onCancel={onClose}
     >
+      {passedStart && (
+        <p className="rounded-sm bg-warn-soft p-3 text-warn">
+          {`${t("launchProgress.startPassed")} ${formatStart(passedStart)}. ${t("launchProgress.startsNowInstead")}`}
+        </p>
+      )}
       {askStart && (
         <Input
           type="datetime-local"

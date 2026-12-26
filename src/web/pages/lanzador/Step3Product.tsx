@@ -36,7 +36,11 @@ export function Step3Product({
 
   function chooseProduct(item: ProductListItemDto) {
     if (item.id === productId) return;
-    update({ productId: item.id, copy: copyFromProduct(item) });
+    update({
+      productId: item.id,
+      copy: copyFromProduct(item),
+      extraCopies: undefined,
+    });
   }
 
   return (
@@ -71,9 +75,9 @@ export function Step3Product({
           <CopyPicker
             key={product.data.id}
             workspaceId={workspaceId}
+            draft={draft}
             update={update}
             product={product.data}
-            initialCopyId={draft.copy?.copyId}
           />
         </>
       )}
