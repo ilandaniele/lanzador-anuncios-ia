@@ -804,7 +804,7 @@ No hay contraseñas: no aplican registro con contraseña, recuperación, cambio 
 | Refresh token de Google (`google_connections.refresh_token_ciphertext`) | Igual | Nunca |
 | Access token de Google | No se guarda; se pide al usar | Solo `/picker-token` (efímero, `drive.file`) |
 | Tokens de sesión, magic link, invitación, `state` OAuth | Solo SHA-256 | Nunca (el token en claro viaja una vez: cookie o email) |
-| `META_APP_SECRET`, claves de cifrado, `RESEND_API_KEY`, `GOOGLE_CLIENT_SECRET`, `E2E_SECRET` (solo preview) | `wrangler secret` | Nunca; no se loguean |
+| `META_APP_SECRET`, claves de cifrado, `GOOGLE_CLIENT_SECRET`, `E2E_SECRET` (solo preview) | `wrangler secret` | Nunca; no se loguean |
 | IP | Solo `ip_hash` (SHA-256 con la fecha) | Nunca |
 | `sessions.id`, `*_hash`, `*_iv`, `token_key_version`, `meta_upload_session_id`, `workflow_instance_id` | Internos | Nunca (DTOs explícitos) |
 | Emails | En claro (los necesita el login) | Solo a miembros del mismo workspace y al superadmin |

@@ -15,7 +15,7 @@ Fecha: 2026-11-16. Fuentes: `01-PRD.md`, `02-TRD.md`, `03-app-flow.md`, `04-UI-U
 | Fakes | Todo proveedor externo se prueba con MSW (`tests/helpers/msw/*`) dentro de `@cloudflare/vitest-plugin`. Workers AI se prueba con un `AiProvider` falso (`tests/helpers/fake-ai-provider.ts`) y un binding `AI` simulado. Ningún test de CI llama a Meta, Resend, Workers AI ni Google reales. |
 | Arneses que crecen | Toda tarea que agrega una ruta bajo `/api/w/:wid/*` suma su fila en `tests/integration/roles.matrix.ts` y, si tiene parámetro de id, en `tests/integration/tenancy.params.ts`. Los tests de la tarea 14 fallan si una ruta registrada no tiene fila. |
 | Cuotas | Respetar TRD §4.4 (polling) y §10 (plan Free): sin polling fuera de lo listado, ≤ 45 subrequests por instancia de Workflow, streams para archivos, sin `COUNT(*)` por request, sin KV. **Sin pruebas de carga contra remoto**: k6 solo contra `wrangler dev`. Los E2E contra el preview son cortos (un flujo por hito). |
-| Plata y borrados | Preguntar antes de: comprar dominio para Resend, cargar un medio de pago en Cloudflare o en cualquier proveedor, borrar recursos remotos, deploy a producción. |
+| Plata y borrados | Preguntar antes de: comprar un dominio, cargar un medio de pago en Cloudflare o en cualquier proveedor, borrar recursos remotos, deploy a producción. |
 | Dev local | `npm run dev` = Vite (5173) con proxy de `/api` a `wrangler dev` (8787); `.dev.vars` con `APP_ORIGIN=http://localhost:5173`. El E2E local corre `wrangler dev --var APP_ORIGIN:http://localhost:8787` sobre el build. Se usa Chromium (acepta cookies `Secure`/`__Host-` en `localhost`). |
 
 ## 1. Contratos entre tareas
@@ -38,7 +38,7 @@ Las firmas de esta sección son el acuerdo entre tareas que corren en paralelo. 
 | Tenancy | `src/api/repositories/scope.ts` | `type Scope = { workspaceId: string; userId: string; role: Role }`; `inWorkspace(table, scope): SQL`. Todo repositorio de tabla tenant: `fn(db, scope, ...args)`; inserts toman `workspace_id` del `scope`. `findXById(db, scope, id)` devuelve `null` y el service lanza `notFound()`. | 13 | todas las rutas `/w/:wid` |
 | Roles | `src/api/middleware/require-role.ts` | `requireRole(min: Role)`, `requireSuperadmin()`; jerarquía `ROLE_RANK` en `src/shared/constants.ts` | 13 | rutas |
 | Auditoría | `src/api/repositories/audit.ts` | `writeAudit(db, entry: AuditEntry)` y `auditStatement(db, entry)` (para meter en un `db.batch`) | 13 | 15–17, 23, 24, 49–54, 80, 90, 94 |
-| Email | `src/api/integrations/resend/client.ts` | `sendEmail(env, {to, subject, html, text}): Promise<void>` (lanza `AppError(503,"EMAIL_SEND_FAILED")`); plantillas en `src/api/emails/*.ts` | 9 | 12, 17, 18 |
+| Email | `src/api/integrations/email/client.ts` | `sendEmail(env, {to, subject, html, text}): Promise<void>` (lanza `AppError(503,"EMAIL_SEND_FAILED")`); plantillas en `src/api/emails/*.ts` | 9 | 12, 17, 18 |
 | Cliente Graph | `src/api/integrations/meta/client.ts` | `createGraph(env, conn: {token: string; connectionId: string; workspaceId: string}) → { get<T>(path, params?), post<T>(path, form), batch<T>(requests: BatchRequest[]), callCount(): number }`; errores como `MetaError { kind: "rate_limit"\|"session"\|"permission"\|"param"\|"transient"; code; subcode?; userTitle?; userMsg?; retryAfterMs? }` | 21 | 22–24, 38, 39, 43, 46, 49–55, 75, 80, 94 |
 | Conexión activa | `src/api/services/meta/connection.ts` | `getGraphForAsset(db, env, scope, adAccountAssetId) → { graph, asset }` (valida activo del workspace y habilitado; descifra token); `markReconnectRequired(db, connectionId, code)` ante `kind:"session"` | 21, 38 | todo lo que llama a Meta |
 | Lectura Meta | `src/api/integrations/meta/read.ts` | funciones puras sobre `graph`: `discoverAssets`, `listCampaigns`, `getCampaignReference`, `listCampaignAds`, `getAdPreview`, `readInsights`, `readAccountHealth`, `readIssues`, `verifyLaunch` | 22, 38, 39, 52, 75 | services |
@@ -71,7 +71,7 @@ Los builders de filas viven en `src/db/fixtures/builders.ts` y los usan tanto `t
 | Dependencia | Quién la da | Tareas que la necesitan para terminar "de verdad" | Mientras tanto | Costo |
 |---|---|---|---|---|
 | App de Meta: `META_APP_ID`, `META_APP_SECRET`, `META_LOGIN_CONFIG_ID`, usuarios con rol de tester, una cuenta publicitaria de prueba en USD | Usuario (se guía paso a paso) | Smoke de 37 (solo `authorizeUrl`), verificación de chunks de 40, smoke completo de 64, 74, 89, 100 | 21–24, 38–55, 75–80, 94 con MSW y fixtures de `tests/fixtures/meta/` | Gratis |
-| Resend: `RESEND_API_KEY` y dominio verificado (**decisión pendiente del usuario**, ~US$10/año) | Usuario | Invitar clientes beta reales (no bloquea tareas) | Tests con MSW; sin dominio Resend entrega solo al dueño de la cuenta, así que en el preview solo el superadmin entra por email y los E2E usan `POST /api/test/magic-link` | Dominio: preguntar antes |
+| Email: dominio `lanzadoria.dpdns.org` activo en Cloudflare Email Sending (**hecho 2026-12-26**, gratis) | Usuario | Invitar clientes beta reales (no bloquea tareas) | Tests con `tests/helpers/fake-email.ts`; preview no tiene binding `EMAIL`, los E2E usan `POST /api/test/magic-link` | No |
 | Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_PICKER_API_KEY` (restringida a `APP_ORIGIN`), `GOOGLE_PROJECT_NUMBER`, usuarios de prueba en la pantalla de consentimiento | Usuario | Smoke de 74 | 71–73 con MSW; el Picker se prueba con un stub de `window.google.picker` | Gratis |
 | `SUPERADMIN_EMAIL` | Usuario | Deploy de 37 | `admin@lanzador.test` en `.dev.vars` | — |
 | Secretos generados (`TOKEN_ENC_KEY_V1`, `E2E_SECRET`) | El agente los genera con `openssl rand -base64 32` y los carga con `wrangler secret put` sin imprimirlos | 37 | `.dev.vars` local | — |
@@ -267,4 +267,4 @@ Trabajos en segundo plano: `LaunchWorkflow` 49, `LaunchItemWorkflow` 50, `JobWor
 
 ## 5. Huecos detectados
 
-1. **Resend sin dominio** (decisión pendiente del usuario, con costo ~US$10/año): hasta tener un dominio verificado, Resend solo entrega al dueño de la cuenta, así que solo el superadmin puede iniciar sesión. No bloquea tareas (los E2E entran por `/api/test/magic-link`), sí bloquea invitar clientes beta reales.
+1. **Email de login** (resuelto 2026-12-26): Cloudflare Email Service con el dominio gratuito `lanzadoria.dpdns.org`. Renovarlo gratis antes del 2027-12-26.

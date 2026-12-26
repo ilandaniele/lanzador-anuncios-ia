@@ -25,6 +25,7 @@
   ],
   "triggers": { "crons": ["0 * * * *"] },
   "ai": { "binding": "AI" },
+  "send_email": [{ "name": "EMAIL" }],
   "ratelimits": [
     { "name": "RL_IP", "namespace_id": "1001", "simple": { "limit": 300, "period": 60 } },
     { "name": "RL_USER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } },
@@ -43,7 +44,7 @@
     "TOKEN_ENC_KEY_CURRENT": 1,
     "GOOGLE_CLIENT_ID": "537090173149-9176bo5pvd0c677vsqf8f7jncqjdk3me.apps.googleusercontent.com",
     "GOOGLE_PROJECT_NUMBER": "537090173149",
-    "EMAIL_FROM": "Lanzador Anuncios IA <onboarding@resend.dev>",
+    "EMAIL_FROM": "no-reply@lanzadoria.dpdns.org",
     "WORKERS_AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     "WORKERS_AI_CHAT_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",
     "WORKERS_AI_VISION_MODEL": "@cf/meta/llama-4-scout-17b-16e-instruct",

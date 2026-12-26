@@ -1,37 +1,24 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Env } from "../../src/api/env";
 import { AppError } from "../../src/api/lib/errors";
-import { sendEmail } from "../../src/api/integrations/resend/client";
+import { sendEmail } from "../../src/api/integrations/email/client";
 import { buildBetaWelcomeEmail } from "../../src/api/emails/beta-welcome";
 import { buildInvitationEmail } from "../../src/api/emails/invitation";
 import { buildMagicLinkEmail } from "../../src/api/emails/magic-link";
 import {
-  resendBadRequest,
-  resendHang,
-  resendRateLimited,
-  resendServerError,
-  resendSuccess,
-} from "../helpers/msw/resend";
-import { server } from "../helpers/msw/server";
+  captureEmails,
+  failEmails,
+  failNextEmail,
+  fakeEmail,
+  hangEmails,
+} from "../helpers/fake-email";
 
-const API_KEY = "re_test_secret_key";
-const env = {
-  RESEND_API_KEY: API_KEY,
-  EMAIL_FROM: "Lanzador <login@example.com>",
-} as Env;
+const env = { EMAIL: fakeEmail, EMAIL_FROM: "login@example.com" } as Env;
 const message = {
   to: "ana@example.com",
   subject: "Hola",
   html: "<p>Hola</p>",
   text: "Hola",
-};
-
-const captureRequests = () => {
-  const requests: Request[] = [];
-  server.events.on("request:start", ({ request }) => {
-    requests.push(request.clone());
-  });
-  return requests;
 };
 
 const rejection = async (promise: Promise<unknown>) => {
@@ -44,70 +31,69 @@ const rejection = async (promise: Promise<unknown>) => {
 };
 
 describe("sendEmail", () => {
-  afterEach(() => {
-    server.events.removeAllListeners();
-  });
-
-  it("posts the message to Resend with bearer key and from", async () => {
-    server.use(resendSuccess());
-    const requests = captureRequests();
+  it("sends the message from the configured address", async () => {
+    const emails = captureEmails();
 
     await expect(sendEmail(env, message)).resolves.toBeUndefined();
 
-    expect(requests).toHaveLength(1);
-    expect(requests[0]?.headers.get("authorization")).toBe(`Bearer ${API_KEY}`);
-    expect(await requests[0]?.json()).toEqual({
-      from: env.EMAIL_FROM,
-      to: [message.to],
-      subject: message.subject,
-      html: message.html,
-      text: message.text,
-    });
+    expect(emails).toEqual([
+      {
+        from: { email: "login@example.com", name: "Lanzador Anuncios IA" },
+        ...message,
+      },
+    ]);
   });
 
-  it.each([
-    ["500", resendServerError],
-    ["429", resendRateLimited],
-  ])("retries once after %s then succeeds", async (_status, failing) => {
-    server.use(failing({ once: true }), resendSuccess());
-    const requests = captureRequests();
+  it.each(["E_INTERNAL_SERVER_ERROR", "E_RATE_LIMIT_EXCEEDED"])(
+    "retries once after %s then succeeds",
+    async (code) => {
+      failNextEmail(code);
+      const emails = captureEmails();
 
-    await expect(sendEmail(env, message)).resolves.toBeUndefined();
+      await expect(sendEmail(env, message)).resolves.toBeUndefined();
 
-    expect(requests).toHaveLength(2);
-  });
+      expect(emails).toHaveLength(2);
+    },
+  );
 
   it("throws EMAIL_SEND_FAILED after 2 failures", async () => {
-    server.use(resendServerError());
-    const requests = captureRequests();
+    failEmails("E_INTERNAL_SERVER_ERROR");
+    const emails = captureEmails();
 
     const error = await rejection(sendEmail(env, message));
 
     expect(error).toBeInstanceOf(AppError);
     expect(error).toMatchObject({ status: 503, code: "EMAIL_SEND_FAILED" });
-    expect(requests).toHaveLength(2);
-    expect(JSON.stringify(error)).not.toContain(API_KEY);
-    expect((error as Error).message).not.toContain(API_KEY);
+    expect(emails).toHaveLength(2);
+    expect(JSON.stringify(error)).not.toContain(message.to);
   });
 
-  it("does not retry a 400", async () => {
-    server.use(resendBadRequest());
-    const requests = captureRequests();
+  it("does not retry a rejected recipient", async () => {
+    failEmails("E_RECIPIENT_SUPPRESSED");
+    const emails = captureEmails();
 
     const error = await rejection(sendEmail(env, message));
 
     expect(error).toMatchObject({ status: 503, code: "EMAIL_SEND_FAILED" });
-    expect(requests).toHaveLength(1);
+    expect(emails).toHaveLength(1);
   });
 
-  it("fails with EMAIL_SEND_FAILED when Resend hangs past the timeout", async () => {
-    server.use(resendHang());
-    const requests = captureRequests();
+  it("fails with EMAIL_SEND_FAILED when the provider hangs past the timeout", async () => {
+    hangEmails();
+    const emails = captureEmails();
 
     const error = await rejection(sendEmail(env, message, { timeoutMs: 50 }));
 
     expect(error).toMatchObject({ status: 503, code: "EMAIL_SEND_FAILED" });
-    expect(requests).toHaveLength(1);
+    expect(emails).toHaveLength(1);
+  });
+
+  it("fails with EMAIL_SEND_FAILED where email is not configured", async () => {
+    const error = await rejection(
+      sendEmail({ ...env, EMAIL: undefined }, message),
+    );
+
+    expect(error).toMatchObject({ status: 503, code: "EMAIL_SEND_FAILED" });
   });
 });
 

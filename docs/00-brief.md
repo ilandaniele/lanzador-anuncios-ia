@@ -62,7 +62,7 @@ Cobro y planes pagos (el modelo de planes queda preparado), otras plataformas (T
 - S1: El punto 3 del documento de origen no estuvo disponible; el alcance se basa en la app anterior y la entrevista.
 - S2: Escala beta: hasta 20 workspaces y 10 usuarios concurrentes. Alcanza el free tier de Cloudflare.
 - S3: Cuentas publicitarias en USD como en la app anterior; se muestra la moneda de cada cuenta y no se convierte.
-- S4: Emails de magic link con Resend (plan gratis). Requiere que el usuario cree la cuenta. Sin dominio verificado, Resend solo entrega al dueño de la cuenta, así que solo el superadmin puede iniciar sesión. Decisión pendiente: comprar un dominio (~US$10/año, costo a aprobar) antes de invitar clientes beta.
+- S4: Emails de magic link con Cloudflare Email Service desde el dominio gratuito `lanzadoria.dpdns.org` (resuelto 2026-12-26; antes Resend).
 - S5: Workers AI no necesita clave de nadie; el consumo se limita con créditos de IA por workspace (por día y por mes) más un tope global diario.
 - S6: Mientras Meta no apruebe el App Review, solo usuarios agregados como testers de la app de Meta pueden conectar su cuenta.
 - S7: Nombre de trabajo del producto: "Lanzador".

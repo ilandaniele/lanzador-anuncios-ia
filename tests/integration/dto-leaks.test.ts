@@ -48,7 +48,6 @@ const routeEnv = {
   GOOGLE_CLIENT_ID: "google-client-id.apps.googleusercontent.com",
   GOOGLE_CLIENT_SECRET: "dto-leak-google-client-secret",
   GOOGLE_PICKER_API_KEY: "dto-leak-public-picker-key",
-  RESEND_API_KEY: "re_dto-leak-resend-api-key",
   E2E_SECRET: "dto-leak-e2e-secret",
   RL_IP: openLimiter,
   RL_USER: openLimiter,
@@ -60,7 +59,6 @@ const ENV_SECRETS = [
   env.META_APP_SECRET,
   env.TOKEN_ENC_KEY_V1,
   routeEnv.GOOGLE_CLIENT_SECRET,
-  routeEnv.RESEND_API_KEY,
   routeEnv.E2E_SECRET,
 ];
 

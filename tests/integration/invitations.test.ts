@@ -27,11 +27,7 @@ import {
   createWorkspace,
   expectError,
 } from "../helpers/factory";
-import {
-  resendBadRequest,
-  resendServerError,
-  resendSuccess,
-} from "../helpers/msw/resend";
+import { captureEmails, failEmails, fakeEmail } from "../helpers/fake-email";
 import { server } from "../helpers/msw/server";
 import { seedTenantPair, seedWorkspaceWithRoles } from "../helpers/tenant-pair";
 import {
@@ -50,8 +46,8 @@ const baseEnv: Partial<Env> = {
   RL_IP: openLimiter,
   RL_USER: openLimiter,
   RL_AUTH: openLimiter,
-  RESEND_API_KEY: "re_test_key",
-  EMAIL_FROM: "Lanzador <login@example.test>",
+  EMAIL: fakeEmail,
+  EMAIL_FROM: "login@example.test",
 };
 
 type Caller = NonNullable<Parameters<typeof api>[2]>;
@@ -73,14 +69,6 @@ const accept = (token: unknown, options: Caller = {}) =>
   });
 
 const uniqueEmail = () => `${crypto.randomUUID()}@example.test`;
-
-const captureEmails = () => {
-  const requests: Request[] = [];
-  server.events.on("request:start", ({ request }) => {
-    requests.push(request.clone());
-  });
-  return requests;
-};
 
 const tokenIn = (text: string) => text.match(/#t=([A-Za-z0-9_-]+)/)?.[1];
 
@@ -258,7 +246,6 @@ describe("POST /api/w/:wid/invitations", () => {
   });
 
   it("creates the invitation, sends the email and audits it", async () => {
-    server.use(resendSuccess());
     const emails = captureEmails();
     const { workspace, users } = await seedWorkspaceWithRoles();
     const email = uniqueEmail();
@@ -286,8 +273,8 @@ describe("POST /api/w/:wid/invitations", () => {
     });
 
     expect(emails).toHaveLength(1);
-    const sent = await emails[0]!.json<{ to: string[]; text: string }>();
-    expect(sent.to).toEqual([email]);
+    const sent = emails[0]!;
+    expect(sent.to).toBe(email);
     const token = tokenIn(sent.text)!;
     expect(sent.text).toContain("/invitacion#t=");
 
@@ -343,7 +330,6 @@ describe("POST /api/w/:wid/invitations", () => {
   });
 
   it("returns 409 INVITATION_PENDING for an open invitation", async () => {
-    server.use(resendSuccess());
     const { workspace, users } = await seedWorkspaceWithRoles();
     const { invitation } = await createInvitation(workspace.id);
 
@@ -404,7 +390,6 @@ describe("POST /api/w/:wid/invitations", () => {
   });
 
   it("allows a new invitation after an expired or revoked one", async () => {
-    server.use(resendSuccess());
     const { workspace, users } = await seedWorkspaceWithRoles();
     const expired = await createInvitation(workspace.id, {
       expiresAt: Date.now() - DAY,
@@ -424,7 +409,6 @@ describe("POST /api/w/:wid/invitations", () => {
   });
 
   it("counts members and pending invitations against the plan", async () => {
-    server.use(resendSuccess());
     const { workspace, users } = await seedWorkspaceWithRoles();
     await limitMembers(workspace.id, 6);
     await createInvitation(workspace.id);
@@ -445,7 +429,7 @@ describe("POST /api/w/:wid/invitations", () => {
   });
 
   it("keeps the invitation pending when the email fails", async () => {
-    server.use(resendServerError());
+    failEmails("E_INTERNAL_SERVER_ERROR");
     const { workspace, users } = await seedWorkspaceWithRoles();
     const email = uniqueEmail();
 
@@ -464,7 +448,7 @@ describe("POST /api/w/:wid/invitations", () => {
   });
 
   it("reports emailSent false on a non-retryable provider rejection", async () => {
-    server.use(resendBadRequest());
+    failEmails("E_RECIPIENT_SUPPRESSED");
     const { workspace, users } = await seedWorkspaceWithRoles();
 
     const response = await invite(workspace.id, users.admin, {

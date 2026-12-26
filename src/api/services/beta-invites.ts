@@ -5,7 +5,7 @@ import type {
 } from "../../shared/schemas/admin";
 import { buildBetaWelcomeEmail } from "../emails/beta-welcome";
 import type { Env } from "../env";
-import { sendEmail } from "../integrations/resend/client";
+import { sendEmail } from "../integrations/email/client";
 import { decodeCursor, paginate } from "../lib/cursor";
 import { conflict, notFound } from "../lib/errors";
 import { newId } from "../lib/ids";
@@ -21,7 +21,7 @@ import type { SessionUser } from "../types";
 import { type MetaTesterEnv, tryAddAppTester } from "./meta-testers";
 
 type BetaInviteEnv = MetaTesterEnv &
-  Pick<Env, "DB" | "APP_ORIGIN" | "RESEND_API_KEY" | "EMAIL_FROM">;
+  Pick<Env, "DB" | "APP_ORIGIN" | "EMAIL" | "EMAIL_FROM">;
 
 const toBetaInviteDto = (row: BetaInviteRow): BetaInviteDto => ({
   id: row.id,

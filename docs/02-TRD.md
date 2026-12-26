@@ -15,7 +15,7 @@ Fecha: 2026-11-16. Fuentes: `00-brief.md`, `01-PRD.md`, `legacy/inventario-app-v
 | Programación | 1 Cron Trigger `0 * * * *` | Piloto cada 6 h, precalentado de insights y limpieza. Una sola expresión porque las cron del plan Free se comparten en la cuenta. |
 | Rate limit | Workers Rate Limiting binding | Por IP y por usuario sin escribir en KV ni D1. |
 | IA | Workers AI (binding `AI`): Llama 3.3 70B para texto, Llama 4 Scout para chat con function calling y visión | Copys en rioplatense, explicaciones del piloto, chat y etiquetado, todo dentro del cupo diario de neurons y sin claves de terceros. Claude se puede sumar más adelante como un segundo `AiProvider`. |
-| Email | Resend (plan gratis) | Magic links e invitaciones. API HTTP simple. |
+| Email | Cloudflare Email Service (binding `EMAIL`) | Magic links e invitaciones. Incluido en Workers Paid, sin API key. |
 | Validación | Zod, schemas en `src/shared/` usados por front y back | Una sola definición por contrato. El servidor valida siempre. |
 | Tests | Vitest + `@cloudflare/vitest-plugin` (unit e integración contra D1 local de workerd), Playwright E2E | Corre en el runtime real. E2E contra la URL desplegada (criterio del brief). |
 | Lenguaje | TypeScript `strict` en todo | Tipos compartidos front/back. |
@@ -57,7 +57,7 @@ flowchart LR
     META["Meta Graph API v27.0"]
     GVID["graph-video.facebook.com (subida de medios)"]
     FLFB["Facebook Login for Business"]
-    RESEND["Resend"]
+    EMAILSVC["Cloudflare Email Service"]
     GOOG["Google OAuth + Drive API"]
   end
   SPA --> ASSETS
@@ -80,7 +80,7 @@ flowchart LR
   GOOG -->|"Drive: lectura por rangos"| WF
   WF -->|"stream a Meta por rangos"| GVID
   W --> WAI
-  W --> RESEND
+  W --> EMAILSVC
   W --> GOOG
 ```
 
@@ -93,7 +93,7 @@ flowchart LR
 | `src/api/services/` | Lógica de negocio (lanzador, piloto, métricas, IA) | No conoce HTTP. |
 | `src/api/repositories/` | Único lugar que importa tablas de Drizzle; helper de tenancy | Una query (o un `db.batch`) por caso de uso. |
 | `src/api/integrations/meta/` | `read.ts` (GET/batch de lectura) y `write.ts` (creaciones y cambios de estado) | `write.ts` solo acepta `status=PAUSED` en edges de creación y `ACTIVE`/`PAUSED` en updates; no existe DELETE. |
-| `src/api/integrations/{ai,meta,google}/` y `resend` | Clientes HTTP con timeout y reintentos. `ai/` define la interfaz `AiProvider` (`provider.ts`) y la implementa Workers AI (`workers-ai.ts`); `meta/upload.ts` sube medios y `src/api/lib/multipart-stream.ts` arma el multipart en stream | `write.ts` conserva sus guardrails y no exporta funciones de subida. |
+| `src/api/integrations/{ai,meta,google,email}/` | Clientes HTTP con timeout y reintentos. `ai/` define la interfaz `AiProvider` (`provider.ts`) y la implementa Workers AI (`workers-ai.ts`); `meta/upload.ts` sube medios y `src/api/lib/multipart-stream.ts` arma el multipart en stream | `write.ts` conserva sus guardrails y no exporta funciones de subida. |
 | `src/workflows/` | `LaunchWorkflow`, `LaunchItemWorkflow`, `JobWorkflow` | Llaman a services. |
 | `src/shared/` | Schemas Zod, tipos, constantes (roles, CTA, límites de caracteres, tarifas de neurons por modelo en `ai-neuron-rates.ts`) | Importado por front y back. |
 | `src/web/` | Páginas, componentes, hooks | Textos en `src/web/i18n/es-AR.ts`. |
@@ -445,7 +445,7 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 |---|---|---|---|---|---|
 | Meta Graph API `v27.0` (`graph.facebook.com`, `graph-video.facebook.com`) | Login, activos, creación, estado, insights | Sin costo. Límite por cuenta publicitaria (Business Use Case `ads_management` / `ads_insights`), menor en nivel de acceso de desarrollo; se leen `X-Business-Use-Case-Usage`, `X-Ad-Account-Usage` y `x-fb-ads-insights-throttle` y se frena al 75 % | 30 s lecturas y creaciones; 60 s batch; 120 s por bloque de subida | Ver 6.3 | Lanzamiento queda en pausa con lo creado; métricas muestran caché con `stale:true` y hora; acciones manuales dan 502 `META_ERROR` con el mensaje de Meta. |
 | Facebook Login for Business | Conexión con `config_id` | — | 10 s el canje de `code` | 1 ante 5xx | Callback redirige con `motivo=TOKEN_EXCHANGE_FAILED`. |
-| Resend (`api.resend.com/emails`) | Magic links e invitaciones | Plan gratis: 3.000 emails/mes, 100/día, 1 dominio verificado. Sin dominio verificado solo entrega al email dueño de la cuenta de Resend (dominio pendiente) | 10 s | 1 ante 429/5xx | 503 `EMAIL_SEND_FAILED`; el magic link creado se invalida (en el magic link el envío es en segundo plano: no hay 503, se registra el error). |
+| Cloudflare Email Service (binding `EMAIL`) | Magic links e invitaciones | 3.000 emails/mes incluidos en Workers Paid, compartidos por toda la cuenta; después US$0,35 cada 1.000. Remitente `no-reply@lanzadoria.dpdns.org` (dominio gratis de DigitalPlat) | 10 s | 1 ante `E_RATE_LIMIT_EXCEEDED`/`E_INTERNAL_SERVER_ERROR` | 503 `EMAIL_SEND_FAILED`; el magic link creado se invalida (en el magic link el envío es en segundo plano: no hay 503, se registra el error). |
 | Workers AI (binding `AI`) | Copys, explicación del piloto, chat y etiquetado | 10.000 neurons/día por cuenta (compartido con otras apps); la app se limita a `WORKERS_AI_DAILY_NEURON_CAP` (9000) | 60 s copys y chat; 90 s piloto; 30 s etiquetado | 1 ante 5xx | 502 `AI_UPSTREAM`; el piloto genera propuestas sin explicación; el chat muestra error y conserva el historial; el etiquetado deja `ai_status=failed` y el creativo se usa sin etiquetas. Sin neurons: 422 `AI_BUDGET_EXHAUSTED`. |
 | Google OAuth (`accounts.google.com/o/oauth2/v2/auth`, `oauth2.googleapis.com/token`, `/revoke`) | Conexión de Drive | Gratis; app en modo prueba hasta 100 usuarios de prueba; `drive.file` no es scope restringido | 10 s | 1 ante 5xx | 409 `GOOGLE_RECONNECT_REQUIRED` si el refresh falla con `invalid_grant`. |
 | Google Picker (`apis.google.com/js/api.js`) | Elegir archivos en el navegador | Gratis, cuota de API key | — (cliente) | — | El usuario puede subir desde el navegador. |
@@ -493,7 +493,7 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 | `GOOGLE_CLIENT_ID`, `GOOGLE_PROJECT_NUMBER` | var | `wrangler.jsonc` |
 | `GOOGLE_PICKER_API_KEY` (restringida por referrer a `APP_ORIGIN` y a la Picker API) | secreto | `wrangler secret` / `.dev.vars` (no va en git: los escáneres de secretos la marcan) |
 | `GOOGLE_CLIENT_SECRET` | secreto | `wrangler secret` |
-| `RESEND_API_KEY` | secreto | `wrangler secret` |
+| `EMAIL` | binding `send_email` | `wrangler.jsonc` (preview no lo tiene) |
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` (Mercado Pago; sin ellos el cobro responde 503 `BILLING_UNAVAILABLE`) | secreto | `wrangler secret` / `.dev.vars` |
 | `MP_TEST_PAYER_EMAIL` (opcional; solo durante pruebas con usuarios de prueba de MP, reemplaza `payer_email`; borrar al terminar) | secreto | `wrangler secret` |
 | `EMAIL_FROM` | var | `wrangler.jsonc` |

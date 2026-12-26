@@ -26,7 +26,7 @@ import {
   expectError,
 } from "../helpers/factory";
 import { graphUrl, metaFails } from "../helpers/msw/meta";
-import { resendServerError, resendSuccess } from "../helpers/msw/resend";
+import { captureEmails, failEmails, fakeEmail } from "../helpers/fake-email";
 import { server } from "../helpers/msw/server";
 import { openLimiter } from "./pipeline/helpers";
 
@@ -38,8 +38,8 @@ const baseEnv: Partial<Env> = {
   RL_IP: openLimiter,
   RL_USER: openLimiter,
   RL_AUTH: openLimiter,
-  RESEND_API_KEY: "re_test_key",
-  EMAIL_FROM: "Lanzador <login@example.test>",
+  EMAIL: fakeEmail,
+  EMAIL_FROM: "login@example.test",
 };
 
 type Caller = NonNullable<Parameters<typeof api>[2]>;
@@ -133,14 +133,6 @@ const seedConnection = (
     createdAt: Date.now(),
     updatedAt: Date.now(),
   });
-
-const captureEmails = () => {
-  const requests: Request[] = [];
-  server.events.on("request:start", ({ request }) => {
-    requests.push(request.clone());
-  });
-  return requests;
-};
 
 async function collectIds(path: string, as: Caller["as"], limit: number) {
   const pages: string[][] = [];
@@ -665,7 +657,6 @@ describe("GET /api/admin/beta-invites", () => {
 
 describe("POST /api/admin/beta-invites", () => {
   it("creates the invite with a normalized email and sends the welcome email", async () => {
-    server.use(resendSuccess());
     const emails = captureEmails();
     const admin = await superadmin();
     const email = uniqueEmail();
@@ -700,13 +691,12 @@ describe("POST /api/admin/beta-invites", () => {
     });
 
     expect(emails).toHaveLength(1);
-    const sent = await emails[0]!.json<{ to: string[]; text: string }>();
-    expect(sent.to).toEqual([email]);
+    const sent = emails[0]!;
+    expect(sent.to).toBe(email);
     expect(sent.text).toContain("/login");
   });
 
   it("makes the email eligible for a magic link", async () => {
-    server.use(resendSuccess());
     const admin = await superadmin();
     const email = uniqueEmail();
 
@@ -722,7 +712,6 @@ describe("POST /api/admin/beta-invites", () => {
   });
 
   it("returns 409 ALREADY_INVITED for an existing email, any case", async () => {
-    server.use(resendSuccess());
     const emails = captureEmails();
     const admin = await superadmin();
     const existing = await seedBetaInvite();
@@ -740,7 +729,6 @@ describe("POST /api/admin/beta-invites", () => {
   });
 
   it("reinstates a revoked invite and sends the email again", async () => {
-    server.use(resendSuccess());
     const emails = captureEmails();
     const admin = await superadmin();
     const revoked = await seedBetaInvite({ revokedAt: Date.now() });
@@ -791,7 +779,7 @@ describe("POST /api/admin/beta-invites", () => {
   });
 
   it("keeps the invite active and reports emailSent false on email failure", async () => {
-    server.use(resendServerError());
+    failEmails("E_INTERNAL_SERVER_ERROR");
     const admin = await superadmin();
     const email = uniqueEmail();
 
@@ -945,7 +933,6 @@ describe("POST /api/admin/beta-invites with a Facebook ID", () => {
   it("invites by email and adds the Meta tester in one call", async () => {
     const testerIds: (string | null)[] = [];
     server.use(
-      resendSuccess(),
       http.post(graphUrl(rolesPath), ({ request }) => {
         testerIds.push(new URL(request.url).searchParams.get("user"));
         return HttpResponse.json({ success: true });
@@ -962,7 +949,6 @@ describe("POST /api/admin/beta-invites with a Facebook ID", () => {
 
   it("keeps the invite when Meta rejects the Facebook ID", async () => {
     server.use(
-      resendSuccess(),
       metaFails(rolesPath, {
         error: {
           message: "Invalid user id",

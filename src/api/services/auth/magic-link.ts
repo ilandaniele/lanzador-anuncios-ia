@@ -1,7 +1,7 @@
 import type { Me } from "../../../shared/schemas/auth";
 import { buildMagicLinkEmail } from "../../emails/magic-link";
 import type { Env } from "../../env";
-import { sendEmail } from "../../integrations/resend/client";
+import { sendEmail } from "../../integrations/email/client";
 import { AppError } from "../../lib/errors";
 import { hashIp, randomToken, sha256Hex } from "../../lib/hash";
 import { newId } from "../../lib/ids";
@@ -26,7 +26,7 @@ type LinkEnv = Pick<
   | "APP_ORIGIN"
   | "SUPERADMIN_EMAIL"
   | "REVIEWER_EMAIL"
-  | "RESEND_API_KEY"
+  | "EMAIL"
   | "EMAIL_FROM"
 >;
 

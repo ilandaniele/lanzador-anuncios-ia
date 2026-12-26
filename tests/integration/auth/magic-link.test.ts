@@ -8,8 +8,7 @@ import { createApp } from "../../../src/api/app";
 import type { Env } from "../../../src/api/env";
 import { sha256Hex } from "../../../src/api/lib/hash";
 import { meSchema } from "../../../src/shared/schemas/auth";
-import { resendServerError, resendSuccess } from "../../helpers/msw/resend";
-import { server } from "../../helpers/msw/server";
+import { captureEmails, failEmails, fakeEmail } from "../../helpers/fake-email";
 import {
   ORIGIN,
   readEnvelope,
@@ -29,8 +28,8 @@ const envFor = (overrides: Partial<Env> = {}) =>
     ENVIRONMENT: "development",
     SUPERADMIN_EMAIL: "",
     E2E_SECRET,
-    RESEND_API_KEY: "re_test_key",
-    EMAIL_FROM: "Lanzador <login@example.test>",
+    EMAIL: fakeEmail,
+    EMAIL_FROM: "login@example.test",
     ...overrides,
   });
 
@@ -70,17 +69,6 @@ const post = (path: string, body?: unknown, options?: SendOptions) =>
   send("POST", path, body, options);
 
 const uniqueEmail = () => `${crypto.randomUUID()}@example.test`;
-
-const captureEmails = () => {
-  const requests: Request[] = [];
-  server.events.on("request:start", ({ request }) => {
-    requests.push(request.clone());
-  });
-  return requests;
-};
-
-const readEmail = (request?: Request) =>
-  request!.json<{ to: string[]; text: string }>();
 
 const tokenIn = (text: string) => text.match(/#t=([A-Za-z0-9_-]+)/)?.[1];
 
@@ -151,17 +139,15 @@ const linkRows = (email: string) =>
     .then(({ results }) => results);
 
 async function requestToken(email: string, overrides: Partial<Env> = {}) {
-  server.use(resendSuccess());
   const emails = captureEmails();
   const response = await post(
     "/api/auth/magic-link",
     { email },
     { env: overrides },
   );
-  server.events.removeAllListeners();
   expect(response.status).toBe(202);
   expect(emails).toHaveLength(1);
-  const token = tokenIn((await readEmail(emails[0])).text);
+  const token = tokenIn(emails[0]!.text);
   expect(token).toBeDefined();
   return token!;
 }
@@ -193,14 +179,11 @@ async function expectError(response: Response, status: number, code: string) {
   expect((await readEnvelope(response)).code).toBe(code);
 }
 
-afterEach(() => {
-  server.events.removeAllListeners();
-});
+afterEach(() => {});
 
 describe("POST /api/auth/magic-link", () => {
   it("answers 202 without row or email when not eligible", async () => {
     const email = uniqueEmail();
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     const response = await post("/api/auth/magic-link", { email });
@@ -220,7 +203,6 @@ describe("POST /api/auth/magic-link", () => {
     await insertBetaInvite(revoked, Date.now());
     await insertInvitation(expired, { expiresAt: Date.now() - 1 });
     await insertInvitation(accepted, { acceptedAt: Date.now() });
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     for (const email of [disabled, revoked, expired, accepted]) {
@@ -234,7 +216,6 @@ describe("POST /api/auth/magic-link", () => {
     const email = uniqueEmail();
     await insertUser(email, "disabled");
     await insertBetaInvite(email);
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     const response = await post("/api/auth/magic-link", { email });
@@ -273,7 +254,6 @@ describe("POST /api/auth/magic-link", () => {
   ])("sends a hashed one-time link to %s", async (_, seed) => {
     const email = uniqueEmail();
     const overrides = (await seed(email)) ?? {};
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     const response = await post(
@@ -288,8 +268,8 @@ describe("POST /api/auth/magic-link", () => {
     expect(response.status).toBe(202);
     expect(await response.json()).toEqual({ ok: true });
     expect(emails).toHaveLength(1);
-    const sent = await readEmail(emails[0]);
-    expect(sent.to).toEqual([email]);
+    const sent = emails[0]!;
+    expect(sent.to).toBe(email);
     expect(sent.text).toContain(`${ORIGIN}/ingresar/confirmar#t=`);
     const token = tokenIn(sent.text)!;
     const [row] = await linkRows(email);
@@ -321,7 +301,6 @@ describe("POST /api/auth/magic-link", () => {
     for (let i = 0; i < 5; i++) {
       expect((await requestFrom(email, "203.0.113.7")).status).toBe(202);
     }
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     const response = await requestFrom(email, "203.0.113.7");
@@ -339,7 +318,6 @@ describe("POST /api/auth/magic-link", () => {
       await requestFrom(email, `203.0.113.${i}`);
     }
     expect(await linkRows(email)).toHaveLength(14);
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     expect((await requestFrom(email, "198.51.100.1")).status).toBe(202);
@@ -361,10 +339,10 @@ describe("POST /api/auth/magic-link", () => {
     expect(await linkRows(email)).toHaveLength(6);
   });
 
-  it("answers 202 and invalidates the link when Resend fails twice", async () => {
+  it("answers 202 and invalidates the link when the provider fails twice", async () => {
     const email = uniqueEmail();
     await insertUser(email);
-    server.use(resendServerError());
+    failEmails("E_INTERNAL_SERVER_ERROR");
     const emails = captureEmails();
     const log = vi.spyOn(console, "log").mockImplementation(() => {});
 
@@ -374,7 +352,7 @@ describe("POST /api/auth/magic-link", () => {
     expect(emails).toHaveLength(2);
     const [row] = await linkRows(email);
     expect(row?.invalidated_at).not.toBeNull();
-    const { text } = await readEmail(emails[0]);
+    const { text } = emails[0]!;
     expect((await verify(tokenIn(text)!)).status).toBe(410);
     const logged = log.mock.calls.map(([line]) => String(line)).join("\n");
     expect(logged).toContain("magic_link_send_failed");
@@ -757,7 +735,6 @@ describe("POST /api/test/magic-link", () => {
 
   it("returns a link usable by verify without sending email", async () => {
     const email = await uniqueUser();
-    server.use(resendSuccess());
     const emails = captureEmails();
 
     const response = await requestTestLink(email);

@@ -3,6 +3,7 @@ import type { AiProvider } from "./integrations/ai/provider";
 export interface Env {
   DB: D1Database;
   AI?: Ai;
+  EMAIL?: SendEmail;
   AI_PROVIDER?: AiProvider;
   LAUNCH_WF: Workflow;
   LAUNCH_ITEM_WF: Workflow;
@@ -35,7 +36,6 @@ export interface Env {
   META_APP_SECRET: string;
   TOKEN_ENC_KEY_V1: string;
   GOOGLE_CLIENT_SECRET: string;
-  RESEND_API_KEY: string;
   MP_ACCESS_TOKEN?: string;
   MP_WEBHOOK_SECRET?: string;
   MP_TEST_PAYER_EMAIL?: string;

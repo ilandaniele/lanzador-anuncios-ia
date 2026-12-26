@@ -102,7 +102,7 @@ Ads also run on Instagram under the brand's account, chosen from a list.
 
 ## Acceso para el revisor (obligatorio)
 
-El login normal es por magic link y `onboarding@resend.dev` solo entrega al dueño de la cuenta Resend. Para el revisor existe `/revisor`: un código secreto entra como un único usuario fijo. Sin configurar responde 404.
+El login normal es por magic link, que exige acceso al email del usuario. Para el revisor existe `/revisor`: un código secreto entra como un único usuario fijo. Sin configurar responde 404.
 
 Preparar antes de enviar:
 

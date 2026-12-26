@@ -7,7 +7,7 @@ import type {
 import type { PaginationQuery } from "../../shared/schemas/common";
 import { buildInvitationEmail } from "../emails/invitation";
 import type { Env } from "../env";
-import { sendEmail } from "../integrations/resend/client";
+import { sendEmail } from "../integrations/email/client";
 import { AppError, conflict, notFound, unprocessable } from "../lib/errors";
 import { randomToken, sha256Hex } from "../lib/hash";
 import { decodeCursor, paginate } from "../lib/cursor";
@@ -36,7 +36,7 @@ const INVITATION_TTL = 7 * 24 * 60 * 60 * 1000;
 
 type InvitationEnv = Pick<
   Env,
-  "DB" | "APP_ORIGIN" | "SUPERADMIN_EMAIL" | "RESEND_API_KEY" | "EMAIL_FROM"
+  "DB" | "APP_ORIGIN" | "SUPERADMIN_EMAIL" | "EMAIL" | "EMAIL_FROM"
 >;
 
 const statusOf = (row: InvitationRow, at: number): InvitationStatus => {
