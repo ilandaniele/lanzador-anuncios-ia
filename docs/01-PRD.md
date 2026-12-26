@@ -153,7 +153,7 @@ Cobro, planes pagos, otras plataformas de anuncios, ejecución automática sin a
 | R4 | Se agotan las neuronas gratis diarias de Workers AI (tope global de Cloudflare) | Créditos por workspace por día y por mes, tope global diario, registro de consumo y aviso "IA en pausa hasta las 21 h"; Claude se puede sumar más adelante como segundo proveedor |
 | R5 | Cuota diaria compartida de Cloudflare | Assets estáticos fuera del Worker, cache, rate limit |
 | R6 | Política de anuncios en copys de IA | Prompt con políticas y marca de riesgo |
-| R7 | Los emails salen de un dominio gratuito nuevo: Gmail rechazó la primera prueba real (2026-12-26) | Login con Google como alternativa; revisar entregas en Email Sending. Dominio activo desde 2026-12-26 sin costo (`lanzadoria.dpdns.org`) |
+| R7 | Los emails salen de un dominio gratuito nuevo: Gmail rechazó las dos pruebas reales (2026-12-26) | Login con Google como alternativa; revisar entregas en Email Sending. Dominio activo desde 2026-12-26 sin costo (`lanzadoria.dpdns.org`) |
 
 ## Decisiones aceptadas
 
