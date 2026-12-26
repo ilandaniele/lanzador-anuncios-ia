@@ -83,6 +83,7 @@ async function refreshConnection(
     token,
     connectionId: connection.id,
     workspaceId: connection.workspaceId,
+    tokenIv: connection.tokenIv,
   });
   const [videos, images] = await Promise.all([
     refreshVideos(graph, items),

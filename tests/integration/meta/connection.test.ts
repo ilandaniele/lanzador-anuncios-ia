@@ -75,6 +75,7 @@ describe("graphForConnection", () => {
       token: TOKEN,
       connectionId: connection.id,
       workspaceId: workspace.id,
+      tokenIv: connection.tokenIv,
     });
 
     const error = await rejection(graph.get("me"));
@@ -93,6 +94,7 @@ describe("graphForConnection", () => {
       token: TOKEN,
       connectionId: connection.id,
       workspaceId: workspace.id,
+      tokenIv: connection.tokenIv,
     });
 
     await rejection(graph.get("me"));
@@ -102,11 +104,38 @@ describe("graphForConnection", () => {
 });
 
 describe("markReconnectRequired", () => {
+  it("ignores a late 190 from the token that was replaced", async () => {
+    const { workspace, connection } = await connectedWorkspace();
+    server.use(metaFails("me", sessionFixture));
+    const graph = graphForConnection(env.DB, graphEnv, {
+      token: TOKEN,
+      connectionId: connection.id,
+      workspaceId: workspace.id,
+      tokenIv: connection.tokenIv,
+    });
+    await drizzle(env.DB)
+      .update(metaConnections)
+      .set({ tokenIv: Buffer.from(crypto.getRandomValues(new Uint8Array(12))) })
+      .where(eq(metaConnections.id, connection.id));
+
+    await rejection(graph.get("me"));
+
+    expect((await readConnection(connection.id)).status).toBe("active");
+  });
+
   it("leaves a connection of another workspace untouched", async () => {
     const { connection } = await connectedWorkspace();
     const other = await createWorkspace();
 
-    await markReconnectRequired(env.DB, other.workspace.id, connection.id, 190);
+    await markReconnectRequired(
+      env.DB,
+      {
+        connectionId: connection.id,
+        workspaceId: other.workspace.id,
+        tokenIv: connection.tokenIv,
+      },
+      190,
+    );
 
     const row = await readConnection(connection.id);
     expect(row.status).toBe("active");
@@ -120,7 +149,15 @@ describe("markReconnectRequired", () => {
       lastErrorCode: 190,
     });
 
-    await markReconnectRequired(env.DB, workspace.id, connection.id, 463);
+    await markReconnectRequired(
+      env.DB,
+      {
+        connectionId: connection.id,
+        workspaceId: workspace.id,
+        tokenIv: connection.tokenIv,
+      },
+      463,
+    );
 
     expect((await readConnection(connection.id)).lastErrorCode).toBe(190);
   });

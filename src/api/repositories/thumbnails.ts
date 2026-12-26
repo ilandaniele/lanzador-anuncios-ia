@@ -1,4 +1,4 @@
-import { and, asc, eq, lt, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { creatives } from "../../db/schema/creatives";
 import { metaAssets, metaConnections } from "../../db/schema/meta";
@@ -44,7 +44,13 @@ export const selectStaleThumbnails = (
     .where(
       and(
         eq(creatives.status, "ready"),
-        lt(creatives.thumbnailRefreshedAt, refreshedBefore),
+        or(
+          lt(creatives.thumbnailRefreshedAt, refreshedBefore),
+          and(
+            isNull(creatives.thumbnailRefreshedAt),
+            isNotNull(creatives.metaVideoId),
+          ),
+        ),
         eq(metaConnections.status, "active"),
         eq(workspaces.status, "active"),
         billingAllowed(at),

@@ -9,8 +9,9 @@ import {
   listCampaigns,
   type MetaCampaign,
 } from "../../integrations/meta/read";
-import { cachedJson } from "../../lib/edge-cache";
+import { cachedJson, dropCachedJson } from "../../lib/edge-cache";
 import { unprocessable } from "../../lib/errors";
+import { newId } from "../../lib/ids";
 import type { Scope } from "../../repositories/scope";
 import { assertAssetAccount, getGraphForAsset } from "./connection";
 import { rethrowMetaError } from "./meta-error";
@@ -22,6 +23,12 @@ const toCampaignDto = (campaign: MetaCampaign): CampaignDto => ({
   isCbo: campaign.dailyBudgetMinor !== null,
 });
 
+const cacheVersionKey = (scope: Scope, assetId: string) =>
+  `meta-campaigns-version/${scope.workspaceId}/${assetId}`;
+
+export const dropCampaignsCache = (scope: Scope, assetId: string) =>
+  dropCachedJson(cacheVersionKey(scope, assetId));
+
 export async function listAccountCampaigns(
   env: Env,
   scope: Scope,
@@ -29,8 +36,13 @@ export async function listAccountCampaigns(
   statuses: string[],
 ): Promise<CampaignsResponse> {
   const { graph, asset } = await getGraphForAsset(env.DB, env, scope, assetId);
+  const version = await cachedJson(
+    cacheVersionKey(scope, asset.id),
+    CAMPAIGNS_CACHE_TTL_SECONDS,
+    async () => newId(),
+  );
   return cachedJson(
-    `meta-campaigns/${scope.workspaceId}/${asset.id}?status=${statuses.join(",")}`,
+    `meta-campaigns/${scope.workspaceId}/${asset.id}/${version}?status=${statuses.join(",")}`,
     CAMPAIGNS_CACHE_TTL_SECONDS,
     async () => {
       const { campaigns, truncated } = await listCampaigns(

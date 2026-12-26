@@ -61,8 +61,13 @@ async function evaluateDrafts(env: Env, scope: Scope, at: number) {
     selectOpenDedupeKeys(env.DB, scope),
   ]);
   if (!settings) throw notFound();
-  const { rows, products } = await loadPilotData(env, scope, rules, at);
-  return evaluateRules({
+  const { rows, products, skippedTruncated } = await loadPilotData(
+    env,
+    scope,
+    rules,
+    at,
+  );
+  const drafts = evaluateRules({
     rules,
     rows,
     products,
@@ -73,6 +78,10 @@ async function evaluateDrafts(env: Env, scope: Scope, at: number) {
     pendingDedupeKeys,
     now: at,
   }).slice(0, MAX_PROPOSALS_PER_RUN);
+  return {
+    drafts,
+    skipReason: skippedTruncated ? "INSIGHTS_TRUNCATED" : null,
+  };
 }
 
 async function createProposals(
@@ -82,16 +91,15 @@ async function createProposals(
   runId: string,
   at: number,
 ) {
-  const entries: DraftEntry[] = (await evaluateDrafts(env, scope, at)).map(
-    (draft) => ({ id: newId(), draft }),
-  );
+  const { drafts, skipReason } = await evaluateDrafts(env, scope, at);
+  const entries: DraftEntry[] = drafts.map((draft) => ({ id: newId(), draft }));
   const explanations = await explainProposals(
     env,
     scope,
     entries.map(toPromptProposal),
     { runId, userId: trigger === "manual" ? scope.userId : null },
   );
-  return insertProposals(
+  const proposals = await insertProposals(
     env.DB,
     entries.map((entry) =>
       toNewProposal(entry, {
@@ -102,6 +110,7 @@ async function createProposals(
       }),
     ),
   );
+  return { proposals, skipReason };
 }
 
 export async function runPilot(
@@ -112,11 +121,17 @@ export async function runPilot(
   const at = now();
   const runId = await claimRun(env, scope, trigger, at);
   try {
-    const proposals = await createProposals(env, scope, trigger, runId, at);
+    const { proposals, skipReason } = await createProposals(
+      env,
+      scope,
+      trigger,
+      runId,
+      at,
+    );
     const run = await finishPilotRun(env.DB, scope, runId, {
       status: "done",
       proposalsCreated: proposals.length,
-      error: null,
+      error: skipReason,
       at: now(),
     });
     return {

@@ -22,10 +22,15 @@ export type MetaConnectionWrite = Pick<
   | "scopes"
 >;
 
+export interface ConnectionTokenInUse {
+  workspaceId: string;
+  connectionId: string;
+  tokenIv: Buffer;
+}
+
 export async function setConnectionReconnectRequired(
   db: D1Database,
-  workspaceId: string,
-  connectionId: string,
+  { workspaceId, connectionId, tokenIv }: ConnectionTokenInUse,
   code: number,
   at: number,
 ): Promise<void> {
@@ -41,6 +46,7 @@ export async function setConnectionReconnectRequired(
       and(
         eq(metaConnections.id, connectionId),
         eq(metaConnections.workspaceId, workspaceId),
+        eq(metaConnections.tokenIv, tokenIv),
         eq(metaConnections.status, "active"),
       ),
     );

@@ -27,6 +27,7 @@ export interface CacheWindow {
 
 export interface InsightsBlob extends CacheWindow {
   rows: unknown[];
+  truncated?: true;
   fetchedAt: number;
   expiresAt: number;
 }
@@ -39,12 +40,23 @@ export interface CachedInsightsQuery {
 
 export interface CachedInsights extends InsightsCacheKey, CacheWindow {
   rows: unknown[];
+  truncated?: true;
   updatedAt: number;
   stale: boolean;
   lastError: string | null;
 }
 
 const NEVER_FETCHED = 0;
+
+type BlobContent = Pick<InsightsBlob, "rows" | "truncated">;
+
+const encodePayload = ({ rows, truncated }: BlobContent) =>
+  JSON.stringify(truncated ? { rows, truncated } : rows);
+
+function decodePayload(payload: string): BlobContent {
+  const content = JSON.parse(payload) as unknown[] | BlobContent;
+  return Array.isArray(content) ? { rows: content } : content;
+}
 
 const byKey = (scope: Scope, key: InsightsCacheKey) =>
   and(
@@ -104,7 +116,7 @@ export async function storeInsights(
     .set({
       dateFrom: blob.dateFrom,
       dateTo: blob.dateTo,
-      payload: JSON.stringify(blob.rows),
+      payload: encodePayload(blob),
       rowCount: blob.rows.length,
       fetchedAt: blob.fetchedAt,
       expiresAt: blob.expiresAt,
@@ -157,7 +169,7 @@ export async function readCachedInsights(
   return rows.map(({ payload, fetchedAt, expiresAt, level, ...row }) => ({
     ...row,
     level: level as InsightCacheLevel,
-    rows: JSON.parse(payload) as unknown[],
+    ...decodePayload(payload),
     updatedAt: fetchedAt,
     stale: row.lastError !== null || expiresAt <= at,
   }));

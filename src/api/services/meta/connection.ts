@@ -9,6 +9,7 @@ import {
 import { findEnabledAdAccount } from "../../repositories/meta-assets";
 import {
   type ConnectionSecret,
+  type ConnectionTokenInUse,
   setConnectionReconnectRequired,
 } from "../../repositories/meta-connections";
 import type { Scope } from "../../repositories/scope";
@@ -20,32 +21,19 @@ type ConnectionEnv = Pick<
 
 export function markReconnectRequired(
   db: D1Database,
-  workspaceId: string,
-  connectionId: string,
+  connection: ConnectionTokenInUse,
   code: number,
 ): Promise<void> {
-  return setConnectionReconnectRequired(
-    db,
-    workspaceId,
-    connectionId,
-    code,
-    now(),
-  );
+  return setConnectionReconnectRequired(db, connection, code, now());
 }
 
 export function graphForConnection(
   db: D1Database,
   env: ConnectionEnv,
-  conn: GraphConnection,
+  conn: GraphConnection & ConnectionTokenInUse,
 ) {
   return createGraph(env, conn, {
-    onSessionError: (error) =>
-      markReconnectRequired(
-        db,
-        conn.workspaceId,
-        conn.connectionId,
-        error.code,
-      ),
+    onSessionError: (error) => markReconnectRequired(db, conn, error.code),
   });
 }
 
@@ -100,6 +88,7 @@ export async function graphForStoredConnection(
     token,
     connectionId: connection.id,
     workspaceId: scope.workspaceId,
+    tokenIv: connection.tokenIv,
   });
 }
 

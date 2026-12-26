@@ -5,6 +5,7 @@ import {
   type MultipartFile,
   multipartStream,
 } from "../../lib/multipart-stream";
+import { now } from "../../lib/time";
 import {
   type BatchRequest,
   type BatchResult,
@@ -66,11 +67,11 @@ interface SendOptions {
 
 export type Graph = ReturnType<typeof createGraph>;
 
-const throttledError = (retryAfterMs?: number) =>
+const throttledError = (retryAfterMs: number) =>
   new MetaError({
     kind: "rate_limit",
     code: 0,
-    retryAfterMs: retryAfterMs ?? DEFAULT_THROTTLE_MS,
+    retryAfterMs,
     message: `Meta usage at or above ${USAGE_STOP_PERCENT}%`,
   });
 
@@ -102,16 +103,20 @@ export function createGraph(
     bytesToHex,
   );
   let calls = 0;
-  let throttle: MetaError | null = null;
+  let throttle: { error: MetaError; until: number } | null = null;
 
   function assertNotThrottled() {
-    if (throttle) throw throttle;
+    if (throttle && now() < throttle.until) throw throttle.error;
+  }
+
+  function brake(retryAfterMs = DEFAULT_THROTTLE_MS) {
+    const until = now() + retryAfterMs;
+    if (throttle && throttle.until >= until) return;
+    throttle = { error: throttledError(retryAfterMs), until };
   }
 
   function noteUsage(usage: MetaUsage) {
-    if (usage.maxPercent >= USAGE_STOP_PERCENT) {
-      throttle = throttledError(usage.retryAfterMs);
-    }
+    if (usage.maxPercent >= USAGE_STOP_PERCENT) brake(usage.retryAfterMs);
   }
 
   function logFailure(path: string, error: MetaError) {
@@ -233,9 +238,7 @@ export function createGraph(
       );
       for (const { error, index } of failures) {
         logFailure(requests[index]?.path ?? "", error);
-        if (error.kind === "rate_limit") {
-          throttle = throttledError(error.retryAfterMs);
-        }
+        if (error.kind === "rate_limit") brake(error.retryAfterMs);
       }
       await reportSession(
         failures.find(({ error }) => error.kind === "session")?.error,

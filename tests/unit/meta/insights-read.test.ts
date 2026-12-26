@@ -16,7 +16,7 @@ import healthFixture from "../../fixtures/insights/health.json";
 import healthNoCapFixture from "../../fixtures/insights/health-no-cap.json";
 import issuesFixture from "../../fixtures/insights/issues.json";
 import { captureRequests, graph, rejection } from "../../helpers/meta-graph";
-import { metaReplies } from "../../helpers/msw/meta";
+import { metaEdgePages, metaReplies } from "../../helpers/msw/meta";
 import { server } from "../../helpers/msw/server";
 
 const ACT = "act_1001";
@@ -194,6 +194,26 @@ describe("readInsights", () => {
       adsetId: "120000000000201",
       campaignId: "120000000000101",
     });
+  });
+
+  it.each([
+    ["flags", 1001, true],
+    ["does not flag", 1000, undefined],
+  ])("%s a result of %i rows as truncated", async (_label, total, flag) => {
+    const all = Array.from({ length: total }, (_, index) => ({
+      campaign_id: String(index),
+      date_start: "2026-11-16",
+    }));
+    const pages = Array.from({ length: 11 }, (_, page) => ({
+      data: all.slice(page * 100, (page + 1) * 100),
+      paging: { cursors: { after: `cursor_${page + 1}` } },
+    }));
+    server.use(metaEdgePages(`${ACT}/insights`, pages));
+
+    const insights = await readInsights(graph(), query(), NOW);
+
+    expect(insights.rows).toHaveLength(1000);
+    expect(insights.truncated).toBe(flag);
   });
 
   it("omits time_increment unless daily", async () => {

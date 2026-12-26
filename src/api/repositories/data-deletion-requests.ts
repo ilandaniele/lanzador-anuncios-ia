@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, asc, eq, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { metaConnections } from "../../db/schema/meta";
 import { dataDeletionRequests } from "../../db/schema/ops";
@@ -43,6 +43,25 @@ export async function findDataDeletionRequest(db: D1Database, id: string) {
     .where(eq(dataDeletionRequests.id, id))
     .limit(1);
   return row ?? null;
+}
+
+export async function selectStalledDataDeletionIds(
+  db: D1Database,
+  createdBefore: number,
+  limit: number,
+): Promise<string[]> {
+  const rows = await drizzle(db)
+    .select({ id: dataDeletionRequests.id })
+    .from(dataDeletionRequests)
+    .where(
+      and(
+        eq(dataDeletionRequests.status, "received"),
+        lt(dataDeletionRequests.createdAt, createdBefore),
+      ),
+    )
+    .orderBy(asc(dataDeletionRequests.createdAt))
+    .limit(limit);
+  return rows.map(({ id }) => id);
 }
 
 const connectionsOfMetaUser = (metaUserId: string) =>

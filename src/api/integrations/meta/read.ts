@@ -353,6 +353,7 @@ export interface InsightRow {
 export interface Insights {
   window: DateWindow;
   rows: InsightRow[];
+  truncated?: true;
 }
 
 export interface AccountHealth {
@@ -449,10 +450,16 @@ export async function readInsights(
         time_range: JSON.stringify(window),
         ...(query.daily ? { time_increment: 1 } : {}),
       },
-      maxItems: MAX_INSIGHT_ROWS,
+      maxItems: MAX_INSIGHT_ROWS + 1,
     },
   );
-  return { window, rows: rows.map((row) => toInsightRow(query, row)) };
+  return {
+    window,
+    rows: rows
+      .slice(0, MAX_INSIGHT_ROWS)
+      .map((row) => toInsightRow(query, row)),
+    ...(rows.length > MAX_INSIGHT_ROWS ? { truncated: true } : {}),
+  };
 }
 
 export async function readAccountHealth(
@@ -527,7 +534,7 @@ const REFERENCE_ADSET_STATUSES = [
   "WITH_ISSUES",
   "IN_PROCESS",
 ];
-const REFERENCE_FIELDS = `account_id,daily_budget,bid_strategy,adsets.limit(${MAX_ITEMS_PER_EDGE}){id,name,effective_status,optimization_goal,billing_event,bid_amount,bid_constraints,attribution_spec,promoted_object,targeting}`;
+const REFERENCE_FIELDS = `account_id,effective_status,daily_budget,bid_strategy,adsets.limit(${MAX_ITEMS_PER_EDGE}){id,name,effective_status,optimization_goal,billing_event,bid_amount,bid_constraints,attribution_spec,promoted_object,targeting}`;
 
 const metaCampaignSchema = z.object({
   id: z.string(),
@@ -564,6 +571,7 @@ const referenceAdsetSchema = z.object({
 
 const campaignReferenceSchema = z.object({
   account_id: z.string(),
+  effective_status: z.string().optional(),
   daily_budget: minorSchema.optional(),
   bid_strategy: z.string().optional(),
   adsets: z.object({ data: z.array(referenceAdsetSchema) }).optional(),
@@ -600,6 +608,7 @@ export interface ReferenceAdset {
 
 export interface CampaignReference {
   accountId: string;
+  status: string | null;
   dailyBudgetMinor: number | null;
   bidStrategy: string | null;
   adsets: ReferenceAdset[];
@@ -663,6 +672,7 @@ export async function getCampaignReference(
   );
   return {
     accountId: campaign.account_id,
+    status: campaign.effective_status ?? null,
     dailyBudgetMinor: campaign.daily_budget ?? null,
     bidStrategy: campaign.bid_strategy ?? null,
     adsets: (campaign.adsets?.data ?? [])

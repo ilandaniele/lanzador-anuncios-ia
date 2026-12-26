@@ -5,6 +5,7 @@ import type { InsightsCacheKey } from "../../repositories/insights-cache";
 import { selectProductEconomics } from "../../repositories/pilot";
 import type { Scope } from "../../repositories/scope";
 import { AppError } from "../../lib/errors";
+import { logEvent } from "../../lib/logger";
 import { listMetricsAccounts, type MetricsAccount } from "../metrics/accounts";
 import {
   aggregateMetrics,
@@ -13,7 +14,7 @@ import {
   type MetricsRow,
 } from "../metrics/aggregate";
 import { buildMetricsContext } from "../metrics/context";
-import { loadFreshInsights } from "./insights";
+import { type FreshInsights, loadFreshInsights } from "./insights";
 import { resolveRangeKey } from "./range-key";
 import { rowSourceKey, ruleRowSource } from "./row-source";
 import type { ProductEconomics, RuleRowSource } from "./types";
@@ -27,6 +28,7 @@ interface SourceTarget {
 export interface PilotData {
   rows: Map<string, MetricsRow[]>;
   products: Map<string, ProductEconomics>;
+  skippedTruncated: boolean;
 }
 
 const uniqueSources = (rules: readonly PilotRule[]): RuleRowSource[] => [
@@ -92,6 +94,26 @@ async function loadProducts(
   );
 }
 
+function truncatedAccountIds(
+  scope: Scope,
+  targets: SourceTarget[],
+  freshEntry: FreshInsights,
+): Set<string> {
+  const ids = new Set(
+    targets
+      .filter(({ key }) => freshEntry(key)?.truncated)
+      .map(({ account }) => account.id),
+  );
+  for (const adAccountAssetId of ids) {
+    logEvent("warn", "pilot.account_skipped", {
+      workspaceId: scope.workspaceId,
+      adAccountAssetId,
+      reason: "insights_truncated",
+    });
+  }
+  return ids;
+}
+
 export async function loadPilotData(
   env: Env,
   scope: Scope,
@@ -100,16 +122,19 @@ export async function loadPilotData(
 ): Promise<PilotData> {
   const accounts = await listMetricsAccounts(env.DB, scope);
   const targets = targetsOf(uniqueSources(rules), accounts, at);
-  if (targets.length === 0) return { rows: new Map(), products: new Map() };
+  const empty = { rows: new Map(), products: new Map() };
+  if (targets.length === 0) return { ...empty, skippedTruncated: false };
   const freshEntry = await loadFreshInsights(
     env,
     scope,
     targets.map(({ key }) => key),
     at,
   );
+  const skippedIds = truncatedAccountIds(scope, targets, freshEntry);
+  const skippedTruncated = skippedIds.size > 0;
   const loaded = targets.flatMap(({ sourceKey, account, key }) => {
     const entry = freshEntry(key);
-    return entry
+    return entry && !skippedIds.has(account.id)
       ? [
           {
             sourceKey,
@@ -123,6 +148,7 @@ export async function loadPilotData(
       : [];
   });
   if (loaded.length === 0) {
+    if (skippedTruncated) return { ...empty, skippedTruncated };
     throw new AppError(502, "META_ERROR", { message: "No fresh insights" });
   }
   const allInsights = loaded.map(({ insights }) => insights);
@@ -149,5 +175,6 @@ export async function loadPilotData(
       }).rows,
     );
   }
-  return { rows, products: await loadProducts(env, scope, rows) };
+  const products = await loadProducts(env, scope, rows);
+  return { rows, products, skippedTruncated };
 }

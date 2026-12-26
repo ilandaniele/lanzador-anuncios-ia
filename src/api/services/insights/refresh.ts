@@ -79,11 +79,12 @@ async function fetchRows(
   level: InsightCacheLevel,
   { range, daily }: RangeSpec,
   at: number,
-): Promise<unknown[]> {
+): Promise<{ rows: unknown[]; truncated?: true }> {
   if (level === "health")
-    return [await readAccountHealth(graph, account.metaId)];
-  if (level === "issues") return readIssues(graph, account.metaId);
-  const { rows } = await readInsights(
+    return { rows: [await readAccountHealth(graph, account.metaId)] };
+  if (level === "issues")
+    return { rows: await readIssues(graph, account.metaId) };
+  return readInsights(
     graph,
     {
       actId: account.metaId,
@@ -95,7 +96,6 @@ async function fetchRows(
     },
     new Date(at),
   );
-  return rows;
 }
 
 const ttlFor = (window: DateWindow, timezone: string, at: number) =>
@@ -130,12 +130,17 @@ export async function refreshInsights(
   });
   if (!leased) return false;
   try {
-    const rows = await fetchRows(graph, asset, key.level, spec, at).catch(
-      rethrowMetaError,
-    );
+    const { rows, truncated } = await fetchRows(
+      graph,
+      asset,
+      key.level,
+      spec,
+      at,
+    ).catch(rethrowMetaError);
     await storeInsights(env.DB, scope, key, {
       ...dates,
       rows: rows.slice(0, MAX_BLOB_ROWS),
+      truncated,
       fetchedAt: at,
       expiresAt: at + ttlFor(window, timezone, at),
     });

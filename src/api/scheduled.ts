@@ -6,6 +6,10 @@ import { enqueuePilotRuns } from "./services/maintenance/pilot";
 import { enqueueInsightsPrewarm } from "./services/maintenance/prewarm";
 import { enqueueWorkspacePurges } from "./services/maintenance/purge";
 import { refreshStaleThumbnails } from "./services/maintenance/refresh-thumbnails";
+import {
+  requeueStalledDataDeletions,
+  requeueStalledVideos,
+} from "./services/maintenance/requeue-stalled";
 import { requeuePendingTags } from "./services/maintenance/retag-pending";
 import { rotateTokenKeys } from "./services/maintenance/rotate-keys";
 
@@ -44,6 +48,8 @@ export async function scheduled(
     rotateKeys: () => rotateTokenKeys(env, at),
     retagPending: () => requeuePendingTags(env, at),
     thumbnails: () => refreshStaleThumbnails(env, at),
+    stalledVideos: () => requeueStalledVideos(env, at),
+    stalledDataDeletions: () => requeueStalledDataDeletions(env, at),
   };
   const names = Object.keys(tasks) as (keyof typeof tasks)[];
   const results = await Promise.allSettled(names.map((name) => tasks[name]()));

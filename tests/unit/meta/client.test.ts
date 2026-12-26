@@ -212,6 +212,23 @@ describe("createGraph usage headers", () => {
     expect(client.callCount()).toBe(1);
   });
 
+  it("calls Meta again once the estimated wait is over", async () => {
+    const start = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(start);
+    server.use(metaMe(usageHigh));
+    const requests = captureRequests();
+    const client = graph();
+    await client.get("me");
+
+    clock.mockReturnValue(start + 5 * 60_000 - 1);
+    await rejection(client.get("me"));
+    clock.mockReturnValue(start + 5 * 60_000);
+
+    await expect(client.get("me")).resolves.toEqual(meFixture);
+    expect(requests).toHaveLength(2);
+    clock.mockRestore();
+  });
+
   it("keeps calling Meta below 75 %", async () => {
     server.use(metaMe(usageLow));
     const requests = captureRequests();

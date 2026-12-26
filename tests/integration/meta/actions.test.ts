@@ -4,7 +4,8 @@ import { drizzle } from "drizzle-orm/d1";
 import { http, HttpResponse, type JsonBodyType } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../../src/api/app";
-import { auditLog } from "../../../src/db/schema/ops";
+import { metaAssets } from "../../../src/db/schema/meta";
+import { auditLog, errorEvents } from "../../../src/db/schema/ops";
 import { protectedCampaigns } from "../../../src/db/schema/pilot";
 import { workspaceSettings } from "../../../src/db/schema/workspaces";
 import {
@@ -625,6 +626,117 @@ describe("POST /api/w/:wid/meta/campaigns/:campaignId/scale", () => {
         result: "error",
       }),
     ]);
+  });
+});
+
+describe("writes when something after Meta goes wrong", () => {
+  const breakAuditLog = () =>
+    env.DB.prepare(
+      "CREATE TRIGGER break_audit BEFORE INSERT ON audit_log BEGIN SELECT RAISE(ABORT, 'audit down'); END",
+    ).run();
+
+  afterEach(async () => {
+    await env.DB.prepare("DROP TRIGGER IF EXISTS break_audit").run();
+  });
+
+  it("returns success and records the error when the audit write fails", async () => {
+    const { wid, owner, asset } = await setup();
+    server.use(
+      ...metaObject(CAMPAIGN_ID, {
+        account_id: accountNumber(asset.metaId),
+        name: "Sin auditoría",
+        status: "ACTIVE",
+      }),
+    );
+    await breakAuditLog();
+
+    const response = await call(statusPath(wid), {
+      as: owner,
+      method: "POST",
+      body: {
+        adAccountAssetId: asset.id,
+        level: "campaign",
+        status: "PAUSED",
+        confirm: true,
+      },
+    });
+
+    expect(response.status).toBe(200);
+    const events = await db
+      .select()
+      .from(errorEvents)
+      .where(eq(errorEvents.workspaceId, wid));
+    expect(events).toMatchObject([{ code: "AUDIT_FAILED" }]);
+    expect(JSON.stringify(events)).not.toContain(TOKEN);
+  });
+
+  it("rejects scaling an account whose currency is not the budget currency", async () => {
+    const { wid, owner, asset } = await setup();
+    await db
+      .update(metaAssets)
+      .set({ currency: "ARS" })
+      .where(eq(metaAssets.id, asset.id));
+    server.use(
+      ...metaObject(CAMPAIGN_ID, {
+        account_id: accountNumber(asset.metaId),
+        name: "Campaña en pesos",
+        daily_budget: "5000",
+      }),
+    );
+    const requests = captureRequests();
+
+    await expectError(
+      await call(scalePath(wid), {
+        as: owner,
+        method: "POST",
+        body: {
+          adAccountAssetId: asset.id,
+          percent: 20,
+          expectedCurrentBudgetMinor: 5000,
+          confirm: true,
+        },
+      }),
+      422,
+      "BUDGET_CAP",
+    );
+    expect(posts(requests)).toHaveLength(0);
+  });
+
+  it("drops the cached campaign list after a write", async () => {
+    const { wid, owner, asset } = await setup();
+    let reads = 0;
+    server.use(
+      http.get(graphUrl(`${asset.metaId}/campaigns`), () => {
+        reads++;
+        return HttpResponse.json({ data: [] });
+      }),
+      ...metaObject(CAMPAIGN_ID, {
+        account_id: accountNumber(asset.metaId),
+        name: "Campaña",
+        status: "ACTIVE",
+      }),
+    );
+    const list = () =>
+      call(`/api/w/${wid}/meta/ad-accounts/${asset.id}/campaigns`, {
+        as: owner,
+      });
+
+    await list();
+    await list();
+    expect(reads).toBe(1);
+    await call(statusPath(wid), {
+      as: owner,
+      method: "POST",
+      body: {
+        adAccountAssetId: asset.id,
+        level: "campaign",
+        status: "PAUSED",
+        confirm: true,
+      },
+    });
+    await list();
+
+    expect(reads).toBe(2);
   });
 });
 

@@ -370,6 +370,29 @@ describe("POST /api/w/:wid/pilot/run", () => {
     expect(proposals).toEqual([]);
   });
 
+  it("skips an account with truncated insights and records it", async () => {
+    const { workspace, users } = await setup();
+    await db
+      .update(insightsCache)
+      .set({
+        payload: JSON.stringify({ truncated: true, rows: [adRow()] }),
+      })
+      .where(eq(insightsCache.workspaceId, workspace.id));
+
+    const response = await run(workspace.id, new FakeAiProvider(), {
+      as: users.editor,
+    });
+
+    const { run: created, proposals } = pilotRunResponseSchema.parse(
+      await response.json(),
+    );
+    expect(created).toMatchObject({ status: "done", proposalsCreated: 0 });
+    expect(proposals).toEqual([]);
+    expect(await runsOf(workspace.id)).toMatchObject([
+      { error: "INSIGHTS_TRUNCATED" },
+    ]);
+  });
+
   it("refreshes insights older than 15 minutes before evaluating", async () => {
     const { workspace, users, asset } = await setup({
       cacheAgeMs: 20 * MINUTE_MS,

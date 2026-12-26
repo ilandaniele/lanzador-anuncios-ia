@@ -23,6 +23,8 @@ import type { Scope } from "../../repositories/scope";
 import { manualAuditEntry } from "../audit-entry";
 import { scaledBudget } from "../scale-budget";
 import { getSettings } from "../settings";
+import { auditSuccess } from "./audit-success";
+import { dropCampaignsCache } from "./campaigns";
 import { assertAssetAccount, getGraphForAsset } from "./connection";
 import { rethrowMetaError } from "./meta-error";
 
@@ -53,7 +55,7 @@ async function auditedWrite(
     }
     rethrowMetaError(error);
   }
-  await writeAudit(db, audit);
+  await auditSuccess(db, audit);
 }
 
 export async function setObjectStatus(
@@ -88,6 +90,7 @@ export async function setObjectStatus(
     adAccountMetaId: asset.metaId,
   };
   await auditedWrite(env.DB, audit, () => setStatus(graph, objectId, status));
+  await dropCampaignsCache(scope, asset.id);
   return { status };
 }
 
@@ -119,6 +122,9 @@ export async function scaleCampaign(
   if (previousBudgetMinor !== expectedCurrentBudgetMinor) {
     throw conflict("BUDGET_CHANGED");
   }
+  if (asset.currency && asset.currency !== settings.budgetCurrency) {
+    throw unprocessable("BUDGET_CAP");
+  }
   const newBudgetMinor = scaledBudget(previousBudgetMinor, percent, settings);
 
   const audit = {
@@ -139,5 +145,6 @@ export async function scaleCampaign(
   await auditedWrite(env.DB, audit, () =>
     setDailyBudget(graph, campaignId, newBudgetMinor),
   );
+  await dropCampaignsCache(scope, asset.id);
   return { previousBudgetMinor, newBudgetMinor };
 }
