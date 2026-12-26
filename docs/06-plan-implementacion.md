@@ -267,4 +267,4 @@ Trabajos en segundo plano: `LaunchWorkflow` 49, `LaunchItemWorkflow` 50, `JobWor
 
 ## 5. Huecos detectados
 
-1. **Email de login** (resuelto 2026-12-26): Cloudflare Email Service con el dominio gratuito `lanzadoria.dpdns.org`. Renovarlo gratis antes del 2027-12-26.
+1. **Email de login** (dominio activo desde 2026-12-26, entrega a Gmail pendiente): Cloudflare Email Service con el dominio gratuito `lanzadoria.dpdns.org`. Renovarlo gratis antes del 2027-12-26.

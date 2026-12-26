@@ -153,13 +153,13 @@ Cobro, planes pagos, otras plataformas de anuncios, ejecución automática sin a
 | R4 | Se agotan las neuronas gratis diarias de Workers AI (tope global de Cloudflare) | Créditos por workspace por día y por mes, tope global diario, registro de consumo y aviso "IA en pausa hasta las 21 h"; Claude se puede sumar más adelante como segundo proveedor |
 | R5 | Cuota diaria compartida de Cloudflare | Assets estáticos fuera del Worker, cache, rate limit |
 | R6 | Política de anuncios en copys de IA | Prompt con políticas y marca de riesgo |
-| R7 | Los emails salen de un dominio gratuito nuevo: algunos proveedores pueden mandarlos a spam o rechazarlos al principio | Login con Google como alternativa; revisar entregas en Email Sending. Resuelto 2026-12-26 sin comprar dominio (`lanzadoria.dpdns.org`) |
+| R7 | Los emails salen de un dominio gratuito nuevo: Gmail rechazó la primera prueba real (2026-12-26) | Login con Google como alternativa; revisar entregas en Email Sending. Dominio activo desde 2026-12-26 sin costo (`lanzadoria.dpdns.org`) |
 
 ## Decisiones aceptadas
 
 Interpretaciones y ajustes que se tomaron sobre este PRD y el brief. Valen salvo que se cambien acá.
 
-- **D1. Email de login.** Resuelto 2026-12-26: Cloudflare Email Service envía a cualquier destinatario desde el dominio gratuito `lanzadoria.dpdns.org`, que vence el 2027-12-26 y se renueva gratis en DigitalPlat dentro de los 120 días previos.
+- **D1. Email de login.** Dominio resuelto 2026-12-26, entrega a Gmail pendiente (ver R7): Cloudflare Email Service envía a cualquier destinatario desde el dominio gratuito `lanzadoria.dpdns.org`, que vence el 2027-12-26 y se renueva gratis en DigitalPlat dentro de los 120 días previos.
 - **D2. Subida de creativos (R2).** Los archivos no se guardan en la app: van del navegador al Worker y de ahí a Meta, por bloques. Cambia la mitigación, no el resultado para el usuario.
 - **D3. Carpeta de Google Drive (F4, F9).** Con el permiso `drive.file` la app no puede leer una carpeta por link. El link abre el selector de archivos de Google parado en esa carpeta y el usuario elige los archivos (puede seleccionar todos). En el chat, el borrador guarda la carpeta como pista y el lanzador abre el selector ahí.
 - **D4. Moneda (brief S3).** Métricas muestra cada cuenta en su moneda y los totales se agrupan por moneda. El lanzador solo acepta cuentas en USD, como la app vieja, porque el tope de presupuesto está en USD.
