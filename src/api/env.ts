@@ -26,6 +26,7 @@ export interface Env {
   GOOGLE_PICKER_API_KEY: string;
   GOOGLE_PROJECT_NUMBER: string;
   EMAIL_FROM: string;
+  EMAIL_LINK_ORIGIN: string;
   WORKERS_AI_TEXT_MODEL: string;
   WORKERS_AI_CHAT_MODEL: string;
   WORKERS_AI_VISION_MODEL: string;

@@ -23,11 +23,11 @@ const LINK_TTL = 15 * MINUTE;
 type LinkEnv = Pick<
   Env,
   | "DB"
-  | "APP_ORIGIN"
   | "SUPERADMIN_EMAIL"
   | "REVIEWER_EMAIL"
   | "EMAIL"
   | "EMAIL_FROM"
+  | "EMAIL_LINK_ORIGIN"
 >;
 
 type MagicLinkIssue = { id: string; token: string };
@@ -80,7 +80,7 @@ export async function deliverMagicLink(
   requestId: string,
 ): Promise<void> {
   const content = buildMagicLinkEmail({
-    appOrigin: env.APP_ORIGIN,
+    linkOrigin: env.EMAIL_LINK_ORIGIN,
     token: link.token,
   });
   try {

@@ -31,6 +31,7 @@ import { captureEmails, failEmails, fakeEmail } from "../helpers/fake-email";
 import { server } from "../helpers/msw/server";
 import { seedTenantPair, seedWorkspaceWithRoles } from "../helpers/tenant-pair";
 import {
+  EMAIL_LINK_ORIGIN,
   blockedLimiter,
   openLimiter,
   testEnv,
@@ -276,7 +277,7 @@ describe("POST /api/w/:wid/invitations", () => {
     const sent = emails[0]!;
     expect(sent.to).toBe(email);
     const token = tokenIn(sent.text)!;
-    expect(sent.text).toContain("/invitacion#t=");
+    expect(sent.text).toContain(`${EMAIL_LINK_ORIGIN}/invitacion#t=`);
 
     const row = await invitationById(invitation.id);
     expect(row.email).toBe(email);

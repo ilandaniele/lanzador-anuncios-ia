@@ -23,6 +23,7 @@ export default defineConfig({
           IMPULTIENDA_SUBSCRIPTION_SECRET:
             "test-impultienda-subscription-secret",
           APP_ORIGIN: "http://localhost:5173",
+          EMAIL_LINK_ORIGIN: "https://links.example.test",
         },
       },
     }),

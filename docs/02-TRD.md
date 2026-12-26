@@ -497,6 +497,7 @@ Con 2.000 por día alcanza para unas 4 corridas de copys + 6 etiquetados + 2 pil
 | `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` (Mercado Pago; sin ellos el cobro responde 503 `BILLING_UNAVAILABLE`) | secreto | `wrangler secret` / `.dev.vars` |
 | `MP_TEST_PAYER_EMAIL` (opcional; solo durante pruebas con usuarios de prueba de MP, reemplaza `payer_email`; borrar al terminar) | secreto | `wrangler secret` |
 | `EMAIL_FROM` | var | `wrangler.jsonc` |
+| `EMAIL_LINK_ORIGIN` | var | `wrangler.jsonc`. Origen de los links de los emails, el mismo dominio que el remitente. En producción, una Redirect Rule de la zona `lanzadoria.dpdns.org` responde 302 a `APP_ORIGIN` con ruta y query; el navegador conserva el fragmento `#t=` |
 | `WORKERS_AI_TEXT_MODEL` (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`), `WORKERS_AI_CHAT_MODEL` y `WORKERS_AI_VISION_MODEL` (ambos `@cf/meta/llama-4-scout-17b-16e-instruct`) | var | `wrangler.jsonc` |
 | `WORKERS_AI_DAILY_NEURON_CAP` (9000) | var | `wrangler.jsonc` |
 | `SUPERADMIN_EMAIL` | var | `wrangler.jsonc` (al loguearse ese email queda `is_superadmin=1`) |

@@ -10,6 +10,7 @@ import { sha256Hex } from "../../../src/api/lib/hash";
 import { meSchema } from "../../../src/shared/schemas/auth";
 import { captureEmails, failEmails, fakeEmail } from "../../helpers/fake-email";
 import {
+  EMAIL_LINK_ORIGIN,
   ORIGIN,
   readEnvelope,
   testEnv,
@@ -270,7 +271,7 @@ describe("POST /api/auth/magic-link", () => {
     expect(emails).toHaveLength(1);
     const sent = emails[0]!;
     expect(sent.to).toBe(email);
-    expect(sent.text).toContain(`${ORIGIN}/ingresar/confirmar#t=`);
+    expect(sent.text).toContain(`${EMAIL_LINK_ORIGIN}/ingresar/confirmar#t=`);
     const token = tokenIn(sent.text)!;
     const [row] = await linkRows(email);
     expect(row?.token_hash).toBe(await sha256Hex(token));

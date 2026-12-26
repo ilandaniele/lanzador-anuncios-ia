@@ -28,7 +28,7 @@ import {
 import { graphUrl, metaFails } from "../helpers/msw/meta";
 import { captureEmails, failEmails, fakeEmail } from "../helpers/fake-email";
 import { server } from "../helpers/msw/server";
-import { openLimiter } from "./pipeline/helpers";
+import { EMAIL_LINK_ORIGIN, openLimiter } from "./pipeline/helpers";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -693,7 +693,7 @@ describe("POST /api/admin/beta-invites", () => {
     expect(emails).toHaveLength(1);
     const sent = emails[0]!;
     expect(sent.to).toBe(email);
-    expect(sent.text).toContain("/login");
+    expect(sent.text).toContain(`${EMAIL_LINK_ORIGIN}/login`);
   });
 
   it("makes the email eligible for a magic link", async () => {

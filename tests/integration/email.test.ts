@@ -99,11 +99,11 @@ describe("sendEmail", () => {
 
 describe("email templates", () => {
   const token = "tok_secret_value";
-  const appOrigin = "https://app.example.com";
+  const linkOrigin = "https://app.example.com";
 
   it("magic link carries the fragment link and 15 minute expiry", () => {
-    const { subject, html, text } = buildMagicLinkEmail({ appOrigin, token });
-    const link = `${appOrigin}/ingresar/confirmar#t=${token}`;
+    const { subject, html, text } = buildMagicLinkEmail({ linkOrigin, token });
+    const link = `${linkOrigin}/ingresar/confirmar#t=${token}`;
 
     expect(subject).toBeTruthy();
     expect(html).toContain(link);
@@ -113,7 +113,7 @@ describe("email templates", () => {
 
   it("invitation escapes interpolated values in html only", () => {
     const { html, text } = buildInvitationEmail({
-      appOrigin,
+      linkOrigin,
       token,
       workspaceName: `<script>alert("x")</script>`,
       inviterEmail: "ana@example.com",
@@ -123,16 +123,16 @@ describe("email templates", () => {
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
     expect(text).toContain(`<script>alert("x")</script>`);
-    expect(html).toContain(`${appOrigin}/invitacion#t=${token}`);
-    expect(text).toContain(`${appOrigin}/invitacion#t=${token}`);
+    expect(html).toContain(`${linkOrigin}/invitacion#t=${token}`);
+    expect(text).toContain(`${linkOrigin}/invitacion#t=${token}`);
     expect(text).toContain("7 días");
   });
 
   it("beta welcome links to the login page", () => {
-    const { subject, html, text } = buildBetaWelcomeEmail({ appOrigin });
+    const { subject, html, text } = buildBetaWelcomeEmail({ linkOrigin });
 
     expect(subject).toBeTruthy();
-    expect(html).toContain(`${appOrigin}/login`);
-    expect(text).toContain(`${appOrigin}/login`);
+    expect(html).toContain(`${linkOrigin}/login`);
+    expect(text).toContain(`${linkOrigin}/login`);
   });
 });

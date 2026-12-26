@@ -9,7 +9,7 @@ import { issueEligibleLink } from "./magic-link";
 const MIN_CODE_LENGTH = 32;
 
 type ReviewerEnv = Parameters<typeof issueEligibleLink>[0] &
-  Pick<Env, "REVIEWER_CODE">;
+  Pick<Env, "APP_ORIGIN" | "REVIEWER_CODE">;
 
 const configuredCode = (env: ReviewerEnv) => {
   const code = env.REVIEWER_CODE?.trim() ?? "";

@@ -21,7 +21,7 @@ import type { SessionUser } from "../types";
 import { type MetaTesterEnv, tryAddAppTester } from "./meta-testers";
 
 type BetaInviteEnv = MetaTesterEnv &
-  Pick<Env, "DB" | "APP_ORIGIN" | "EMAIL" | "EMAIL_FROM">;
+  Pick<Env, "DB" | "EMAIL" | "EMAIL_FROM" | "EMAIL_LINK_ORIGIN">;
 
 const toBetaInviteDto = (row: BetaInviteRow): BetaInviteDto => ({
   id: row.id,
@@ -51,7 +51,7 @@ async function trySendWelcomeEmail(
   try {
     await sendEmail(env, {
       to,
-      ...buildBetaWelcomeEmail({ appOrigin: env.APP_ORIGIN }),
+      ...buildBetaWelcomeEmail({ linkOrigin: env.EMAIL_LINK_ORIGIN }),
     });
     return true;
   } catch {

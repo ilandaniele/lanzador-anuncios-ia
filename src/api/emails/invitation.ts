@@ -2,7 +2,7 @@ import type { InvitableRole } from "../../shared/constants";
 import { renderEmail, type EmailContent } from "./layout";
 
 interface InvitationEmailInput {
-  appOrigin: string;
+  linkOrigin: string;
   token: string;
   workspaceName: string;
   inviterEmail: string;
@@ -16,7 +16,7 @@ const ROLE_LABELS: Record<InvitableRole, string> = {
 };
 
 export const buildInvitationEmail = ({
-  appOrigin,
+  linkOrigin,
   token,
   workspaceName,
   inviterEmail,
@@ -31,7 +31,7 @@ export const buildInvitationEmail = ({
     ],
     action: {
       label: "Aceptar invitación",
-      url: `${appOrigin}/invitacion#t=${token}`,
+      url: `${linkOrigin}/invitacion#t=${token}`,
     },
     note: "Si no esperabas esta invitación, ignorá este email.",
   });

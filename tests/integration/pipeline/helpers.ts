@@ -3,6 +3,7 @@ import type { Env } from "../../../src/api/env";
 import { errorEnvelopeSchema } from "../../../src/shared/schemas/common";
 
 export const ORIGIN = "https://app.example.test";
+export const { EMAIL_LINK_ORIGIN } = env;
 
 export const trustedHeaders = { Origin: ORIGIN, "X-Lanzador": "1" };
 

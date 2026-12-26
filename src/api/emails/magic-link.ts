@@ -1,26 +1,27 @@
 import { renderEmail, type EmailContent } from "./layout";
 
 interface MagicLinkEmailInput {
-  appOrigin: string;
+  linkOrigin: string;
   token: string;
 }
 
-export const magicLinkUrl = (appOrigin: string, token: string) =>
-  `${appOrigin}/ingresar/confirmar#t=${token}`;
+export const magicLinkUrl = (linkOrigin: string, token: string) =>
+  `${linkOrigin}/ingresar/confirmar#t=${token}`;
 
 export const buildMagicLinkEmail = ({
-  appOrigin,
+  linkOrigin,
   token,
 }: MagicLinkEmailInput): EmailContent =>
   renderEmail({
-    subject: "Tu link para entrar a Lanzador",
-    heading: "Entrá a Lanzador",
+    subject: "Confirmá tu email para usar Lanzador",
+    heading: "Confirmá tu email",
     paragraphs: [
-      "Tocá el botón para entrar. El link se puede usar una sola vez y vence en 15 minutos.",
+      "Recibís este mensaje porque alguien escribió esta dirección en la pantalla de ingreso de Lanzador, la app para crear y seguir anuncios de Meta.",
+      "Si fuiste vos, confirmá tu email para continuar. El enlace vence en 15 minutos y sirve una sola vez.",
     ],
     action: {
-      label: "Entrar",
-      url: magicLinkUrl(appOrigin, token),
+      label: "Confirmar email",
+      url: magicLinkUrl(linkOrigin, token),
     },
-    note: "Si no pediste este email, ignoralo: nadie puede entrar sin el link.",
+    note: "Si no fuiste vos, no hace falta que hagas nada: sin el enlace nadie puede entrar.",
   });

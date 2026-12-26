@@ -36,7 +36,7 @@ const INVITATION_TTL = 7 * 24 * 60 * 60 * 1000;
 
 type InvitationEnv = Pick<
   Env,
-  "DB" | "APP_ORIGIN" | "SUPERADMIN_EMAIL" | "EMAIL" | "EMAIL_FROM"
+  "DB" | "SUPERADMIN_EMAIL" | "EMAIL" | "EMAIL_FROM" | "EMAIL_LINK_ORIGIN"
 >;
 
 const statusOf = (row: InvitationRow, at: number): InvitationStatus => {
@@ -105,7 +105,7 @@ export async function createInvitation(
     {
       to: email,
       ...buildInvitationEmail({
-        appOrigin: env.APP_ORIGIN,
+        linkOrigin: env.EMAIL_LINK_ORIGIN,
         token,
         workspaceName: context.workspaceName,
         inviterEmail: inviter.email,
